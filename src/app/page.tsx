@@ -1,7 +1,7 @@
 
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { ArrowRight, CheckCircle, Award, Lock, Code, Brush, Megaphone, Tv, Database, ShoppingCart, Smartphone, Pencil, Clapperboard, AudioLines, BarChart, Search, Mail, Users } from "lucide-react";
+import { ArrowRight, CheckCircle, Award, Lock, Code, Brush, Megaphone, Tv, ShoppingCart, Smartphone, Pencil, Clapperboard, AudioLines, BarChart, Search, Mail, Users } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import Link from "next/link";
 import Image from "next/image";
@@ -98,11 +98,9 @@ export default function Home() {
                     </div>
                     <ul className="mt-6 space-y-4">
                         {skills.programming.map(skill => (
-                            <li key={skill.name}>
-                                <Link href="/signup/client/category" className="flex items-center gap-3 text-muted-foreground hover:text-primary">
-                                    <skill.icon className="h-5 w-5"/>
-                                    <span>{skill.name}</span>
-                                </Link>
+                            <li key={skill.name} className="flex items-center gap-3 text-muted-foreground">
+                                <skill.icon className="h-5 w-5"/>
+                                <span>{skill.name}</span>
                             </li>
                         ))}
                     </ul>
@@ -114,11 +112,9 @@ export default function Home() {
                     </div>
                     <ul className="mt-6 space-y-4">
                         {skills.design.map(skill => (
-                            <li key={skill.name}>
-                                <Link href="/signup/client/category" className="flex items-center gap-3 text-muted-foreground hover:text-primary">
-                                    <skill.icon className="h-5 w-5"/>
-                                    <span>{skill.name}</span>
-                                </Link>
+                             <li key={skill.name} className="flex items-center gap-3 text-muted-foreground">
+                                <skill.icon className="h-5 w-5"/>
+                                <span>{skill.name}</span>
                             </li>
                         ))}
                     </ul>
@@ -130,11 +126,9 @@ export default function Home() {
                     </div>
                      <ul className="mt-6 space-y-4">
                         {skills.marketing.map(skill => (
-                            <li key={skill.name}>
-                                <Link href="/signup/client/category" className="flex items-center gap-3 text-muted-foreground hover:text-primary">
-                                    <skill.icon className="h-5 w-5"/>
-                                    <span>{skill.name}</span>
-                                </Link>
+                            <li key={skill.name} className="flex items-center gap-3 text-muted-foreground">
+                                <skill.icon className="h-5 w-5"/>
+                                <span>{skill.name}</span>
                             </li>
                         ))}
                     </ul>
@@ -156,26 +150,26 @@ export default function Home() {
                     <h3 className="font-bold text-lg text-primary">BUSCO TALENTOS</h3>
                     <p className="text-muted-foreground mt-2 mb-6">Elige el tipo de talento que necesitas según la categoría y alcance de tu proyecto.</p>
                     <div className="flex flex-col space-y-3">
-                        <Link href="/signup/client/category" className="text-primary font-semibold hover:underline">Suma Desarrolladores IT a tu empresa</Link>
-                        <Link href="/signup/client/category" className="text-primary font-semibold hover:underline">Encuentra un Freelancer</Link>
-                        <Link href="#" className="text-primary font-semibold hover:underline">Planes y precios</Link>
+                        <p className="text-primary font-semibold">Suma Desarrolladores IT a tu empresa</p>
+                        <p className="text-primary font-semibold">Encuentra un Freelancer</p>
+                        <p className="text-primary font-semibold">Planes y precios</p>
                     </div>
                 </Card>
                  <Card className="p-8">
                     <h3 className="font-bold text-lg text-primary">TRABAJA</h3>
                     <p className="text-muted-foreground mt-2 mb-6">Elige el tipo de trabajo que estás buscando según tu profesión y disponibilidad.</p>
                      <div className="flex flex-col space-y-3">
-                        <Link href="/signup/freelancer/category" className="text-primary font-semibold hover:underline">Comienza como Developer</Link>
-                        <Link href="/signup/freelancer/category" className="text-primary font-semibold hover:underline">Comienza como Freelancer</Link>
-                        <Link href="#" className="text-primary font-semibold hover:underline">Planes y precios</Link>
+                        <p className="text-primary font-semibold">Comienza como Developer</p>
+                        <p className="text-primary font-semibold">Comienza como Freelancer</p>
+                        <p className="text-primary font-semibold">Planes y precios</p>
                     </div>
                 </Card>
                  <Card className="p-8">
                     <h3 className="font-bold text-lg text-primary">AYUDA</h3>
                     <p className="text-muted-foreground mt-2 mb-6">Resuelve tus dudas y obtén asistencia.</p>
                      <div className="flex flex-col space-y-3">
-                        <Link href="#" className="text-primary font-semibold hover:underline">Centro de ayuda</Link>
-                        <Link href="#" className="text-primary font-semibold hover:underline">Contáctanos</Link>
+                        <p className="text-primary font-semibold">Centro de ayuda</p>
+                        <p className="text-primary font-semibold">Contáctanos</p>
                     </div>
                 </Card>
             </div>
