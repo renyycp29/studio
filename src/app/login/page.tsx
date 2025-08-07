@@ -20,9 +20,9 @@ import { useToast } from '@/hooks/use-toast';
 import { Card } from '@/components/ui/card';
 import Image from 'next/image';
 import { useState } from 'react';
-import { signInWithEmailAndPassword, GoogleAuthProvider, signInWithPopup } from 'firebase/auth';
-import { auth, db } from '@/lib/firebase';
-import { doc, setDoc, getDoc } from "firebase/firestore";
+import { signInWithEmailAndPassword } from 'firebase/auth';
+import { auth } from '@/lib/firebase';
+
 
 const formSchema = z.object({
   email: z.string().email('Email inválido.'),
@@ -69,43 +69,6 @@ export default function LoginPage() {
     }
   };
   
-  const handleGoogleSignIn = async () => {
-    const provider = new GoogleAuthProvider();
-    try {
-      const result = await signInWithPopup(auth, provider);
-      const user = result.user;
-
-      const userDocRef = doc(db, 'users', user.uid);
-      const userDoc = await getDoc(userDocRef);
-
-      // If user doesn't exist in Firestore, it's their first time.
-      // We don't know their role yet, so we redirect them to the signup page
-      // to choose a role. A more robust solution might ask them to pick a role here.
-      if (!userDoc.exists()) {
-        await setDoc(userDocRef, {
-            uid: user.uid,
-            email: user.email,
-            fullName: user.displayName,
-            role: null, // Role needs to be set during a separate step
-        });
-        router.push('/signup');
-      } else {
-        toast({
-            title: "¡Inicio de sesión exitoso!",
-        });
-        router.push('/');
-      }
-
-    } catch (error) {
-      console.error("Error during Google Sign-In", error);
-      toast({
-        title: "Error de inicio de sesión con Google",
-        description: "Hubo un problema al intentar iniciar sesión con Google.",
-        variant: "destructive",
-      });
-    }
-  };
-
   return (
     <div className="container mx-auto max-w-md">
        <div className="mb-8">
@@ -176,22 +139,6 @@ export default function LoginPage() {
             </form>
           </Form>
 
-           <div className="relative my-8">
-            <div className="absolute inset-0 flex items-center">
-                <span className="w-full border-t" />
-            </div>
-            <div className="relative flex justify-center text-xs uppercase">
-                <span className="bg-background px-2 text-muted-foreground">
-                O continúa con
-                </span>
-            </div>
-          </div>
-
-          <Button variant="outline" className="w-full" onClick={handleGoogleSignIn}>
-            <Image src="https://placehold.co/20x20.png" alt="Google" width={20} height={20} className="mr-2" data-ai-hint="google logo" />
-            Google
-          </Button>
-          
           <div className="mt-8 text-center text-sm text-muted-foreground">
             ¿No tienes una cuenta?{' '}
             <Link href="/signup" className="font-bold text-primary hover:underline">
