@@ -4,7 +4,6 @@ import { ArrowLeft, ChevronRight } from 'lucide-react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { Card } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
 
 export default function SignupPage() {
   return (
@@ -25,40 +24,25 @@ export default function SignupPage() {
       <div className="mt-12">
         <h2 className="font-headline text-2xl font-bold">Quiero contratar</h2>
         <div className="mt-6 grid grid-cols-1 gap-6 md:grid-cols-2">
-          <Card className="flex cursor-pointer items-start gap-6 p-6 transition-all hover:shadow-lg hover:border-primary/50">
-            <Image
-              src="https://placehold.co/80x80.png"
-              alt="Developers"
-              width={80}
-              height={80}
-              className="rounded-full"
-              data-ai-hint="man smiling"
-            />
-            <div className="flex-1">
-              <h3 className="text-lg font-bold text-primary">DEVELOPERS</h3>
-              <p className="mt-1 text-muted-foreground">
-                Contrata developers pre-seleccionado y certificados por un tiempo determinado.
-              </p>
-            </div>
-            <ChevronRight className="h-6 w-6 text-muted-foreground self-center" />
-          </Card>
-          <Card className="flex cursor-pointer items-start gap-6 p-6 transition-all hover:shadow-lg hover:border-primary/50">
-            <Image
-              src="https://placehold.co/80x80.png"
-              alt="Freelancers"
-              width={80}
-              height={80}
-              className="rounded-full"
-              data-ai-hint="woman smiling"
-            />
-            <div className="flex-1">
-              <h3 className="text-lg font-bold text-primary">FREELANCERS</h3>
-              <p className="mt-1 text-muted-foreground">
-                Contrata freelancers de diversas disciplinas por objetivos u horas.
-              </p>
-            </div>
-             <ChevronRight className="h-6 w-6 text-muted-foreground self-center" />
-          </Card>
+          <Link href="/signup/client/category">
+            <Card className="flex cursor-pointer items-start gap-6 p-6 transition-all hover:shadow-lg hover:border-primary/50 h-full">
+              <Image
+                src="https://placehold.co/80x80.png"
+                alt="Freelancers"
+                width={80}
+                height={80}
+                className="rounded-full"
+                data-ai-hint="woman smiling"
+              />
+              <div className="flex-1">
+                <h3 className="text-lg font-bold text-primary">FREELANCERS</h3>
+                <p className="mt-1 text-muted-foreground">
+                  Contrata freelancers de diversas disciplinas por objetivos u horas.
+                </p>
+              </div>
+              <ChevronRight className="h-6 w-6 text-muted-foreground self-center" />
+            </Card>
+          </Link>
         </div>
       </div>
 
