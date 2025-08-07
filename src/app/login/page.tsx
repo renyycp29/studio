@@ -1,3 +1,4 @@
+
 'use client';
 
 import Link from 'next/link';
@@ -54,9 +55,13 @@ export default function LoginPage() {
       router.push('/');
     } catch (error: any) {
       console.error(error);
+      let description = "Credenciales incorrectas. Por favor, inténtalo de nuevo.";
+      if (error.code === 'auth/configuration-not-found') {
+        description = "Error de configuración. Por favor, inténtelo de nuevo más tarde.";
+      }
       toast({
         title: "Error al iniciar sesión",
-        description: "Credenciales incorrectas. Por favor, inténtalo de nuevo.",
+        description: description,
         variant: "destructive",
       });
     } finally {

@@ -1,3 +1,4 @@
+
 'use client';
 
 import Link from 'next/link';
@@ -93,6 +94,8 @@ export default function ClientRegisterPage() {
       let errorMessage = "Ocurrió un error al registrar la cuenta.";
       if (errorCode === 'auth/email-already-in-use') {
         errorMessage = "Este correo electrónico ya está en uso.";
+      } else if (errorCode === 'auth/configuration-not-found') {
+        errorMessage = "Error de configuración de Firebase. Por favor, inténtelo de nuevo más tarde."
       }
       toast({
         title: "Error de registro",

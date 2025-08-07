@@ -1,8 +1,10 @@
+
 import type {Metadata} from 'next';
 import './globals.css';
 import { Header } from '@/components/layout/header';
 import { Footer } from '@/components/layout/footer';
 import { Toaster } from '@/components/ui/toaster';
+import { FirebaseProvider } from '@/lib/firebase';
 
 export const metadata: Metadata = {
   title: 'EasyWork',
@@ -22,12 +24,14 @@ export default function RootLayout({
         <link href="https://fonts.googleapis.com/css2?family=PT+Sans:wght@400;700&family=Space+Grotesk:wght@400;700&display=swap" rel="stylesheet" />
       </head>
       <body className="font-body antialiased">
-        <div className="relative flex min-h-dvh flex-col bg-background">
-          <Header />
-          <main className="flex-1 py-12">{children}</main>
-          <Footer />
-        </div>
-        <Toaster />
+        <FirebaseProvider>
+          <div className="relative flex min-h-dvh flex-col bg-background">
+            <Header />
+            <main className="flex-1 py-12">{children}</main>
+            <Footer />
+          </div>
+          <Toaster />
+        </FirebaseProvider>
       </body>
     </html>
   );
