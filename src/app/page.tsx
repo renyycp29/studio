@@ -1,3 +1,4 @@
+
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -5,6 +6,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Briefcase, Search, PenTool, Megaphone, Code, BarChart3, Video, UserCheck, FileText, BadgeDollarSign } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
+import Link from "next/link";
 
 const categories: { name: string; icon: LucideIcon }[] = [
   { name: "Desarrollo y Tecnología", icon: Code },
@@ -15,40 +17,13 @@ const categories: { name: string; icon: LucideIcon }[] = [
   { name: "Video y Animación", icon: Video },
 ];
 
-const featuredProjects = [
-  {
-    title: "Desarrollo de E-commerce con Shopify",
-    description: "Buscamos un desarrollador con experiencia en Shopify para crear una tienda online personalizada. El proyecto incluye diseño, configuración de productos y pasarelas de pago.",
-    budget: "$1500 - $3000",
-    skills: ["Shopify", "Liquid", "React", "Diseño Web"],
-  },
-  {
-    title: "Campaña de Marketing de Contenidos",
-    description: "Necesitamos un estratega de marketing para planificar y ejecutar una campaña de contenidos trimestral. El objetivo es aumentar el tráfico orgánico y la generación de leads.",
-    budget: "$1000",
-    skills: ["SEO", "Marketing de Contenidos", "Google Analytics"],
-  },
-  {
-    title: "Diseño de Logotipo e Identidad de Marca",
-    description: "Startup en el sector tecnológico busca un diseñador gráfico para crear un logotipo memorable y una guía de estilo de marca completa.",
-    budget: "$500 - $800",
-    skills: ["Diseño de Logotipo", "Adobe Illustrator", "Branding"],
-  },
-   {
-    title: "Edición de Video para Redes Sociales",
-    description: "Se busca editor de video para crear 10 videos cortos (reels/shorts) mensuales para Instagram y TikTok. Se proveerá el material en bruto.",
-    budget: "$400/mes",
-    skills: ["Adobe Premiere Pro", "After Effects", "Edición de Video"],
-  },
-];
-
 
 export default function Home() {
   return (
     <div className="flex flex-col items-center">
       <section className="w-full bg-primary/10 py-20 md:py-32">
         <div className="container mx-auto px-4 text-center">
-          <h1 className="font-headline text-4xl font-bold tracking-tight text-primary-foreground md:text-6xl lg:text-7xl">
+          <h1 className="font-headline text-4xl font-bold tracking-tight text-foreground md:text-6xl lg:text-7xl">
             Encuentra el talento ideal para tu proyecto
           </h1>
           <p className="mx-auto mt-6 max-w-3xl text-lg text-foreground/80 md:text-xl">
@@ -144,46 +119,6 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="container mx-auto px-4 py-16 md:py-24">
-        <h2 className="font-headline text-3xl font-bold text-center">Proyectos destacados</h2>
-        <div className="mt-12 grid gap-6 md:grid-cols-2">
-          {featuredProjects.map((project, index) => (
-            <Card key={index} className="flex flex-col">
-              <CardHeader>
-                <CardTitle>{project.title}</CardTitle>
-              </CardHeader>
-              <CardContent className="flex-grow">
-                <p className="text-muted-foreground mb-4">{project.description}</p>
-                <div className="flex items-center text-primary font-bold mb-4">
-                  <BadgeDollarSign className="h-5 w-5 mr-2" />
-                  <span>{project.budget}</span>
-                </div>
-                <div className="flex flex-wrap gap-2">
-                  {project.skills.map(skill => (
-                    <div key={skill} className="rounded-full bg-primary/10 px-3 py-1 text-sm text-primary font-medium">
-                      {skill}
-                    </div>
-                  ))}
-                </div>
-              </CardContent>
-            </Card>
-          ))}
-        </div>
-        <div className="text-center mt-12">
-            <Button variant="outline">Ver más proyectos</Button>
-        </div>
-      </section>
-
-      <section className="w-full bg-primary/10 py-20 md:py-24">
-        <div className="container mx-auto px-4 text-center">
-            <h2 className="font-headline text-3xl font-bold">¿Listo para empezar?</h2>
-            <p className="mt-4 text-lg text-foreground/80 max-w-2xl mx-auto">Únete a miles de empresas y freelancers que ya están transformando su forma de trabajar.</p>
-            <div className="mt-8 flex justify-center gap-4">
-                <Button size="lg" className="bg-accent hover:bg-accent/90 text-accent-foreground">Quiero Contratar</Button>
-                <Button size="lg" variant="secondary">Quiero Trabajar</Button>
-            </div>
-        </div>
-      </section>
     </div>
   );
 }
