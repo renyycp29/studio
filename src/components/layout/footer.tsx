@@ -13,7 +13,7 @@ export function Footer() {
   }, []);
 
   return (
-    <footer className="w-full border-t bg-white">
+    <footer className="w-full border-t bg-background">
       <div className="container mx-auto grid grid-cols-2 gap-8 px-4 py-12 md:grid-cols-5">
         <div className="col-span-2 md:col-span-1">
           <Link href="/">
