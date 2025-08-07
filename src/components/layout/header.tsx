@@ -22,10 +22,10 @@ export function Header() {
 
         <nav className="hidden items-center space-x-6 text-sm font-medium md:flex">
           <Button variant="ghost" asChild>
-            <Link href="/post-job">Quiero contratar</Link>
+            <Link href="/signup/client/category">Quiero contratar</Link>
           </Button>
           <Button variant="ghost" asChild>
-            <Link href="/jobs">Quiero trabajar</Link>
+            <Link href="#">Quiero trabajar</Link>
           </Button>
         </nav>
 
@@ -55,8 +55,8 @@ export function Header() {
                   </Link>
                 </div>
                 <nav className="flex flex-col space-y-4 py-6">
-                  <Link href="/post-job" className="text-lg font-medium" onClick={() => setIsMenuOpen(false)}>Quiero contratar</Link>
-                  <Link href="/jobs" className="text-lg font-medium" onClick={() => setIsMenuOpen(false)}>Quiero trabajar</Link>
+                  <Link href="/signup/client/category" className="text-lg font-medium" onClick={() => setIsMenuOpen(false)}>Quiero contratar</Link>
+                  <Link href="#" className="text-lg font-medium" onClick={() => setIsMenuOpen(false)}>Quiero trabajar</Link>
                 </nav>
                 <div className="mt-auto flex flex-col space-y-2 border-t pt-6">
                   <Button variant="outline" asChild>
