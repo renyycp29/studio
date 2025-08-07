@@ -19,6 +19,9 @@ import { useToast } from '@/hooks/use-toast';
 import { Card } from '@/components/ui/card';
 import Image from 'next/image';
 import { useState } from 'react';
+import { signInWithEmailAndPassword, GoogleAuthProvider, signInWithPopup } from 'firebase/auth';
+import { auth, db } from '@/lib/firebase';
+import { doc, setDoc, getDoc } from "firebase/firestore";
 
 const formSchema = z.object({
   email: z.string().email('Email inválido.'),
@@ -41,22 +44,61 @@ export default function LoginPage() {
     },
   });
 
-  const onSubmit = (data: FormData) => {
+  const onSubmit = async (data: FormData) => {
     setIsSubmitting(true);
-    console.log(data);
-    // Simulate login
-    setTimeout(() => {
-      setIsSubmitting(false);
+    try {
+      await signInWithEmailAndPassword(auth, data.email, data.password);
       toast({
         title: "¡Inicio de sesión exitoso!",
       });
       router.push('/');
-    }, 2000);
+    } catch (error: any) {
+      console.error(error);
+      toast({
+        title: "Error al iniciar sesión",
+        description: "Credenciales incorrectas. Por favor, inténtalo de nuevo.",
+        variant: "destructive",
+      });
+    } finally {
+      setIsSubmitting(false);
+    }
   };
   
-  const handleGoogleSignIn = () => {
-    // Implement Google Sign-In logic here
-    console.log("Signing in with Google");
+  const handleGoogleSignIn = async () => {
+    const provider = new GoogleAuthProvider();
+    try {
+      const result = await signInWithPopup(auth, provider);
+      const user = result.user;
+
+      const userDocRef = doc(db, 'users', user.uid);
+      const userDoc = await getDoc(userDocRef);
+
+      // If user doesn't exist in Firestore, it's their first time.
+      // We don't know their role yet, so we redirect them to the signup page
+      // to choose a role. A more robust solution might ask them to pick a role here.
+      if (!userDoc.exists()) {
+        await setDoc(userDocRef, {
+            uid: user.uid,
+            email: user.email,
+            fullName: user.displayName,
+            role: null, // Role needs to be set during a separate step
+        });
+        router.push('/signup');
+      } else {
+        toast({
+            title: "¡Inicio de sesión exitoso!",
+        });
+        router.push('/');
+      }
+
+    } catch (error) {
+      console.error("Error during Google Sign-In", error);
+      toast({
+        title: "Error de inicio de sesión con Google",
+        description: "Hubo un problema al intentar iniciar sesión con Google.",
+        variant: "destructive",
+      });
+    }
   };
 
   return (

@@ -10,7 +10,6 @@ import { Button } from '@/components/ui/button';
 import {
   Form,
   FormControl,
-  FormDescription,
   FormField,
   FormItem,
   FormLabel,
@@ -30,6 +29,9 @@ import { useState } from 'react';
 import { useToast } from '@/hooks/use-toast';
 import { Card } from '@/components/ui/card';
 import Image from 'next/image';
+import { createUserWithEmailAndPassword, updateProfile } from 'firebase/auth';
+import { auth, db } from '@/lib/firebase';
+import { doc, setDoc } from 'firebase/firestore';
 
 const formSchema = z.object({
   fullName: z.string().min(1, 'Este valor es requerido.'),
@@ -62,18 +64,44 @@ export default function ClientRegisterPage() {
     },
   });
 
-  const onSubmit = (data: FormData) => {
+  const onSubmit = async (data: FormData) => {
     setIsSubmitting(true);
-    console.log(data);
-    // Simular una llamada a la API
-    setTimeout(() => {
-      setIsSubmitting(false);
+    try {
+      const userCredential = await createUserWithEmailAndPassword(auth, data.email, data.password);
+      const user = userCredential.user;
+
+      await updateProfile(user, {
+        displayName: data.fullName,
+      });
+
+      await setDoc(doc(db, 'users', user.uid), {
+        uid: user.uid,
+        fullName: data.fullName,
+        email: data.email,
+        country: data.country,
+        role: 'client',
+      });
+
       toast({
         title: "¡Registro exitoso!",
         description: "Tu cuenta ha sido creada.",
       });
       router.push('/signup/client/post-project');
-    }, 2000);
+    } catch (error: any) {
+      console.error(error);
+      const errorCode = error.code;
+      let errorMessage = "Ocurrió un error al registrar la cuenta.";
+      if (errorCode === 'auth/email-already-in-use') {
+        errorMessage = "Este correo electrónico ya está en uso.";
+      }
+      toast({
+        title: "Error de registro",
+        description: errorMessage,
+        variant: "destructive",
+      });
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
