@@ -1,10 +1,11 @@
 'use client';
 
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
 import * as z from 'zod';
-import { ArrowLeft, Loader2, Plus, X } from 'lucide-react';
+import { ArrowLeft, Eye, EyeOff, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
   Form,
@@ -16,7 +17,6 @@ import {
   FormMessage,
 } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
-import { Textarea } from '@/components/ui/textarea';
 import {
   Select,
   SelectContent,
@@ -24,52 +24,43 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
+import { Checkbox } from '@/components/ui/checkbox';
 import { Progress } from '@/components/ui/progress';
 import { useState } from 'react';
-import { Badge } from '@/components/ui/badge';
 import { useToast } from '@/hooks/use-toast';
-
+import { Card } from '@/components/ui/card';
+import Image from 'next/image';
 
 const formSchema = z.object({
-  title: z.string().min(10, 'El título debe tener al menos 10 caracteres.'),
-  description: z.string().min(30, 'La descripción debe tener al menos 30 caracteres.'),
-  skills: z.array(z.string()).min(1, 'Debes agregar al menos una habilidad.'),
-  budget_type: z.enum(['fixed', 'hourly']),
-  budget_amount: z.coerce.number().min(1, 'El presupuesto debe ser mayor a 0.'),
+  fullName: z.string().min(1, 'Este valor es requerido.'),
+  email: z.string().email('Email inválido.'),
+  password: z.string().min(8, 'La contraseña debe tener al menos 8 caracteres.'),
+  country: z.string().min(1, 'Debes seleccionar un país.'),
+  terms: z.boolean().refine((val) => val === true, {
+    message: 'Debes aceptar los términos y condiciones.',
+  }),
 });
 
 type FormData = z.infer<typeof formSchema>;
 
+const countries = ["Colombia", "Argentina", "México", "Chile", "Perú", "España", "Otro"];
+
 export default function ClientRegisterPage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
   const { toast } = useToast();
+  const router = useRouter();
+
   const form = useForm<FormData>({
     resolver: zodResolver(formSchema),
     defaultValues: {
-      title: '',
-      description: '',
-      skills: [],
-      budget_type: 'fixed',
-      budget_amount: 0,
+      fullName: '',
+      email: '',
+      password: '',
+      country: '',
+      terms: false,
     },
   });
-
-  const [skillInput, setSkillInput] = useState('');
-
-  const handleAddSkill = () => {
-    const newSkill = skillInput.trim();
-    if (newSkill && !form.getValues('skills').includes(newSkill)) {
-      form.setValue('skills', [...form.getValues('skills'), newSkill]);
-      setSkillInput('');
-    }
-  };
-
-  const handleRemoveSkill = (skillToRemove: string) => {
-    form.setValue(
-      'skills',
-      form.getValues('skills').filter((skill) => skill !== skillToRemove)
-    );
-  };
 
   const onSubmit = (data: FormData) => {
     setIsSubmitting(true);
@@ -78,160 +69,158 @@ export default function ClientRegisterPage() {
     setTimeout(() => {
       setIsSubmitting(false);
       toast({
-        title: "¡Proyecto publicado!",
-        description: "Tu proyecto ha sido publicado exitosamente.",
+        title: "¡Registro exitoso!",
+        description: "Tu cuenta ha sido creada.",
       });
-      form.reset();
+      router.push('/signup/client/post-project');
     }, 2000);
   };
 
   return (
-    <div className="container mx-auto max-w-4xl">
-      <div className="mb-8">
-        <Link
-          href="/signup/client/category"
-          className="inline-flex items-center text-sm font-medium text-primary hover:underline"
-        >
+    <div className="container mx-auto max-w-6xl">
+       <div className="mb-8">
+        <Link href="/signup/client/category" className="inline-flex items-center text-sm font-medium text-primary hover:underline">
           <ArrowLeft className="mr-2 h-4 w-4" />
           Volver
         </Link>
       </div>
-
-       <div className="text-center mb-4">
-        <h1 className="font-headline text-4xl font-bold tracking-tight text-foreground">
-          Cuéntanos sobre tu proyecto
-        </h1>
-        <p className="mt-2 text-lg text-muted-foreground">
-          Completa los siguientes campos para que los freelancers puedan entender tus necesidades.
-        </p>
-      </div>
       
       <Progress value={66} className="w-full max-w-lg mx-auto mb-12" />
 
-      <Form {...form}>
-        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
-          <FormField
-            control={form.control}
-            name="title"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel className="text-xl font-bold">Título del proyecto</FormLabel>
-                <FormControl>
-                  <Input placeholder="Ej: Desarrollo de una tienda online con Shopify" {...field} />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-
-          <FormField
-            control={form.control}
-            name="description"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel className="text-xl font-bold">Descripción del proyecto</FormLabel>
-                <FormControl>
-                  <Textarea
-                    placeholder="Describe en detalle lo que necesitas, los objetivos, el alcance, etc."
-                    className="min-h-[150px]"
-                    {...field}
-                  />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-
-          <FormField
-            control={form.control}
-            name="skills"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel className="text-xl font-bold">Habilidades requeridas</FormLabel>
-                <div className="flex gap-2">
-                  <Input
-                    placeholder="Ej: React, Node.js, Diseño Gráfico"
-                    value={skillInput}
-                    onChange={(e) => setSkillInput(e.target.value)}
-                     onKeyDown={(e) => {
-                      if (e.key === 'Enter') {
-                        e.preventDefault();
-                        handleAddSkill();
-                      }
-                    }}
-                  />
-                  <Button type="button" variant="outline" onClick={handleAddSkill}>
-                    <Plus className="mr-2" /> Agregar
-                  </Button>
-                </div>
-                 <FormDescription>
-                  Presiona Enter o haz clic en Agregar para añadir una habilidad.
-                </FormDescription>
-                <div className="mt-2 flex flex-wrap gap-2">
-                  {field.value.map((skill) => (
-                    <Badge key={skill} variant="secondary" className="text-base">
-                      {skill}
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-12">
+        <div className="md:col-span-2">
+            <h1 className="font-headline text-4xl font-bold tracking-tight text-foreground mb-8">
+            Crea tu perfil
+            </h1>
+          <Form {...form}>
+            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+              <FormField
+                control={form.control}
+                name="fullName"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormControl>
+                      <Input placeholder="Nombre completo" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name="email"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormControl>
+                      <Input type="email" placeholder="Email laboral" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name="password"
+                render={({ field }) => (
+                  <FormItem>
+                    <div className="relative">
+                      <FormControl>
+                        <Input
+                          type={showPassword ? 'text' : 'password'}
+                          placeholder="Contraseña"
+                          {...field}
+                        />
+                      </FormControl>
                       <button
                         type="button"
-                        className="ml-2 rounded-full outline-none ring-offset-background focus:ring-2 focus:ring-ring focus:ring-offset-2"
-                        onClick={() => handleRemoveSkill(skill)}
+                        className="absolute inset-y-0 right-0 flex items-center pr-3 text-muted-foreground"
+                        onClick={() => setShowPassword(!showPassword)}
                       >
-                        <X className="h-4 w-4 text-muted-foreground hover:text-foreground" />
+                        {showPassword ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
                       </button>
-                    </Badge>
-                  ))}
-                </div>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-
-          <FormField
-            control={form.control}
-            name="budget_type"
-            render={({ field }) => (
-               <FormItem>
-                <FormLabel className="text-xl font-bold">Presupuesto</FormLabel>
-                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <Select onValueChange={field.onChange} defaultValue={field.value}>
-                    <FormControl>
-                      <SelectTrigger>
-                        <SelectValue placeholder="Selecciona un tipo de presupuesto" />
-                      </SelectTrigger>
-                    </FormControl>
-                    <SelectContent>
-                      <SelectItem value="fixed">Presupuesto fijo</SelectItem>
-                      <SelectItem value="hourly">Presupuesto por hora</SelectItem>
-                    </SelectContent>
-                  </Select>
-                  <FormField
-                    control={form.control}
-                    name="budget_amount"
-                    render={({ field: amountField }) => (
-                      <FormItem className="relative">
+                    </div>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+               <FormField
+                control={form.control}
+                name="country"
+                render={({ field }) => (
+                  <FormItem>
+                    <Select onValueChange={field.onChange} defaultValue={field.value}>
                         <FormControl>
-                           <div className="relative">
-                             <span className="absolute inset-y-0 left-0 flex items-center pl-3 text-muted-foreground">$</span>
-                            <Input type="number" placeholder="Ej: 500" {...amountField} className="pl-7" />
-                          </div>
+                        <SelectTrigger>
+                            <SelectValue placeholder="País" />
+                        </SelectTrigger>
                         </FormControl>
-                        <FormMessage className="col-span-2" />
-                      </FormItem>
-                    )}
-                  />
-                 </div>
-              </FormItem>
-            )}
-          />
-          
-          <div className="flex justify-end">
-            <Button type="submit" size="lg" disabled={isSubmitting}>
-              {isSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-              {isSubmitting ? 'Publicando...' : 'Publicar Proyecto'}
-            </Button>
-          </div>
-        </form>
-      </Form>
+                        <SelectContent>
+                        {countries.map((country) => (
+                            <SelectItem key={country} value={country}>
+                            {country}
+                            </SelectItem>
+                        ))}
+                        </SelectContent>
+                    </Select>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name="terms"
+                render={({ field }) => (
+                  <FormItem className="flex flex-row items-start space-x-3 space-y-0">
+                    <FormControl>
+                      <Checkbox
+                        checked={field.value}
+                        onCheckedChange={field.onChange}
+                      />
+                    </FormControl>
+                    <div className="space-y-1 leading-none">
+                      <FormLabel>
+                        Acepto los <Link href="#" className="text-primary hover:underline">términos y condiciones</Link> y la <Link href="#" className="text-primary hover:underline">política de privacidad</Link>.
+                      </FormLabel>
+                      <FormMessage />
+                    </div>
+                  </FormItem>
+                )}
+              />
+              <div className="flex items-center justify-between pt-4">
+                <p className="text-sm text-muted-foreground">
+                    ¿Ya estas registrado?{' '}
+                    <Link href="#" className="font-bold text-primary hover:underline">
+                        Ingresa
+                    </Link>
+                </p>
+                 <Button type="submit" size="lg" disabled={isSubmitting}>
+                    {isSubmitting ? (
+                        <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                    ) : null}
+                    Comienza
+                </Button>
+              </div>
+            </form>
+          </Form>
+        </div>
+        <div className="md:col-span-1">
+          <Card className="bg-primary/5 border-primary/20 p-6 sticky top-24">
+              <h4 className="font-bold text-lg mb-4">Crea tu perfil de manera gratuita para comenzar a trabajar con los mejores freelancers.</h4>
+              <p className="text-sm text-foreground/80 mb-6">
+                En el siguiente paso podrás dar más detalles sobre tus necesidades y sobre la forma de trabajo. Miles de freelancers están disponibles para hacer realidad tus ideas.
+              </p>
+              <p className="text-sm font-bold mb-4">Todas estas empresas y muchas más, se potencian con nosotros</p>
+              <div className="grid grid-cols-3 gap-4 items-center">
+                <Image src="https://placehold.co/100x40.png" alt="Uber" width={100} height={40} data-ai-hint="logo uber" />
+                <Image src="https://placehold.co/100x40.png" alt="Unilever" width={100} height={40} data-ai-hint="logo unilever" />
+                <Image src="https://placehold.co/100x40.png" alt="Quilmes" width={100} height={40} data-ai-hint="logo quilmes" />
+                <Image src="https://placehold.co/100x40.png" alt="OLX" width={100} height={40} data-ai-hint="logo olx" />
+                <Image src="https://placehold.co/100x40.png" alt="Ambev" width={100} height={40} data-ai-hint="logo ambev" />
+                <Image src="https://placehold.co/100x40.png" alt="Sirena" width={100} height={40} data-ai-hint="logo sirena" />
+              </div>
+          </Card>
+        </div>
+      </div>
     </div>
   );
 }

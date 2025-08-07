@@ -1,0 +1,237 @@
+'use client';
+
+import Link from 'next/link';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { useForm } from 'react-hook-form';
+import * as z from 'zod';
+import { ArrowLeft, Loader2, Plus, X } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import {
+  Form,
+  FormControl,
+  FormDescription,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from '@/components/ui/form';
+import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+import { Progress } from '@/components/ui/progress';
+import { useState } from 'react';
+import { Badge } from '@/components/ui/badge';
+import { useToast } from '@/hooks/use-toast';
+
+
+const formSchema = z.object({
+  title: z.string().min(10, 'El título debe tener al menos 10 caracteres.'),
+  description: z.string().min(30, 'La descripción debe tener al menos 30 caracteres.'),
+  skills: z.array(z.string()).min(1, 'Debes agregar al menos una habilidad.'),
+  budget_type: z.enum(['fixed', 'hourly']),
+  budget_amount: z.coerce.number().min(1, 'El presupuesto debe ser mayor a 0.'),
+});
+
+type FormData = z.infer<typeof formSchema>;
+
+export default function ClientPostProjectPage() {
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const { toast } = useToast();
+  const form = useForm<FormData>({
+    resolver: zodResolver(formSchema),
+    defaultValues: {
+      title: '',
+      description: '',
+      skills: [],
+      budget_type: 'fixed',
+      budget_amount: 0,
+    },
+  });
+
+  const [skillInput, setSkillInput] = useState('');
+
+  const handleAddSkill = () => {
+    const newSkill = skillInput.trim();
+    if (newSkill && !form.getValues('skills').includes(newSkill)) {
+      form.setValue('skills', [...form.getValues('skills'), newSkill]);
+      setSkillInput('');
+    }
+  };
+
+  const handleRemoveSkill = (skillToRemove: string) => {
+    form.setValue(
+      'skills',
+      form.getValues('skills').filter((skill) => skill !== skillToRemove)
+    );
+  };
+
+  const onSubmit = (data: FormData) => {
+    setIsSubmitting(true);
+    console.log(data);
+    // Simular una llamada a la API
+    setTimeout(() => {
+      setIsSubmitting(false);
+      toast({
+        title: "¡Proyecto publicado!",
+        description: "Tu proyecto ha sido publicado exitosamente.",
+      });
+      form.reset();
+    }, 2000);
+  };
+
+  return (
+    <div className="container mx-auto max-w-4xl">
+      <div className="mb-8">
+        <Link
+          href="/signup/client/category"
+          className="inline-flex items-center text-sm font-medium text-primary hover:underline"
+        >
+          <ArrowLeft className="mr-2 h-4 w-4" />
+          Volver
+        </Link>
+      </div>
+
+       <div className="text-center mb-4">
+        <h1 className="font-headline text-4xl font-bold tracking-tight text-foreground">
+          Cuéntanos sobre tu proyecto
+        </h1>
+        <p className="mt-2 text-lg text-muted-foreground">
+          Completa los siguientes campos para que los freelancers puedan entender tus necesidades.
+        </p>
+      </div>
+      
+      <Progress value={100} className="w-full max-w-lg mx-auto mb-12" />
+
+      <Form {...form}>
+        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
+          <FormField
+            control={form.control}
+            name="title"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel className="text-xl font-bold">Título del proyecto</FormLabel>
+                <FormControl>
+                  <Input placeholder="Ej: Desarrollo de una tienda online con Shopify" {...field} />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+
+          <FormField
+            control={form.control}
+            name="description"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel className="text-xl font-bold">Descripción del proyecto</FormLabel>
+                <FormControl>
+                  <Textarea
+                    placeholder="Describe en detalle lo que necesitas, los objetivos, el alcance, etc."
+                    className="min-h-[150px]"
+                    {...field}
+                  />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+
+          <FormField
+            control={form.control}
+            name="skills"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel className="text-xl font-bold">Habilidades requeridas</FormLabel>
+                <div className="flex gap-2">
+                  <Input
+                    placeholder="Ej: React, Node.js, Diseño Gráfico"
+                    value={skillInput}
+                    onChange={(e) => setSkillInput(e.target.value)}
+                     onKeyDown={(e) => {
+                      if (e.key === 'Enter') {
+                        e.preventDefault();
+                        handleAddSkill();
+                      }
+                    }}
+                  />
+                  <Button type="button" variant="outline" onClick={handleAddSkill}>
+                    <Plus className="mr-2" /> Agregar
+                  </Button>
+                </div>
+                 <FormDescription>
+                  Presiona Enter o haz clic en Agregar para añadir una habilidad.
+                </FormDescription>
+                <div className="mt-2 flex flex-wrap gap-2">
+                  {field.value.map((skill) => (
+                    <Badge key={skill} variant="secondary" className="text-base">
+                      {skill}
+                      <button
+                        type="button"
+                        className="ml-2 rounded-full outline-none ring-offset-background focus:ring-2 focus:ring-ring focus:ring-offset-2"
+                        onClick={() => handleRemoveSkill(skill)}
+                      >
+                        <X className="h-4 w-4 text-muted-foreground hover:text-foreground" />
+                      </button>
+                    </Badge>
+                  ))}
+                </div>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+
+          <FormField
+            control={form.control}
+            name="budget_type"
+            render={({ field }) => (
+               <FormItem>
+                <FormLabel className="text-xl font-bold">Presupuesto</FormLabel>
+                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <Select onValueChange={field.onChange} defaultValue={field.value}>
+                    <FormControl>
+                      <SelectTrigger>
+                        <SelectValue placeholder="Selecciona un tipo de presupuesto" />
+                      </SelectTrigger>
+                    </FormControl>
+                    <SelectContent>
+                      <SelectItem value="fixed">Presupuesto fijo</SelectItem>
+                      <SelectItem value="hourly">Presupuesto por hora</SelectItem>
+                    </SelectContent>
+                  </Select>
+                  <FormField
+                    control={form.control}
+                    name="budget_amount"
+                    render={({ field: amountField }) => (
+                      <FormItem className="relative">
+                        <FormControl>
+                           <div className="relative">
+                             <span className="absolute inset-y-0 left-0 flex items-center pl-3 text-muted-foreground">$</span>
+                            <Input type="number" placeholder="Ej: 500" {...amountField} className="pl-7" />
+                          </div>
+                        </FormControl>
+                        <FormMessage className="col-span-2" />
+                      </FormItem>
+                    )}
+                  />
+                 </div>
+              </FormItem>
+            )}
+          />
+          
+          <div className="flex justify-end">
+            <Button type="submit" size="lg" disabled={isSubmitting}>
+              {isSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+              {isSubmitting ? 'Publicando...' : 'Publicar Proyecto'}
+            </Button>
+          </div>
+        </form>
+      </Form>
+    </div>
+  );
+}
