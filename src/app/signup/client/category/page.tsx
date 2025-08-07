@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState } from 'react';
@@ -81,6 +82,7 @@ export default function CategorySelectionPage() {
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-12">
         <div className="md:col-span-2">
+           <h2 className="font-headline text-2xl font-bold mb-6">Elige la categoría en la que neesitas</h2>
           <RadioGroup value={selectedCategory ?? undefined} onValueChange={setSelectedCategory} className="space-y-4">
             {categories.map((category) => (
               <Label key={category.id} htmlFor={category.id} className="block">
