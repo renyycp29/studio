@@ -35,7 +35,7 @@ export function Header() {
               <Link href="#">Ingresa</Link>
             </Button>
             <Button className="bg-accent hover:bg-accent/90 text-accent-foreground" asChild>
-              <Link href="#">Regístrate</Link>
+              <Link href="/signup">Regístrate</Link>
             </Button>
           </nav>
 
@@ -63,7 +63,7 @@ export function Header() {
                     <Link href="#" onClick={() => setIsMenuOpen(false)}>Ingresa</Link>
                   </Button>
                   <Button className="bg-accent hover:bg-accent/90 text-accent-foreground" asChild>
-                    <Link href="#" onClick={() => setIsMenuOpen(false)}>Regístrate</Link>
+                    <Link href="/signup" onClick={() => setIsMenuOpen(false)}>Regístrate</Link>
                   </Button>
                 </div>
               </div>

@@ -82,7 +82,7 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="w-full bg-white py-16 md:py-24">
+      <section className="w-full bg-background py-16 md:py-24">
         <div className="container mx-auto px-4">
           <h2 className="font-headline text-3xl font-bold text-center mb-12">¿Cómo funciona EasyWork?</h2>
           <Tabs defaultValue="clients" className="w-full max-w-3xl mx-auto">
