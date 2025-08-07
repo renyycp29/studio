@@ -1,10 +1,11 @@
+
 'use client';
 
 import Link from 'next/link';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
 import * as z from 'zod';
-import { ArrowLeft, Loader2, Plus, X } from 'lucide-react';
+import { ArrowLeft, CalendarIcon, Loader2, Plus, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
   Form,
@@ -28,6 +29,10 @@ import { Progress } from '@/components/ui/progress';
 import { useState } from 'react';
 import { Badge } from '@/components/ui/badge';
 import { useToast } from '@/hooks/use-toast';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { Calendar } from '@/components/ui/calendar';
+import { cn } from '@/lib/utils';
+import { format } from 'date-fns';
 
 
 const formSchema = z.object({
@@ -36,6 +41,9 @@ const formSchema = z.object({
   skills: z.array(z.string()).min(1, 'Debes agregar al menos una habilidad.'),
   budget_type: z.enum(['fixed', 'hourly']),
   budget_amount: z.coerce.number().min(1, 'El presupuesto debe ser mayor a 0.'),
+  delivery_date: z.date({
+    required_error: 'Se requiere una fecha de entrega.',
+  }),
 });
 
 type FormData = z.infer<typeof formSchema>;
@@ -186,50 +194,96 @@ export default function ClientPostProjectPage() {
             )}
           />
 
-          <FormField
-            control={form.control}
-            name="budget_type"
-            render={({ field }) => (
-               <FormItem>
-                <FormLabel className="text-xl font-bold">Presupuesto</FormLabel>
-                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <div>
-                    <Select onValueChange={field.onChange} defaultValue={field.value}>
-                      <FormControl>
-                        <SelectTrigger>
-                          <SelectValue placeholder="Selecciona un tipo de presupuesto" />
-                        </SelectTrigger>
-                      </FormControl>
-                      <SelectContent>
-                        <SelectItem value="fixed">Presupuesto fijo</SelectItem>
-                        <SelectItem value="hourly">Presupuesto por hora</SelectItem>
-                      </SelectContent>
-                    </Select>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+            <FormField
+              control={form.control}
+              name="budget_type"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel className="text-xl font-bold">Presupuesto</FormLabel>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                      <Select onValueChange={field.onChange} defaultValue={field.value}>
+                        <FormControl>
+                          <SelectTrigger>
+                            <SelectValue placeholder="Selecciona un tipo de presupuesto" />
+                          </SelectTrigger>
+                        </FormControl>
+                        <SelectContent>
+                          <SelectItem value="fixed">Presupuesto fijo</SelectItem>
+                          <SelectItem value="hourly">Presupuesto por hora</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+                    <div>
+                      <FormField
+                        control={form.control}
+                        name="budget_amount"
+                        render={({ field: amountField }) => (
+                          <FormItem>
+                            <FormControl>
+                              <div className="relative">
+                                <span className="absolute inset-y-0 left-0 flex items-center pl-3 text-muted-foreground">$</span>
+                                <Input type="number" placeholder="Ej: 500" {...amountField} className="pl-7" />
+                              </div>
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+                    </div>
                   </div>
-                  <div>
-                    <FormField
-                      control={form.control}
-                      name="budget_amount"
-                      render={({ field: amountField }) => (
-                        <FormItem>
-                          <FormControl>
-                            <div className="relative">
-                              <span className="absolute inset-y-0 left-0 flex items-center pl-3 text-muted-foreground">$</span>
-                              <Input type="number" placeholder="Ej: 500" {...amountField} className="pl-7" />
-                            </div>
-                          </FormControl>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-                  </div>
-                 </div>
-                 <FormDescription>
-                  El presupuesto se maneja en dólares estadounidenses (USD).
-                 </FormDescription>
-              </FormItem>
-            )}
-          />
+                  <FormDescription>
+                    El presupuesto se maneja en dólares estadounidenses (USD).
+                  </FormDescription>
+                </FormItem>
+              )}
+            />
+             <FormField
+                control={form.control}
+                name="delivery_date"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel className="text-xl font-bold">Fecha de entrega</FormLabel>
+                     <Popover>
+                      <PopoverTrigger asChild>
+                        <FormControl>
+                          <Button
+                            variant={"outline"}
+                            className={cn(
+                              "w-full pl-3 text-left font-normal",
+                              !field.value && "text-muted-foreground"
+                            )}
+                          >
+                            {field.value ? (
+                              format(field.value, "PPP")
+                            ) : (
+                              <span>Selecciona una fecha</span>
+                            )}
+                            <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
+                          </Button>
+                        </FormControl>
+                      </PopoverTrigger>
+                      <PopoverContent className="w-auto p-0" align="start">
+                        <Calendar
+                          mode="single"
+                          selected={field.value}
+                          onSelect={field.onChange}
+                          disabled={(date) =>
+                            date < new Date() || date < new Date("1900-01-01")
+                          }
+                          initialFocus
+                        />
+                      </PopoverContent>
+                    </Popover>
+                    <FormDescription>
+                      Fecha máxima para la finalización del proyecto.
+                    </FormDescription>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+          </div>
           
           <div className="flex justify-end">
             <Button type="submit" size="lg" disabled={isSubmitting}>
