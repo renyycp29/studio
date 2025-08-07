@@ -1,14 +1,56 @@
+
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Logo } from "@/components/icons";
-import { Menu, X } from "lucide-react";
+import { Menu, UserCircle, LogOut } from "lucide-react";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
+import { onAuthStateChanged, signOut } from "firebase/auth";
+import { auth } from "@/lib/firebase";
+import { useRouter } from "next/navigation";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { useToast } from "@/hooks/use-toast";
+
 
 export function Header() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [user, setUser] = useState(auth.currentUser);
+  const router = useRouter();
+  const { toast } = useToast();
+
+  useEffect(() => {
+    const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
+      setUser(currentUser);
+    });
+    return () => unsubscribe();
+  }, []);
+
+  const handleLogout = async () => {
+    try {
+      await signOut(auth);
+      toast({
+        title: "¡Sesión cerrada!",
+        description: "Has cerrado sesión exitosamente.",
+      });
+      router.push('/');
+    } catch (error) {
+      toast({
+        title: "Error",
+        description: "No se pudo cerrar la sesión. Inténtalo de nuevo.",
+        variant: "destructive",
+      });
+    }
+  };
+
 
   return (
     <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
@@ -31,12 +73,36 @@ export function Header() {
 
         <div className="flex flex-1 items-center justify-end space-x-4">
           <nav className="hidden items-center space-x-2 md:flex">
-            <Button variant="ghost" asChild>
-              <Link href="/login">Ingresa</Link>
-            </Button>
-            <Button className="bg-accent hover:bg-accent/90 text-accent-foreground" asChild>
-              <Link href="/signup">Regístrate</Link>
-            </Button>
+            {user ? (
+               <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button variant="ghost" className="flex items-center gap-2">
+                    <UserCircle className="h-6 w-6" />
+                    {user.displayName || user.email}
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end">
+                  <DropdownMenuLabel>Mi Cuenta</DropdownMenuLabel>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem onClick={() => router.push('/dashboard/client/projects')}>Mis Proyectos</DropdownMenuItem>
+                  <DropdownMenuItem>Mi Perfil</DropdownMenuItem>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem onClick={handleLogout} className="text-red-500">
+                    <LogOut className="mr-2 h-4 w-4" />
+                    <span>Cerrar Sesión</span>
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+            ) : (
+              <>
+                <Button variant="ghost" asChild>
+                  <Link href="/login">Ingresa</Link>
+                </Button>
+                <Button className="bg-accent hover:bg-accent/90 text-accent-foreground" asChild>
+                  <Link href="/signup">Regístrate</Link>
+                </Button>
+              </>
+            )}
           </nav>
 
           <Sheet open={isMenuOpen} onOpenChange={setIsMenuOpen}>
@@ -58,13 +124,27 @@ export function Header() {
                   <Link href="/signup/client/category" className="text-lg font-medium" onClick={() => setIsMenuOpen(false)}>Quiero contratar</Link>
                   <Link href="/signup/freelancer/category" className="text-lg font-medium" onClick={() => setIsMenuOpen(false)}>Quiero trabajar</Link>
                 </nav>
-                <div className="mt-auto flex flex-col space-y-2 border-t pt-6">
-                  <Button variant="outline" asChild>
-                    <Link href="/login" onClick={() => setIsMenuOpen(false)}>Ingresa</Link>
-                  </Button>
-                  <Button className="bg-accent hover:bg-accent/90 text-accent-foreground" asChild>
-                    <Link href="/signup" onClick={() => setIsMenuOpen(false)}>Regístrate</Link>
-                  </Button>
+                 <div className="mt-auto flex flex-col space-y-2 border-t pt-6">
+                    {user ? (
+                        <>
+                            <div className="text-center mb-2 font-medium">{user.displayName || user.email}</div>
+                            <Button variant="outline" onClick={() => { router.push('/dashboard/client/projects'); setIsMenuOpen(false); }}>
+                                Mis Proyectos
+                            </Button>
+                            <Button variant="destructive" onClick={() => { handleLogout(); setIsMenuOpen(false); }}>
+                                Cerrar Sesión
+                            </Button>
+                        </>
+                    ) : (
+                        <>
+                            <Button variant="outline" asChild>
+                                <Link href="/login" onClick={() => setIsMenuOpen(false)}>Ingresa</Link>
+                            </Button>
+                            <Button className="bg-accent hover:bg-accent/90 text-accent-foreground" asChild>
+                                <Link href="/signup" onClick={() => setIsMenuOpen(false)}>Regístrate</Link>
+                            </Button>
+                        </>
+                    )}
                 </div>
               </div>
             </SheetContent>

@@ -2,6 +2,7 @@
 'use client';
 
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
 import * as z from 'zod';
@@ -33,6 +34,9 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover
 import { Calendar } from '@/components/ui/calendar';
 import { cn } from '@/lib/utils';
 import { format } from 'date-fns';
+import { es } from 'date-fns/locale';
+import { auth, db } from '@/lib/firebase';
+import { addDoc, collection } from 'firebase/firestore';
 
 
 const formSchema = z.object({
@@ -51,6 +55,7 @@ type FormData = z.infer<typeof formSchema>;
 export default function ClientPostProjectPage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const { toast } = useToast();
+  const router = useRouter();
   const form = useForm<FormData>({
     resolver: zodResolver(formSchema),
     defaultValues: {
@@ -79,25 +84,51 @@ export default function ClientPostProjectPage() {
     );
   };
 
-  const onSubmit = (data: FormData) => {
+  const onSubmit = async (data: FormData) => {
     setIsSubmitting(true);
-    console.log(data);
-    // Simular una llamada a la API
-    setTimeout(() => {
-      setIsSubmitting(false);
-      toast({
-        title: "¡Proyecto publicado!",
-        description: "Tu proyecto ha sido publicado exitosamente.",
-      });
-      form.reset();
-    }, 2000);
+    const user = auth.currentUser;
+
+    if (!user) {
+        toast({
+            title: "Error",
+            description: "Debes iniciar sesión para publicar un proyecto.",
+            variant: "destructive",
+        });
+        setIsSubmitting(false);
+        router.push('/login');
+        return;
+    }
+
+    try {
+        await addDoc(collection(db, "projects"), {
+            ...data,
+            clientId: user.uid,
+            createdAt: new Date(),
+            status: 'open',
+        });
+        
+        toast({
+            title: "¡Proyecto publicado!",
+            description: "Tu proyecto ha sido publicado exitosamente.",
+        });
+        router.push('/dashboard/client/projects');
+    } catch (error) {
+        console.error("Error publishing project: ", error);
+        toast({
+            title: "Error al publicar",
+            description: "Hubo un problema al guardar tu proyecto. Por favor, inténtalo de nuevo.",
+            variant: "destructive",
+        });
+    } finally {
+        setIsSubmitting(false);
+    }
   };
 
   return (
     <div className="container mx-auto max-w-4xl">
       <div className="mb-8">
         <Link
-          href="/signup/client/category"
+          href="/signup/client/register"
           className="inline-flex items-center text-sm font-medium text-primary hover:underline"
         >
           <ArrowLeft className="mr-2 h-4 w-4" />
@@ -256,7 +287,7 @@ export default function ClientPostProjectPage() {
                             )}
                           >
                             {field.value ? (
-                              format(field.value, "PPP")
+                              format(field.value, "PPP", { locale: es })
                             ) : (
                               <span>Selecciona una fecha</span>
                             )}
@@ -266,11 +297,12 @@ export default function ClientPostProjectPage() {
                       </PopoverTrigger>
                       <PopoverContent className="w-auto p-0" align="start">
                         <Calendar
+                          locale={es}
                           mode="single"
                           selected={field.value}
                           onSelect={field.onChange}
                           disabled={(date) =>
-                            date < new Date() || date < new Date("1900-01-01")
+                            date < new Date(new Date().setHours(0,0,0,0))
                           }
                           initialFocus
                         />
