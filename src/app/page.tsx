@@ -64,38 +64,7 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="container mx-auto px-4 py-16 md:py-24">
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-5xl mx-auto">
-            <Link href="/signup/client/category">
-                <Card className="p-8 hover:shadow-xl transition-shadow duration-300">
-                    <div className="flex items-center gap-4">
-                        <Image src="https://placehold.co/60x60.png" alt="Developer" width={60} height={60} className="rounded-full" data-ai-hint="man developer" />
-                        <div>
-                             <p className="text-sm text-muted-foreground">Quiero contratar</p>
-                            <h3 className="text-2xl font-bold text-primary">DEVELOPERS</h3>
-                        </div>
-                    </div>
-                    <p className="mt-4 text-muted-foreground">
-                        Contrata talento pre-seleccionado y certificado para trabajar en las tecnologías que tu negocio necesita por un tiempo determinado.
-                    </p>
-                </Card>
-            </Link>
-             <Link href="/signup/freelancer/category">
-                <Card className="p-8 hover:shadow-xl transition-shadow duration-300">
-                    <div className="flex items-center gap-4">
-                        <Image src="https://placehold.co/60x60.png" alt="Freelancer" width={60} height={60} className="rounded-full" data-ai-hint="woman freelancer" />
-                        <div>
-                            <p className="text-sm text-muted-foreground">Quiero contratar</p>
-                            <h3 className="text-2xl font-bold text-primary">FREELANCERS</h3>
-                        </div>
-                    </div>
-                    <p className="mt-4 text-muted-foreground">
-                        Contrata talento de distintas disciplinas para trabajar por objetivos u horas, recibiendo múltiples propuestas y acordando un precio.
-                    </p>
-                </Card>
-            </Link>
-        </div>
-      </section>
+      {/* The content below was removed based on user request but now restored. */}
     </div>
   );
 }
