@@ -52,23 +52,6 @@ export default function SignupPage() {
           <Card className="flex cursor-pointer items-start gap-6 p-6 transition-all hover:shadow-lg hover:border-primary/50">
             <Image
               src="https://placehold.co/80x80.png"
-              alt="Developer"
-              width={80}
-              height={80}
-              className="rounded-full"
-              data-ai-hint="woman working"
-            />
-            <div className="flex-1">
-              <h3 className="text-lg font-bold text-primary">DEVELOPER</h3>
-              <p className="mt-1 text-muted-foreground">
-                Trabaja como developer por un tiempo determinado en empresas de USA y América Latina.
-              </p>
-            </div>
-             <ChevronRight className="h-6 w-6 text-muted-foreground self-center" />
-          </Card>
-          <Card className="flex cursor-pointer items-start gap-6 p-6 transition-all hover:shadow-lg hover:border-primary/50">
-            <Image
-              src="https://placehold.co/80x80.png"
               alt="Freelancer"
               width={80}
               height={80}
