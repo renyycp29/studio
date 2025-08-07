@@ -109,9 +109,9 @@ export default function CategorySelectionPage() {
       
       <div className="mt-12 flex justify-end">
         <Link href={selectedCategory ? "/signup/client/register" : "#"} passHref>
-            <Button asChild size="lg" disabled={!selectedCategory}>
-              <a>Siguiente</a>
-            </Button>
+          <Button asChild size="lg" disabled={!selectedCategory}>
+            <span>Siguiente</span>
+          </Button>
         </Link>
       </div>
     </div>
