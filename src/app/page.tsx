@@ -87,7 +87,7 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="w-full py-20 md:py-24">
+      <section className="w-full pt-20 md:pt-24 pb-12 md:pb-16">
         <div className="container mx-auto px-4 text-center">
             <h2 className="text-sm uppercase tracking-widest text-muted-foreground mb-4">DESCUBRE TALENTOS CON LAS HABILIDADES QUE NECESITAS</h2>
             <div className="grid md:grid-cols-3 gap-8 mt-12 text-left">
@@ -142,7 +142,7 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="w-full py-20 md:py-24 bg-primary/5">
+      <section className="w-full pt-12 md:pt-16 pb-20 md:pb-24 bg-primary/5">
         <div className="container mx-auto px-4 text-center">
             <h2 className="text-sm uppercase tracking-widest text-muted-foreground mb-12">¿TE AYUDAMOS?</h2>
             <div className="grid md:grid-cols-3 gap-8 text-left">
@@ -150,26 +150,26 @@ export default function Home() {
                     <h3 className="font-bold text-lg text-primary">BUSCO TALENTOS</h3>
                     <p className="text-muted-foreground mt-2 mb-6">Elige el tipo de talento que necesitas según la categoría y alcance de tu proyecto.</p>
                     <div className="flex flex-col space-y-3">
-                        <p className="text-primary font-semibold">Suma Desarrolladores IT a tu empresa</p>
-                        <p className="text-primary font-semibold">Encuentra un Freelancer</p>
-                        <p className="text-primary font-semibold">Planes y precios</p>
+                        <p className="font-semibold text-primary/80">Suma Desarrolladores IT a tu empresa</p>
+                        <p className="font-semibold text-primary/80">Encuentra un Freelancer</p>
+                        <p className="font-semibold text-primary/80">Planes y precios</p>
                     </div>
                 </Card>
                  <Card className="p-8">
                     <h3 className="font-bold text-lg text-primary">TRABAJA</h3>
                     <p className="text-muted-foreground mt-2 mb-6">Elige el tipo de trabajo que estás buscando según tu profesión y disponibilidad.</p>
                      <div className="flex flex-col space-y-3">
-                        <p className="text-primary font-semibold">Comienza como Developer</p>
-                        <p className="text-primary font-semibold">Comienza como Freelancer</p>
-                        <p className="text-primary font-semibold">Planes y precios</p>
+                        <p className="font-semibold text-primary/80">Comienza como Developer</p>
+                        <p className="font-semibold text-primary/80">Comienza como Freelancer</p>
+                        <p className="font-semibold text-primary/80">Planes y precios</p>
                     </div>
                 </Card>
                  <Card className="p-8">
                     <h3 className="font-bold text-lg text-primary">AYUDA</h3>
                     <p className="text-muted-foreground mt-2 mb-6">Resuelve tus dudas y obtén asistencia.</p>
                      <div className="flex flex-col space-y-3">
-                        <p className="text-primary font-semibold">Centro de ayuda</p>
-                        <p className="text-primary font-semibold">Contáctanos</p>
+                        <p className="font-semibold text-primary/80">Centro de ayuda</p>
+                        <p className="font-semibold text-primary/80">Contáctanos</p>
                     </div>
                 </Card>
             </div>
