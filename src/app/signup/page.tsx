@@ -49,30 +49,32 @@ export default function SignupPage() {
       <div className="mt-12">
         <h2 className="font-headline text-2xl font-bold">Quiero trabajar como</h2>
         <div className="mt-6 grid grid-cols-1 gap-6 md:grid-cols-2">
-          <Card className="flex cursor-pointer items-start gap-6 p-6 transition-all hover:shadow-lg hover:border-primary/50">
-            <Image
-              src="https://placehold.co/80x80.png"
-              alt="Freelancer"
-              width={80}
-              height={80}
-              className="rounded-full"
-              data-ai-hint="man working"
-            />
-            <div className="flex-1">
-              <h3 className="text-lg font-bold text-primary">FREELANCER</h3>
-              <p className="mt-1 text-muted-foreground">
-                Trabaja como freelancer por objetivos u horas en proyectos de diversas categorías.
-              </p>
-            </div>
-             <ChevronRight className="h-6 w-6 text-muted-foreground self-center" />
-          </Card>
+          <Link href="/signup/freelancer/category">
+            <Card className="flex cursor-pointer items-start gap-6 p-6 transition-all hover:shadow-lg hover:border-primary/50">
+              <Image
+                src="https://placehold.co/80x80.png"
+                alt="Freelancer"
+                width={80}
+                height={80}
+                className="rounded-full"
+                data-ai-hint="man working"
+              />
+              <div className="flex-1">
+                <h3 className="text-lg font-bold text-primary">FREELANCER</h3>
+                <p className="mt-1 text-muted-foreground">
+                  Trabaja como freelancer por objetivos u horas en proyectos de diversas categorías.
+                </p>
+              </div>
+              <ChevronRight className="h-6 w-6 text-muted-foreground self-center" />
+            </Card>
+          </Link>
         </div>
       </div>
       
       <div className="mt-12 text-center">
         <p className="text-muted-foreground">
           ¿Ya tienes una cuenta?{' '}
-          <Link href="#" className="font-bold text-primary hover:underline">
+          <Link href="/login" className="font-bold text-primary hover:underline">
             Ingresa aquí
           </Link>
         </p>

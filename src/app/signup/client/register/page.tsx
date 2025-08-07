@@ -189,7 +189,7 @@ export default function ClientRegisterPage() {
               <div className="flex items-center justify-between pt-4">
                 <p className="text-sm text-muted-foreground">
                     ¿Ya estas registrado?{' '}
-                    <Link href="#" className="font-bold text-primary hover:underline">
+                    <Link href="/login" className="font-bold text-primary hover:underline">
                         Ingresa
                     </Link>
                 </p>

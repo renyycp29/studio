@@ -25,14 +25,14 @@ export function Header() {
             <Link href="/signup/client/category">Quiero contratar</Link>
           </Button>
           <Button variant="ghost" asChild>
-            <Link href="#">Quiero trabajar</Link>
+            <Link href="/signup/freelancer/category">Quiero trabajar</Link>
           </Button>
         </nav>
 
         <div className="flex flex-1 items-center justify-end space-x-4">
           <nav className="hidden items-center space-x-2 md:flex">
             <Button variant="ghost" asChild>
-              <Link href="#">Ingresa</Link>
+              <Link href="/login">Ingresa</Link>
             </Button>
             <Button className="bg-accent hover:bg-accent/90 text-accent-foreground" asChild>
               <Link href="/signup">Regístrate</Link>
@@ -56,11 +56,11 @@ export function Header() {
                 </div>
                 <nav className="flex flex-col space-y-4 py-6">
                   <Link href="/signup/client/category" className="text-lg font-medium" onClick={() => setIsMenuOpen(false)}>Quiero contratar</Link>
-                  <Link href="#" className="text-lg font-medium" onClick={() => setIsMenuOpen(false)}>Quiero trabajar</Link>
+                  <Link href="/signup/freelancer/category" className="text-lg font-medium" onClick={() => setIsMenuOpen(false)}>Quiero trabajar</Link>
                 </nav>
                 <div className="mt-auto flex flex-col space-y-2 border-t pt-6">
                   <Button variant="outline" asChild>
-                    <Link href="#" onClick={() => setIsMenuOpen(false)}>Ingresa</Link>
+                    <Link href="/login" onClick={() => setIsMenuOpen(false)}>Ingresa</Link>
                   </Button>
                   <Button className="bg-accent hover:bg-accent/90 text-accent-foreground" asChild>
                     <Link href="/signup" onClick={() => setIsMenuOpen(false)}>Regístrate</Link>

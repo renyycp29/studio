@@ -1,0 +1,223 @@
+'use client';
+
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { useForm } from 'react-hook-form';
+import * as z from 'zod';
+import { ArrowLeft, Eye, EyeOff, Loader2 } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from '@/components/ui/form';
+import { Input } from '@/components/ui/input';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+import { Checkbox } from '@/components/ui/checkbox';
+import { Progress } from '@/components/ui/progress';
+import { useState } from 'react';
+import { useToast } from '@/hooks/use-toast';
+import { Card } from '@/components/ui/card';
+import Image from 'next/image';
+
+const formSchema = z.object({
+  fullName: z.string().min(1, 'Este valor es requerido.'),
+  email: z.string().email('Email inválido.'),
+  password: z.string().min(8, 'La contraseña debe tener al menos 8 caracteres.'),
+  country: z.string().min(1, 'Debes seleccionar un país.'),
+  terms: z.boolean().refine((val) => val === true, {
+    message: 'Debes aceptar los términos y condiciones.',
+  }),
+});
+
+type FormData = z.infer<typeof formSchema>;
+
+const countries = ["Colombia", "Argentina", "México", "Chile", "Perú", "España", "Otro"];
+
+export default function FreelancerRegisterPage() {
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
+  const { toast } = useToast();
+  const router = useRouter();
+
+  const form = useForm<FormData>({
+    resolver: zodResolver(formSchema),
+    defaultValues: {
+      fullName: '',
+      email: '',
+      password: '',
+      country: '',
+      terms: false,
+    },
+  });
+
+  const onSubmit = (data: FormData) => {
+    setIsSubmitting(true);
+    console.log(data);
+    // Simular una llamada a la API
+    setTimeout(() => {
+      setIsSubmitting(false);
+      toast({
+        title: "¡Registro exitoso!",
+        description: "Tu cuenta de freelancer ha sido creada.",
+      });
+      router.push('/'); // Redirect to a freelancer dashboard in the future
+    }, 2000);
+  };
+
+  return (
+    <div className="container mx-auto max-w-6xl">
+       <div className="mb-8">
+        <Link href="/signup/freelancer/category" className="inline-flex items-center text-sm font-medium text-primary hover:underline">
+          <ArrowLeft className="mr-2 h-4 w-4" />
+          Volver
+        </Link>
+      </div>
+      
+      <Progress value={66} className="w-full max-w-lg mx-auto mb-12" />
+
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-12">
+        <div className="md:col-span-2">
+            <h1 className="font-headline text-4xl font-bold tracking-tight text-foreground mb-8">
+            Crea tu perfil de Freelancer
+            </h1>
+          <Form {...form}>
+            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+              <FormField
+                control={form.control}
+                name="fullName"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormControl>
+                      <Input placeholder="Nombre completo" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name="email"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormControl>
+                      <Input type="email" placeholder="Email" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name="password"
+                render={({ field }) => (
+                  <FormItem>
+                    <div className="relative">
+                      <FormControl>
+                        <Input
+                          type={showPassword ? 'text' : 'password'}
+                          placeholder="Contraseña"
+                          {...field}
+                        />
+                      </FormControl>
+                      <button
+                        type="button"
+                        className="absolute inset-y-0 right-0 flex items-center pr-3 text-muted-foreground"
+                        onClick={() => setShowPassword(!showPassword)}
+                      >
+                        {showPassword ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
+                      </button>
+                    </div>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+               <FormField
+                control={form.control}
+                name="country"
+                render={({ field }) => (
+                  <FormItem>
+                    <Select onValueChange={field.onChange} defaultValue={field.value}>
+                        <FormControl>
+                        <SelectTrigger>
+                            <SelectValue placeholder="País" />
+                        </SelectTrigger>
+                        </FormControl>
+                        <SelectContent>
+                        {countries.map((country) => (
+                            <SelectItem key={country} value={country}>
+                            {country}
+                            </SelectItem>
+                        ))}
+                        </SelectContent>
+                    </Select>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name="terms"
+                render={({ field }) => (
+                  <FormItem className="flex flex-row items-start space-x-3 space-y-0">
+                    <FormControl>
+                      <Checkbox
+                        checked={field.value}
+                        onCheckedChange={field.onChange}
+                      />
+                    </FormControl>
+                    <div className="space-y-1 leading-none">
+                      <FormLabel>
+                        Acepto los <Link href="#" className="text-primary hover:underline">términos y condiciones</Link> y la <Link href="#" className="text-primary hover:underline">política de privacidad</Link>.
+                      </FormLabel>
+                      <FormMessage />
+                    </div>
+                  </FormItem>
+                )}
+              />
+              <div className="flex items-center justify-between pt-4">
+                <p className="text-sm text-muted-foreground">
+                    ¿Ya estas registrado?{' '}
+                    <Link href="/login" className="font-bold text-primary hover:underline">
+                        Ingresa
+                    </Link>
+                </p>
+                 <Button type="submit" size="lg" disabled={isSubmitting}>
+                    {isSubmitting ? (
+                        <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                    ) : null}
+                    Crear cuenta
+                </Button>
+              </div>
+            </form>
+          </Form>
+        </div>
+        <div className="md:col-span-1">
+          <Card className="bg-primary/5 border-primary/20 p-6 sticky top-24">
+              <h4 className="font-bold text-lg mb-4">Comienza a conectar con clientes de todo el mundo.</h4>
+              <p className="text-sm text-foreground/80 mb-6">
+                Completa tu perfil para que podamos mostrarte los proyectos más relevantes para ti. ¡Miles de clientes están buscando talento como el tuyo!
+              </p>
+              <div className="flex -space-x-2 overflow-hidden">
+                <Image className="inline-block h-12 w-12 rounded-full ring-2 ring-white" src="https://placehold.co/48x48.png" alt="User" data-ai-hint="smiling person" />
+                <Image className="inline-block h-12 w-12 rounded-full ring-2 ring-white" src="https://placehold.co/48x48.png" alt="User" data-ai-hint="person working" />
+                <Image className="inline-block h-12 w-12 rounded-full ring-2 ring-white" src="https://placehold.co/48x48.png" alt="User" data-ai-hint="smiling woman" />
+                <Image className="inline-block h-12 w-12 rounded-full ring-2 ring-white" src="https://placehold.co/48x48.png" alt="User" data-ai-hint="person coding" />
+              </div>
+               <p className="text-sm font-bold mt-4">Únete a nuestra creciente comunidad.</p>
+          </Card>
+        </div>
+      </div>
+    </div>
+  );
+}
