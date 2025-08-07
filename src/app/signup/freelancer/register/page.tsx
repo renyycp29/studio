@@ -165,20 +165,6 @@ export default function FreelancerRegisterPage() {
             <h1 className="font-headline text-4xl font-bold tracking-tight text-foreground mb-8 text-center">
                 Crea una cuenta
             </h1>
-            <div className="space-y-3">
-                <Button variant="outline" className="w-full">
-                    <Image src="https://placehold.co/20x20.png" alt="Facebook" width={20} height={20} className="mr-2" data-ai-hint="facebook logo" />
-                    Continuar con Facebook
-                </Button>
-                 <Button variant="outline" className="w-full" onClick={handleGoogleSignIn}>
-                    <Image src="https://placehold.co/20x20.png" alt="Google" width={20} height={20} className="mr-2" data-ai-hint="google logo" />
-                    Continuar con Google
-                </Button>
-                <Button variant="outline" className="w-full bg-black text-white hover:bg-gray-800 hover:text-white">
-                    <Image src="https://placehold.co/20x20.png" alt="Apple" width={20} height={20} className="mr-2 filter-invert" data-ai-hint="apple logo" />
-                    Continuar con Apple
-                </Button>
-            </div>
             
             <div className="relative my-8">
                 <div className="absolute inset-0 flex items-center">
@@ -186,7 +172,7 @@ export default function FreelancerRegisterPage() {
                 </div>
                 <div className="relative flex justify-center text-xs uppercase">
                     <span className="bg-background px-2 text-muted-foreground">
-                    O
+                    O regístrate con tu email
                     </span>
                 </div>
             </div>
