@@ -53,13 +53,14 @@ const categories = [
   },
 ];
 
-export default function CategorySelectionPage() {
+export default function FreelancerCategorySelectionPage() {
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
   const router = useRouter();
 
   const handleNext = () => {
     if (selectedCategory) {
-      router.push('/signup/freelancer/register');
+      // Navigate to the freelancer registration page, passing the category
+      router.push(`/signup/freelancer/register?category=${selectedCategory}`);
     }
   };
 

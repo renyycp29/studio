@@ -24,14 +24,13 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { Checkbox } from '@/components/ui/checkbox';
-import { Progress } from '@/components/ui/progress';
 import { useState } from 'react';
 import { useToast } from '@/hooks/use-toast';
-import { Card } from '@/components/ui/card';
+import { Card, CardContent } from '@/components/ui/card';
 import Image from 'next/image';
-import { createUserWithEmailAndPassword, updateProfile } from 'firebase/auth';
+import { createUserWithEmailAndPassword, updateProfile, GoogleAuthProvider, signInWithPopup } from 'firebase/auth';
 import { auth, db } from '@/lib/firebase';
-import { doc, setDoc } from 'firebase/firestore';
+import { doc, setDoc, getDoc } from 'firebase/firestore';
 
 const formSchema = z.object({
   fullName: z.string().min(1, 'Este valor es requerido.'),
@@ -63,30 +62,33 @@ export default function FreelancerRegisterPage() {
       terms: false,
     },
   });
+  
+  const handleSuccessfulRegistration = (user: any, data: Partial<FormData>) => {
+    updateProfile(user, {
+      displayName: data.fullName,
+    });
+    
+    setDoc(doc(db, 'users', user.uid), {
+      uid: user.uid,
+      fullName: data.fullName,
+      email: user.email,
+      country: data.country,
+      role: 'freelancer', // Set role to freelancer
+    });
+
+    toast({
+      title: "¡Registro exitoso!",
+      description: "Tu cuenta de freelancer ha sido creada.",
+    });
+    router.push('/'); // Redirect to a freelancer dashboard in the future
+  };
+
 
   const onSubmit = async (data: FormData) => {
     setIsSubmitting(true);
     try {
       const userCredential = await createUserWithEmailAndPassword(auth, data.email, data.password);
-      const user = userCredential.user;
-
-      await updateProfile(user, {
-        displayName: data.fullName,
-      });
-
-      await setDoc(doc(db, 'users', user.uid), {
-        uid: user.uid,
-        fullName: data.fullName,
-        email: data.email,
-        country: data.country,
-        role: 'freelancer',
-      });
-
-      toast({
-        title: "¡Registro exitoso!",
-        description: "Tu cuenta de freelancer ha sido creada.",
-      });
-      router.push('/'); // Redirect to a freelancer dashboard in the future
+      await handleSuccessfulRegistration(userCredential.user, data);
     } catch (error: any) {
       console.error(error);
       const errorCode = error.code;
@@ -104,22 +106,78 @@ export default function FreelancerRegisterPage() {
     }
   };
 
-  return (
-    <div className="container mx-auto max-w-6xl">
-       <div className="mb-8">
-        <Link href="/signup/freelancer/category" className="inline-flex items-center text-sm font-medium text-primary hover:underline">
-          <ArrowLeft className="mr-2 h-4 w-4" />
-          Volver
-        </Link>
-      </div>
-      
-      <Progress value={66} className="w-full max-w-lg mx-auto mb-12" />
+  const handleGoogleSignIn = async () => {
+    const provider = new GoogleAuthProvider();
+    try {
+      const result = await signInWithPopup(auth, provider);
+      const user = result.user;
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-12">
-        <div className="md:col-span-2">
-            <h1 className="font-headline text-4xl font-bold tracking-tight text-foreground mb-8">
-            Crea tu perfil de Freelancer
+      const userDocRef = doc(db, 'users', user.uid);
+      const userDoc = await getDoc(userDocRef);
+
+      if (!userDoc.exists()) {
+         await setDoc(userDocRef, {
+            uid: user.uid,
+            email: user.email,
+            fullName: user.displayName,
+            role: 'freelancer',
+        });
+        toast({
+            title: "¡Registro exitoso!",
+        });
+        router.push('/');
+      } else {
+        // User already exists, check role or just log them in
+        toast({
+            title: "¡Inicio de sesión exitoso!",
+        });
+        router.push('/');
+      }
+
+    } catch (error) {
+      console.error("Error during Google Sign-In", error);
+      toast({
+        title: "Error de inicio de sesión con Google",
+        description: "Hubo un problema al intentar iniciar sesión con Google.",
+        variant: "destructive",
+      });
+    }
+  };
+
+
+  return (
+    <div className="min-h-screen grid grid-cols-1 md:grid-cols-2">
+      <div className="p-8 md:p-12 flex items-center justify-center">
+        <div className="max-w-md w-full">
+            <h1 className="font-headline text-4xl font-bold tracking-tight text-foreground mb-8 text-center">
+                Crea una cuenta
             </h1>
+            <div className="space-y-3">
+                <Button variant="outline" className="w-full">
+                    <Image src="https://placehold.co/20x20.png" alt="Facebook" width={20} height={20} className="mr-2" data-ai-hint="facebook logo" />
+                    Continuar con Facebook
+                </Button>
+                 <Button variant="outline" className="w-full" onClick={handleGoogleSignIn}>
+                    <Image src="https://placehold.co/20x20.png" alt="Google" width={20} height={20} className="mr-2" data-ai-hint="google logo" />
+                    Continuar con Google
+                </Button>
+                <Button variant="outline" className="w-full bg-black text-white hover:bg-gray-800 hover:text-white">
+                    <Image src="https://placehold.co/20x20.png" alt="Apple" width={20} height={20} className="mr-2 filter-invert" data-ai-hint="apple logo" />
+                    Continuar con Apple
+                </Button>
+            </div>
+            
+            <div className="relative my-8">
+                <div className="absolute inset-0 flex items-center">
+                    <span className="w-full border-t" />
+                </div>
+                <div className="relative flex justify-center text-xs uppercase">
+                    <span className="bg-background px-2 text-muted-foreground">
+                    O
+                    </span>
+                </div>
+            </div>
+
           <Form {...form}>
             <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
               <FormField
@@ -206,45 +264,37 @@ export default function FreelancerRegisterPage() {
                       />
                     </FormControl>
                     <div className="space-y-1 leading-none">
-                      <FormLabel>
-                        Acepto los <Link href="#" className="text-primary hover:underline">términos y condiciones</Link> y la <Link href="#" className="text-primary hover:underline">política de privacidad</Link>.
+                      <FormLabel className="text-sm">
+                        Al crear tu cuenta, estás aceptando los <Link href="#" className="text-primary hover:underline">términos de servicio</Link> y la <Link href="#" className="text-primary hover:underline">política de privacidad</Link>.
                       </FormLabel>
                       <FormMessage />
                     </div>
                   </FormItem>
                 )}
               />
-              <div className="flex items-center justify-between pt-4">
-                <p className="text-sm text-muted-foreground">
-                    ¿Ya estas registrado?{' '}
-                    <Link href="/login" className="font-bold text-primary hover:underline">
-                        Ingresa
-                    </Link>
-                </p>
-                 <Button type="submit" size="lg" disabled={isSubmitting}>
-                    {isSubmitting ? (
-                        <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                    ) : null}
-                    Crear cuenta
-                </Button>
-              </div>
+             <Button type="submit" size="lg" className="w-full" disabled={isSubmitting}>
+                {isSubmitting ? (
+                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                ) : null}
+                Crea tu cuenta
+            </Button>
             </form>
           </Form>
+           <div className="mt-8 text-center text-sm text-muted-foreground">
+            ¿Ya estas registrado?{' '}
+            <Link href="/login" className="font-bold text-primary hover:underline">
+                Ingresa
+            </Link>
+          </div>
         </div>
-        <div className="md:col-span-1">
-          <Card className="bg-primary/5 border-primary/20 p-6 sticky top-24">
-              <h4 className="font-bold text-lg mb-4">Comienza a conectar con clientes de todo el mundo.</h4>
-              <p className="text-sm text-foreground/80 mb-6">
-                Completa tu perfil para que podamos mostrarte los proyectos más relevantes para ti. ¡Miles de clientes están buscando talento como el tuyo!
-              </p>
-              <div className="flex -space-x-2 overflow-hidden">
-                <Image className="inline-block h-12 w-12 rounded-full ring-2 ring-white" src="https://placehold.co/48x48.png" alt="User" data-ai-hint="smiling person" />
-                <Image className="inline-block h-12 w-12 rounded-full ring-2 ring-white" src="https://placehold.co/48x48.png" alt="User" data-ai-hint="person working" />
-                <Image className="inline-block h-12 w-12 rounded-full ring-2 ring-white" src="https://placehold.co/48x48.png" alt="User" data-ai-hint="smiling woman" />
-                <Image className="inline-block h-12 w-12 rounded-full ring-2 ring-white" src="https://placehold.co/48x48.png" alt="User" data-ai-hint="person coding" />
-              </div>
-               <p className="text-sm font-bold mt-4">Únete a nuestra creciente comunidad.</p>
-          </Card>
+      </div>
+      <div className="hidden md:block">
+        <Image src="https://placehold.co/800x1200.png" alt="Freelancer working" width={800} height={1200} className="h-full w-full object-cover" data-ai-hint="smiling woman computer" />
+         <div className="absolute top-1/4 left-3/4 -translate-x-1/2 -translate-y-1/2 text-white p-8">
+            <h2 className="text-5xl font-bold">EasyWork.</h2>
+            <p className="text-3xl mt-4">Tu trabajo.</p>
+            <p className="text-3xl">Tu lugar.</p>
+            <p className="text-3xl">Tu eliges.</p>
         </div>
       </div>
     </div>
