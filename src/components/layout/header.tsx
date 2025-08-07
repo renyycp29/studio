@@ -24,12 +24,14 @@ import { useToast } from "@/hooks/use-toast";
 export function Header() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [user, setUser] = useState<User | null>(null);
+  const [loading, setLoading] = useState(true);
   const router = useRouter();
   const { toast } = useToast();
 
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
       setUser(currentUser);
+      setLoading(false);
     });
     return () => unsubscribe();
   }, []);
@@ -72,36 +74,38 @@ export function Header() {
         </nav>
 
         <div className="flex flex-1 items-center justify-end space-x-4">
-          <nav className="hidden items-center space-x-2 md:flex">
-            {user ? (
-               <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                  <Button variant="ghost" className="flex items-center gap-2">
-                    <UserCircle className="h-6 w-6" />
-                    {user.displayName || user.email}
+           <nav className="hidden items-center space-x-2 md:flex">
+            {!loading && (
+              user ? (
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <Button variant="ghost" className="flex items-center gap-2">
+                      <UserCircle className="h-6 w-6" />
+                      {user.displayName || user.email}
+                    </Button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="end">
+                    <DropdownMenuLabel>Mi Cuenta</DropdownMenuLabel>
+                    <DropdownMenuSeparator />
+                    <DropdownMenuItem onClick={() => router.push('/dashboard/client/projects')}>Mis Proyectos</DropdownMenuItem>
+                    <DropdownMenuItem>Mi Perfil</DropdownMenuItem>
+                    <DropdownMenuSeparator />
+                    <DropdownMenuItem onClick={handleLogout} className="text-red-500">
+                      <LogOut className="mr-2 h-4 w-4" />
+                      <span>Cerrar Sesión</span>
+                    </DropdownMenuItem>
+                  </DropdownMenuContent>
+                </DropdownMenu>
+              ) : (
+                <>
+                  <Button variant="ghost" asChild>
+                    <Link href="/login">Ingresa</Link>
                   </Button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="end">
-                  <DropdownMenuLabel>Mi Cuenta</DropdownMenuLabel>
-                  <DropdownMenuSeparator />
-                  <DropdownMenuItem onClick={() => router.push('/dashboard/client/projects')}>Mis Proyectos</DropdownMenuItem>
-                  <DropdownMenuItem>Mi Perfil</DropdownMenuItem>
-                  <DropdownMenuSeparator />
-                  <DropdownMenuItem onClick={handleLogout} className="text-red-500">
-                    <LogOut className="mr-2 h-4 w-4" />
-                    <span>Cerrar Sesión</span>
-                  </DropdownMenuItem>
-                </DropdownMenuContent>
-              </DropdownMenu>
-            ) : (
-              <>
-                <Button variant="ghost" asChild>
-                  <Link href="/login">Ingresa</Link>
-                </Button>
-                <Button className="bg-accent hover:bg-accent/90 text-accent-foreground" asChild>
-                  <Link href="/signup">Regístrate</Link>
-                </Button>
-              </>
+                  <Button className="bg-accent hover:bg-accent/90 text-accent-foreground" asChild>
+                    <Link href="/signup">Regístrate</Link>
+                  </Button>
+                </>
+              )
             )}
           </nav>
 
@@ -125,25 +129,27 @@ export function Header() {
                   <Link href="/signup/freelancer/category" className="text-lg font-medium" onClick={() => setIsMenuOpen(false)}>Quiero trabajar</Link>
                 </nav>
                  <div className="mt-auto flex flex-col space-y-2 border-t pt-6">
-                    {user ? (
-                        <>
-                            <div className="text-center mb-2 font-medium">{user.displayName || user.email}</div>
-                            <Button variant="outline" onClick={() => { router.push('/dashboard/client/projects'); setIsMenuOpen(false); }}>
-                                Mis Proyectos
-                            </Button>
-                            <Button variant="destructive" onClick={() => { handleLogout(); setIsMenuOpen(false); }}>
-                                Cerrar Sesión
-                            </Button>
-                        </>
-                    ) : (
-                        <>
-                            <Button variant="outline" asChild>
-                                <Link href="/login" onClick={() => setIsMenuOpen(false)}>Ingresa</Link>
-                            </Button>
-                            <Button className="bg-accent hover:bg-accent/90 text-accent-foreground" asChild>
-                                <Link href="/signup" onClick={() => setIsMenuOpen(false)}>Regístrate</Link>
-                            </Button>
-                        </>
+                    {!loading && (
+                      user ? (
+                          <>
+                              <div className="text-center mb-2 font-medium">{user.displayName || user.email}</div>
+                              <Button variant="outline" onClick={() => { router.push('/dashboard/client/projects'); setIsMenuOpen(false); }}>
+                                  Mis Proyectos
+                              </Button>
+                              <Button variant="destructive" onClick={() => { handleLogout(); setIsMenuOpen(false); }}>
+                                  Cerrar Sesión
+                              </Button>
+                          </>
+                      ) : (
+                          <>
+                              <Button variant="outline" asChild>
+                                  <Link href="/login" onClick={() => setIsMenuOpen(false)}>Ingresa</Link>
+                              </Button>
+                              <Button className="bg-accent hover:bg-accent/90 text-accent-foreground" asChild>
+                                  <Link href="/signup" onClick={() => setIsMenuOpen(false)}>Regístrate</Link>
+                              </Button>
+                          </>
+                      )
                     )}
                 </div>
               </div>
