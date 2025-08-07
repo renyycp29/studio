@@ -56,6 +56,13 @@ const categories = [
 
 export default function CategorySelectionPage() {
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
+  const router = useRouter();
+
+  const handleNext = () => {
+    if (selectedCategory) {
+      router.push('/signup/client/register');
+    }
+  };
 
   return (
     <div className="container mx-auto max-w-6xl">
@@ -108,11 +115,9 @@ export default function CategorySelectionPage() {
       </div>
       
       <div className="mt-12 flex justify-end">
-        <Link href={selectedCategory ? "/signup/client/register" : "#"} passHref>
-          <Button asChild size="lg" disabled={!selectedCategory}>
-            <span>Siguiente</span>
-          </Button>
-        </Link>
+        <Button size="lg" onClick={handleNext} disabled={!selectedCategory}>
+            Siguiente
+        </Button>
       </div>
     </div>
   );
