@@ -64,12 +64,12 @@ export default function FreelancerRegisterPage() {
     },
   });
   
-  const handleSuccessfulRegistration = (user: any, data: Partial<FormData>) => {
-    updateProfile(user, {
+  const handleSuccessfulRegistration = async (user: any, data: Partial<FormData>) => {
+    await updateProfile(user, {
       displayName: data.fullName,
     });
     
-    setDoc(doc(db, 'users', user.uid), {
+    await setDoc(doc(db, 'users', user.uid), {
       uid: user.uid,
       fullName: data.fullName,
       email: user.email,
@@ -79,9 +79,9 @@ export default function FreelancerRegisterPage() {
 
     toast({
       title: "¡Registro exitoso!",
-      description: "Tu cuenta de freelancer ha sido creada.",
+      description: "Tu cuenta de freelancer ha sido creada. Ahora completa tu perfil.",
     });
-    router.push('/'); // Redirect to a freelancer dashboard in the future
+    router.push('/signup/freelancer/profile'); // Redirect to profile completion
   };
 
 
@@ -127,14 +127,24 @@ export default function FreelancerRegisterPage() {
         });
         toast({
             title: "¡Registro exitoso!",
+            description: "Tu cuenta de freelancer ha sido creada. Ahora completa tu perfil.",
         });
-        router.push('/');
+        router.push('/signup/freelancer/profile');
       } else {
         // User already exists, check role or just log them in
         toast({
             title: "¡Inicio de sesión exitoso!",
         });
-        router.push('/');
+        // If profile is incomplete, redirect to profile page, otherwise to dashboard
+        const userData = userDoc.data();
+        if (userData && !userData.role) {
+            await setDoc(userDocRef, { role: 'freelancer' }, { merge: true });
+        }
+        if (userData && !userData.skills) {
+            router.push('/signup/freelancer/profile');
+        } else {
+            router.push('/');
+        }
       }
 
     } catch (error) {
