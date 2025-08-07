@@ -82,10 +82,10 @@ export default function FreelancerProfilePage() {
     try {
       await setDoc(doc(db, 'users', user.uid), data, { merge: true });
       toast({
-        title: "¡Perfil completado!",
-        description: "Tu perfil de freelancer ha sido actualizado.",
+        title: "¡Perfil guardado!",
+        description: "Ahora, completa tus datos personales.",
       });
-      router.push('/'); // Redirect to freelancer dashboard in the future
+      router.push('/signup/freelancer/personal-info');
     } catch (error) {
       console.error("Error updating profile: ", error);
       toast({
@@ -102,7 +102,7 @@ export default function FreelancerProfilePage() {
     <div className="container mx-auto max-w-4xl">
       <div className="mb-8">
         <Link
-          href="/signup/freelancer/category"
+          href="/signup/freelancer/register"
           className="inline-flex items-center text-sm font-medium text-primary hover:underline"
         >
           <ArrowLeft className="mr-2 h-4 w-4" />
@@ -112,8 +112,11 @@ export default function FreelancerProfilePage() {
 
        <div className="text-center mb-4">
         <h1 className="font-headline text-4xl font-bold tracking-tight text-foreground">
-          Cuéntanos más acerca de ti...
+          Área y Habilidades
         </h1>
+        <p className="mt-2 text-lg text-muted-foreground">
+          Define tu rol, habilidades y experiencia para que los clientes puedan encontrarte.
+        </p>
       </div>
       
       <Progress value={66} className="w-full max-w-lg mx-auto mb-12" />
@@ -200,7 +203,7 @@ export default function FreelancerProfilePage() {
           />
           
           <div className="mt-12 flex justify-between">
-            <Button variant="outline" onClick={() => router.back()}>
+            <Button variant="outline" type="button" onClick={() => router.back()}>
               Atrás
             </Button>
             <Button type="submit" size="lg" disabled={isSubmitting}>
