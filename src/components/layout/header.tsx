@@ -53,6 +53,16 @@ export function Header() {
     }
   };
 
+  // Prevent rendering on the server or until auth state is loaded
+  if (loading) {
+    return (
+        <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
+            <div className="container mx-auto flex h-16 items-center px-4">
+            </div>
+        </header>
+    );
+  }
+
 
   return (
     <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
@@ -75,8 +85,7 @@ export function Header() {
 
         <div className="flex flex-1 items-center justify-end space-x-4">
            <nav className="hidden items-center space-x-2 md:flex">
-            {!loading && (
-              user ? (
+            {user ? (
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
                     <Button variant="ghost" className="flex items-center gap-2">
@@ -105,8 +114,7 @@ export function Header() {
                     <Link href="/signup">Regístrate</Link>
                   </Button>
                 </>
-              )
-            )}
+              )}
           </nav>
 
           <Sheet open={isMenuOpen} onOpenChange={setIsMenuOpen}>
@@ -129,8 +137,7 @@ export function Header() {
                   <Link href="/signup/freelancer/category" className="text-lg font-medium" onClick={() => setIsMenuOpen(false)}>Quiero trabajar</Link>
                 </nav>
                  <div className="mt-auto flex flex-col space-y-2 border-t pt-6">
-                    {!loading && (
-                      user ? (
+                    {user ? (
                           <>
                               <div className="text-center mb-2 font-medium">{user.displayName || user.email}</div>
                               <Button variant="outline" onClick={() => { router.push('/dashboard/client/projects'); setIsMenuOpen(false); }}>
@@ -149,8 +156,7 @@ export function Header() {
                                   <Link href="/signup" onClick={() => setIsMenuOpen(false)}>Regístrate</Link>
                               </Button>
                           </>
-                      )
-                    )}
+                      )}
                 </div>
               </div>
             </SheetContent>
