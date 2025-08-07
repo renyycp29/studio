@@ -193,33 +193,40 @@ export default function ClientPostProjectPage() {
                <FormItem>
                 <FormLabel className="text-xl font-bold">Presupuesto</FormLabel>
                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <Select onValueChange={field.onChange} defaultValue={field.value}>
-                    <FormControl>
-                      <SelectTrigger>
-                        <SelectValue placeholder="Selecciona un tipo de presupuesto" />
-                      </SelectTrigger>
-                    </FormControl>
-                    <SelectContent>
-                      <SelectItem value="fixed">Presupuesto fijo</SelectItem>
-                      <SelectItem value="hourly">Presupuesto por hora</SelectItem>
-                    </SelectContent>
-                  </Select>
-                  <FormField
-                    control={form.control}
-                    name="budget_amount"
-                    render={({ field: amountField }) => (
-                      <FormItem className="relative">
-                        <FormControl>
-                           <div className="relative">
-                             <span className="absolute inset-y-0 left-0 flex items-center pl-3 text-muted-foreground">$</span>
-                            <Input type="number" placeholder="Ej: 500" {...amountField} className="pl-7" />
-                          </div>
-                        </FormControl>
-                        <FormMessage className="col-span-2" />
-                      </FormItem>
-                    )}
-                  />
+                  <div>
+                    <Select onValueChange={field.onChange} defaultValue={field.value}>
+                      <FormControl>
+                        <SelectTrigger>
+                          <SelectValue placeholder="Selecciona un tipo de presupuesto" />
+                        </SelectTrigger>
+                      </FormControl>
+                      <SelectContent>
+                        <SelectItem value="fixed">Presupuesto fijo</SelectItem>
+                        <SelectItem value="hourly">Presupuesto por hora</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div>
+                    <FormField
+                      control={form.control}
+                      name="budget_amount"
+                      render={({ field: amountField }) => (
+                        <FormItem>
+                          <FormControl>
+                            <div className="relative">
+                              <span className="absolute inset-y-0 left-0 flex items-center pl-3 text-muted-foreground">$</span>
+                              <Input type="number" placeholder="Ej: 500" {...amountField} className="pl-7" />
+                            </div>
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                  </div>
                  </div>
+                 <FormDescription>
+                  El presupuesto se maneja en dólares estadounidenses (USD).
+                 </FormDescription>
               </FormItem>
             )}
           />
