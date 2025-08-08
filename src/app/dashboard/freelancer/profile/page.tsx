@@ -22,6 +22,7 @@ interface UserProfile {
   nativeLanguage?: string;
   otherLanguages?: string[];
   country?: string;
+  whatsapp?: string;
 }
 
 export default function FreelancerProfilePage() {
@@ -79,14 +80,10 @@ export default function FreelancerProfilePage() {
 
 
   return (
-    <div className="max-w-4xl mx-auto space-y-8">
+    <div className="max-w-6xl mx-auto space-y-8">
       
       <Card>
-        <CardHeader>
-            <CardTitle>Mi Perfil</CardTitle>
-            <CardDescription>Esta es la información que los clientes verán sobre ti.</CardDescription>
-        </CardHeader>
-        <CardContent>
+        <CardContent className="p-6">
              <div className="flex items-center gap-6">
                 <Avatar className="h-24 w-24 border-4 border-background shadow-md">
                 <AvatarImage src={profile.photoURL} alt={profile.fullName} />
@@ -106,15 +103,19 @@ export default function FreelancerProfilePage() {
           <CardTitle>Acerca de tu profesión</CardTitle>
           <Button variant="ghost" size="icon"><Edit className="h-4 w-4" /></Button>
         </CardHeader>
-        <CardContent className="space-y-4">
-            <div>
+        <CardContent className="space-y-6">
+            <div className="flex justify-between items-center">
+                <span className="text-muted-foreground">Experiencia en IT</span>
+                <span className="font-semibold">1 año</span>
+            </div>
+            <div className="space-y-2">
                 <h4 className="font-semibold text-sm mb-2">Roles</h4>
                 <div className="flex flex-wrap gap-2">
                     {profile.role && <Badge variant="outline">{profile.role}</Badge>}
                 </div>
             </div>
-             <div>
-                <h4 className="font-semibold text-sm mb-2">Expectativa salarial</h4>
+             <div className="flex justify-between items-center">
+                <h4 className="font-semibold text-sm">Expectativa salarial</h4>
                  <Button variant="link" className="p-0 h-auto">
                     <Plus className="h-4 w-4 mr-1"/>
                     Agregar
@@ -145,15 +146,17 @@ export default function FreelancerProfilePage() {
            <Button variant="ghost" size="icon"><Edit className="h-4 w-4" /></Button>
         </CardHeader>
         <CardContent>
-           <div className="flex flex-wrap items-center gap-4">
+           <div className="space-y-4">
                {profile.nativeLanguage && <p><span className="font-semibold">Nativo:</span> {profile.nativeLanguage}</p>}
-                {profile.otherLanguages?.map(lang => (
-                    <Badge key={lang} variant="outline">{lang}</Badge>
-                ))}
-                <Button variant="link" className="p-0 h-auto">
-                    <Plus className="h-4 w-4 mr-1"/>
-                    Agregar
-                </Button>
+                <div className="flex flex-wrap items-center gap-4">
+                    {profile.otherLanguages?.map(lang => (
+                        <Badge key={lang} variant="outline">{lang}</Badge>
+                    ))}
+                    <Button variant="link" className="p-0 h-auto">
+                        <Plus className="h-4 w-4 mr-1"/>
+                        Agregar
+                    </Button>
+                </div>
             </div>
         </CardContent>
       </Card>
@@ -162,7 +165,10 @@ export default function FreelancerProfilePage() {
        <Card>
         <CardHeader className="flex flex-row items-center justify-between">
           <CardTitle>Experiencia laboral</CardTitle>
-           <Button variant="ghost" size="icon"><Edit className="h-4 w-4" /></Button>
+           <Button variant="link" className="p-0 h-auto">
+                <Plus className="h-4 w-4 mr-1"/>
+                Agregar
+            </Button>
         </CardHeader>
         <CardContent>
           <p className="text-muted-foreground">{profile.experience || 'No has agregado tu experiencia laboral.'}</p>
@@ -175,23 +181,74 @@ export default function FreelancerProfilePage() {
           <CardTitle>Acerca de ti</CardTitle>
            <Button variant="ghost" size="icon"><Edit className="h-4 w-4" /></Button>
         </CardHeader>
-        <CardContent className="grid grid-cols-2 gap-4">
-            <div>
+        <CardContent className="space-y-6">
+            <div className="flex justify-between items-center">
                 <h4 className="font-semibold text-sm">Nombre completo</h4>
                 <p className="text-muted-foreground">{profile.fullName}</p>
             </div>
-             <div>
-                <h4 className="font-semibold text-sm">Email</h4>
-                <p className="text-muted-foreground">{profile.email}</p>
-            </div>
-            <div>
+             <div className="flex justify-between items-center">
                 <h4 className="font-semibold text-sm">País de residencia</h4>
                 <p className="text-muted-foreground">{profile.country}</p>
+            </div>
+             <div className="flex justify-between items-center">
+                <h4 className="font-semibold text-sm">Género</h4>
+                 <Button variant="link" className="p-0 h-auto">
+                    <Plus className="h-4 w-4 mr-1"/>
+                    Agregar
+                </Button>
             </div>
         </CardContent>
       </Card>
 
+    {/* Social Networks */}
+    <Card>
+        <CardHeader className="flex flex-row items-center justify-between">
+            <CardTitle>Redes sociales</CardTitle>
+            <Button variant="ghost" size="icon"><Edit className="h-4 w-4" /></Button>
+        </CardHeader>
+        <CardContent className="space-y-4">
+             <div className="flex justify-between items-center">
+                <h4 className="font-semibold text-sm">Linkedin</h4>
+                 <Button variant="link" className="p-0 h-auto">
+                    <Plus className="h-4 w-4 mr-1"/>
+                    Agregar
+                </Button>
+            </div>
+             <div className="flex justify-between items-center">
+                <h4 className="font-semibold text-sm">Github</h4>
+                 <Button variant="link" className="p-0 h-auto">
+                    <Plus className="h-4 w-4 mr-1"/>
+                    Agregar
+                </Button>
+            </div>
+             <div className="flex justify-between items-center">
+                <h4 className="font-semibold text-sm">Página personal</h4>
+                 <Button variant="link" className="p-0 h-auto">
+                    <Plus className="h-4 w-4 mr-1"/>
+                    Agregar
+                </Button>
+            </div>
+        </CardContent>
+    </Card>
+
+    {/* Account */}
+    <Card>
+        <CardHeader className="flex flex-row items-center justify-between">
+            <CardTitle>Cuenta</CardTitle>
+            <Button variant="ghost" size="icon"><Edit className="h-4 w-4" /></Button>
+        </CardHeader>
+        <CardContent className="space-y-6">
+            <div className="flex justify-between items-center">
+                <h4 className="font-semibold text-sm">Email</h4>
+                <p className="text-muted-foreground">{profile.email}</p>
+            </div>
+            <div className="flex justify-between items-center">
+                <h4 className="font-semibold text-sm">Whatsapp</h4>
+                <p className="text-muted-foreground">{profile.whatsapp || 'No agregado'}</p>
+            </div>
+        </CardContent>
+    </Card>
+
     </div>
   );
 }
-
