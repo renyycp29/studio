@@ -50,7 +50,7 @@ export default function FindFreelancersPage() {
   const [allFreelancers, setAllFreelancers] = useState<FreelancerProfile[]>([]);
   const [filteredFreelancers, setFilteredFreelancers] = useState<FreelancerProfile[]>([]);
   const [loading, setLoading] = useState(true);
-  const [router, useRouter] = useState(() => useRouter());
+  const router = useRouter();
 
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('all');
@@ -250,5 +250,3 @@ export default function FindFreelancersPage() {
     </>
   );
 }
-
-    
