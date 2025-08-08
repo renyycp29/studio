@@ -32,14 +32,20 @@ const profileSchema = z.object({
   newPassword: z.string().optional(),
   confirmPassword: z.string().optional(),
 }).refine(data => {
-  if (data.newPassword || data.email !== auth.currentUser?.email) {
+  const emailChanged = auth.currentUser ? data.email !== auth.currentUser.email : false;
+  if (data.newPassword || emailChanged) {
      return !!data.currentPassword;
   }
   return true;
 }, {
   message: "Debes ingresar tu contraseña actual para cambiarla o para modificar tu email.",
   path: ["currentPassword"],
-}).refine(data => data.newPassword === data.confirmPassword, {
+}).refine(data => {
+  if (data.newPassword) {
+    return data.newPassword === data.confirmPassword;
+  }
+  return true;
+}, {
   message: "Las contraseñas no coinciden.",
   path: ["confirmPassword"],
 });
@@ -83,6 +89,9 @@ export default function ClientProfilePage() {
               email: userData.email || currentUser.email || '',
               country: userData.country || '',
               phoneNumber: userData.phoneNumber || '',
+              currentPassword: '',
+              newPassword: '',
+              confirmPassword: '',
             });
           }
         } catch (error) {
@@ -108,50 +117,41 @@ export default function ClientProfilePage() {
     }
 
     try {
-      const isChangingCredentials = data.newPassword || data.email !== user.email;
-
+      const emailChanged = data.email !== user.email;
+      const passwordChanged = !!data.newPassword;
+      const isChangingCredentials = passwordChanged || emailChanged;
+      
       if (isChangingCredentials) {
          if (!data.currentPassword) {
             toast({ title: "Error", description: "Se requiere tu contraseña actual para realizar cambios.", variant: "destructive" });
+            form.setError("currentPassword", { message: "Se requiere tu contraseña actual para realizar cambios." });
             setIsSubmitting(false);
             return;
         }
         const credential = EmailAuthProvider.credential(user.email, data.currentPassword);
         await reauthenticateWithCredential(user, credential);
         
-        // Change password in Auth if new one is provided
-        if (data.newPassword) {
-            await updatePassword(user, data.newPassword);
+        if (passwordChanged) {
+            await updatePassword(user, data.newPassword!);
             toast({ title: "Contraseña actualizada", description: "Tu contraseña ha sido cambiada exitosamente." });
         }
 
-        // Change email in Auth if it's different
-        if (data.email !== user.email) {
+        if (emailChanged) {
             await updateEmail(user, data.email);
-            toast({ title: "Email actualizado", description: "Tu email ha sido cambiado. Se ha enviado un correo de verificación." });
+            toast({ title: "Email actualizado", description: "Tu email ha sido cambiado. Se ha enviado un correo de verificación si es necesario." });
         }
       }
       
-      // Update display name in Auth
       if (user.displayName !== data.fullName) {
         await updateProfile(user, { displayName: data.fullName });
       }
       
-      // Update Firestore data
-      const firestoreData: {
-        fullName: string;
-        country: string;
-        phoneNumber?: string;
-        email: string;
-      } = { 
+      const firestoreData = { 
         fullName: data.fullName, 
         country: data.country,
         email: data.email, 
+        phoneNumber: data.phoneNumber || '',
       };
-
-      if (data.phoneNumber) {
-        firestoreData.phoneNumber = data.phoneNumber;
-      }
       
       const docRef = doc(db, 'users', user.uid);
       await setDoc(docRef, firestoreData, { merge: true });
@@ -160,21 +160,27 @@ export default function ClientProfilePage() {
         title: "¡Perfil actualizado!",
         description: "Tu información ha sido guardada correctamente.",
       });
+      form.reset({ ...form.getValues(), currentPassword: '', newPassword: '', confirmPassword: ''});
 
     } catch (error: any) {
       console.error("Error updating profile:", error);
       let errorMessage = "No se pudo actualizar tu perfil.";
-       if (error.code === 'auth/wrong-password') {
+      if (error.code === 'auth/wrong-password' || error.code === 'auth/invalid-credential') {
         errorMessage = 'La contraseña actual es incorrecta.';
+        form.setError("currentPassword", { message: errorMessage });
       } else if (error.code === 'auth/requires-recent-login') {
         errorMessage = 'Esta acción requiere un inicio de sesión reciente. Por favor, vuelve a ingresar tu contraseña.';
+        form.setError("currentPassword", { message: errorMessage });
       } else if (error.code === 'auth/email-already-in-use') {
         errorMessage = 'El nuevo email ya está en uso por otra cuenta.';
+        form.setError("email", { message: errorMessage });
+      } else if (error.code === 'auth/weak-password') {
+        errorMessage = 'La nueva contraseña es demasiado débil.';
+        form.setError("newPassword", { message: errorMessage });
       }
-      toast({ title: "Error", description: errorMessage, variant: "destructive" });
+      toast({ title: "Error al actualizar", description: errorMessage, variant: "destructive" });
     } finally {
       setIsSubmitting(false);
-      form.reset({ ...form.getValues(), currentPassword: '', newPassword: '', confirmPassword: ''});
     }
   };
 
@@ -227,7 +233,7 @@ export default function ClientProfilePage() {
                 name="phoneNumber"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Número de teléfono</FormLabel>
+                    <FormLabel>Número de teléfono (Opcional)</FormLabel>
                     <FormControl>
                       <Input placeholder="Tu número de teléfono" {...field} />
                     </FormControl>
@@ -241,7 +247,7 @@ export default function ClientProfilePage() {
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>País</FormLabel>
-                    <Select onValueChange={field.onChange} defaultValue={field.value}>
+                    <Select onValueChange={field.onChange} defaultValue={field.value} value={field.value}>
                       <FormControl>
                         <SelectTrigger>
                           <SelectValue placeholder="Selecciona tu país" />
@@ -268,7 +274,7 @@ export default function ClientProfilePage() {
                     <FormItem>
                         <FormLabel>Contraseña Actual</FormLabel>
                         <FormControl>
-                        <Input type="password" placeholder="••••••••" {...field} />
+                        <Input type="password" placeholder="Requerida para cambiar email o contraseña" {...field} />
                         </FormControl>
                         <FormMessage />
                     </FormItem>
@@ -301,7 +307,6 @@ export default function ClientProfilePage() {
                     )}
                 />
               </div>
-
              
               <div className="flex justify-end">
                 <Button type="submit" disabled={isSubmitting}>
