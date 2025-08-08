@@ -32,7 +32,7 @@ const profileSchema = z.object({
   newPassword: z.string().optional(),
   confirmPassword: z.string().optional(),
 }).refine(data => {
-  if (data.newPassword) {
+  if (data.newPassword || data.email) {
      return !!data.currentPassword;
   }
   return true;
@@ -114,8 +114,9 @@ export default function ClientProfilePage() {
 
     try {
       const passwordChanged = !!data.newPassword;
+      const emailChanged = user.email !== data.email;
       
-      if (passwordChanged) {
+      if (passwordChanged || emailChanged) {
          if (!data.currentPassword) {
             toast({ title: "Error", description: "Se requiere tu contraseña actual para realizar cambios.", variant: "destructive" });
             form.setError("currentPassword", { message: "Se requiere tu contraseña actual para realizar cambios." });
@@ -125,8 +126,10 @@ export default function ClientProfilePage() {
         const credential = EmailAuthProvider.credential(user.email, data.currentPassword);
         await reauthenticateWithCredential(user, credential);
         
-        await updatePassword(user, data.newPassword!);
-        toast({ title: "Contraseña actualizada", description: "Tu contraseña ha sido cambiada exitosamente." });
+        if (passwordChanged) {
+            await updatePassword(user, data.newPassword!);
+            toast({ title: "Contraseña actualizada", description: "Tu contraseña ha sido cambiada exitosamente." });
+        }
       }
       
       if (user.displayName !== data.fullName) {
@@ -135,6 +138,7 @@ export default function ClientProfilePage() {
       
       const firestoreData = { 
         fullName: data.fullName, 
+        email: data.email,
         country: data.country,
         phoneNumber: data.phoneNumber || '',
       };
@@ -160,6 +164,9 @@ export default function ClientProfilePage() {
       } else if (error.code === 'auth/weak-password') {
         errorMessage = 'La nueva contraseña es demasiado débil.';
         form.setError("newPassword", { message: errorMessage });
+      } else if (error.code === 'auth/email-already-in-use') {
+        errorMessage = 'El nuevo email ya está en uso por otra cuenta.';
+        form.setError("email", { message: errorMessage });
       }
       toast({ title: "Error al actualizar", description: errorMessage, variant: "destructive" });
     } finally {
@@ -180,7 +187,7 @@ export default function ClientProfilePage() {
       <Card>
         <CardHeader>
           <CardTitle>Mi Perfil</CardTitle>
-          <CardDescription>Edita tu información personal. Para cambiar tu contraseña, necesitarás tu contraseña actual.</CardDescription>
+          <CardDescription>Edita tu información personal. Para cambiar tu email o contraseña, necesitarás tu contraseña actual.</CardDescription>
         </CardHeader>
         <CardContent>
           <Form {...form}>
@@ -260,7 +267,7 @@ export default function ClientProfilePage() {
                     <FormItem>
                         <FormLabel>Contraseña Actual</FormLabel>
                         <FormControl>
-                        <Input type="password" placeholder="Requerida para cambiar contraseña" {...field} />
+                        <Input type="password" placeholder="Requerida para cambiar contraseña o email" {...field} />
                         </FormControl>
                         <FormMessage />
                     </FormItem>

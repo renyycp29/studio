@@ -18,16 +18,6 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import {
-  NavigationMenu,
-  NavigationMenuContent,
-  NavigationMenuItem,
-  NavigationMenuLink,
-  NavigationMenuList,
-  NavigationMenuTrigger,
-  navigationMenuTriggerStyle,
-} from "@/components/ui/navigation-menu"
-
 
 export default function ClientDashboardLayout({
   children,
@@ -145,7 +135,7 @@ export default function ClientDashboardLayout({
             </div>
         </header>
 
-      <main className="flex-1 flex flex-col">
+      <main className="flex-1 flex flex-col bg-muted/40 p-6">
         {children}
       </main>
     </div>

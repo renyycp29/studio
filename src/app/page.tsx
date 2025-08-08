@@ -37,7 +37,7 @@ const skills = {
 
 export default function Home() {
   return (
-    <div className="flex flex-col items-center">
+    <>
       <section className="w-full bg-primary/5 py-12 md:py-20">
         <div className="container mx-auto px-4">
           <div className="grid md:grid-cols-2 gap-12 items-center">
@@ -175,7 +175,6 @@ export default function Home() {
             </div>
         </div>
       </section>
-
-    </div>
+    </>
   );
 }
