@@ -12,8 +12,9 @@ import {
   SidebarInset,
   SidebarTrigger,
   SidebarFooter,
+  SidebarSeparator,
 } from '@/components/ui/sidebar';
-import { Home, User, Briefcase, LogOut, UserCircle, Search, Bell, MessageSquare, ChevronDown } from 'lucide-react';
+import { Home, User, Briefcase, LogOut, UserCircle, ChevronDown, Users, FileText, BarChart, FileSignature } from 'lucide-react';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import {
@@ -73,6 +74,10 @@ export default function FreelancerDashboardLayout({
   const getPageTitle = () => {
     if (pathname.includes('profile')) return 'Mi Perfil';
     if (pathname.includes('opportunities')) return 'Oportunidades';
+    if (pathname.includes('clients')) return 'Mis Clientes';
+    if (pathname.includes('projects')) return 'Mis Proyectos';
+    if (pathname.includes('invoices')) return 'Facturación';
+    if (pathname.includes('reports')) return 'Reportes';
     return 'Inicio';
   }
 
@@ -93,17 +98,42 @@ export default function FreelancerDashboardLayout({
                         </SidebarMenuButton>
                     </SidebarMenuItem>
                     <SidebarMenuItem>
-                        <SidebarMenuButton asChild isActive={pathname === '/dashboard/freelancer/profile'} tooltip="Perfil">
-                            <Link href="/dashboard/freelancer/profile"><User /> <span>Perfil</span></Link>
+                        <SidebarMenuButton asChild isActive={pathname.includes('/dashboard/freelancer/opportunities')} tooltip="Oportunidades">
+                            <Link href="/dashboard/freelancer/opportunities"><Briefcase /> <span>Oportunidades</span></Link>
                         </SidebarMenuButton>
                     </SidebarMenuItem>
-                    <SidebarMenuItem>
-                        <SidebarMenuButton asChild isActive={pathname === '/dashboard/freelancer/opportunities'} tooltip="Oportunidades">
-                            <Link href="/dashboard/freelancer/opportunities"><Briefcase /> <span>Oportunidades</span></Link>
+                     <SidebarSeparator />
+                     <SidebarMenuItem>
+                        <SidebarMenuButton asChild isActive={pathname.includes('/dashboard/freelancer/clients')} tooltip="Clientes">
+                            <Link href="/dashboard/freelancer/clients"><Users /> <span>Mis Clientes</span></Link>
+                        </SidebarMenuButton>
+                    </SidebarMenuItem>
+                     <SidebarMenuItem>
+                        <SidebarMenuButton asChild isActive={pathname.includes('/dashboard/freelancer/projects')} tooltip="Proyectos">
+                            <Link href="/dashboard/freelancer/projects"><FileSignature /> <span>Mis Proyectos</span></Link>
+                        </SidebarMenuButton>
+                    </SidebarMenuItem>
+                     <SidebarMenuItem>
+                        <SidebarMenuButton asChild isActive={pathname.includes('/dashboard/freelancer/invoices')} tooltip="Facturación">
+                            <Link href="/dashboard/freelancer/invoices"><FileText /> <span>Facturación</span></Link>
+                        </SidebarMenuButton>
+                    </SidebarMenuItem>
+                     <SidebarMenuItem>
+                        <SidebarMenuButton asChild isActive={pathname.includes('/dashboard/freelancer/reports')} tooltip="Reportes">
+                            <Link href="/dashboard/freelancer/reports"><BarChart /> <span>Reportes</span></Link>
                         </SidebarMenuButton>
                     </SidebarMenuItem>
                 </SidebarMenu>
             </SidebarContent>
+             <SidebarFooter>
+                <SidebarMenu>
+                     <SidebarMenuItem>
+                        <SidebarMenuButton asChild isActive={pathname.includes('/dashboard/freelancer/profile')} tooltip="Perfil">
+                            <Link href="/dashboard/freelancer/profile"><User /> <span>Mi Perfil</span></Link>
+                        </SidebarMenuButton>
+                    </SidebarMenuItem>
+                </SidebarMenu>
+             </SidebarFooter>
         </Sidebar>
         <div className="flex flex-col flex-1">
            <header className="bg-white border-b sticky top-0 z-10">
@@ -131,11 +161,6 @@ export default function FreelancerDashboardLayout({
                                     <User className="mr-2 h-4 w-4" />
                                     <span>Perfil</span>
                                 </DropdownMenuItem>
-                                <DropdownMenuItem>
-                                    <MessageSquare className="mr-2 h-4 w-4" />
-                                    <span>Mensajes</span>
-                                </DropdownMenuItem>
-                                <DropdownMenuSeparator />
                                 <DropdownMenuItem onClick={handleLogout} className="text-destructive">
                                 <LogOut className="mr-2 h-4 w-4" />
                                 <span>Cerrar Sesión</span>
