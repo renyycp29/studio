@@ -69,6 +69,12 @@ export default function FreelancerDashboardLayout({
       });
     }
   };
+  
+  const getPageTitle = () => {
+    if (pathname.includes('profile')) return 'Mi Perfil';
+    if (pathname.includes('opportunities')) return 'Oportunidades';
+    return 'Inicio';
+  }
 
   return (
     <SidebarProvider>
@@ -92,8 +98,8 @@ export default function FreelancerDashboardLayout({
                         </SidebarMenuButton>
                     </SidebarMenuItem>
                     <SidebarMenuItem>
-                        <SidebarMenuButton tooltip="Oportunidades">
-                            <Briefcase /> <span>Oportunidades</span>
+                        <SidebarMenuButton asChild isActive={pathname === '/dashboard/freelancer/opportunities'} tooltip="Oportunidades">
+                            <Link href="/dashboard/freelancer/opportunities"><Briefcase /> <span>Oportunidades</span></Link>
                         </SidebarMenuButton>
                     </SidebarMenuItem>
                 </SidebarMenu>
@@ -106,7 +112,7 @@ export default function FreelancerDashboardLayout({
                         <SidebarTrigger />
                     </div>
                     <div className="flex-1 text-center font-semibold text-lg">
-                        {pathname.includes('profile') ? 'Mi Perfil' : 'Inicio'}
+                        {getPageTitle()}
                     </div>
                    <div className="flex items-center gap-4">
                         {user && (
