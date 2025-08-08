@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
 import { auth, db } from '@/lib/firebase';
 import { collection, query, where, getDocs } from 'firebase/firestore';
@@ -17,7 +17,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { Loader2, Search } from 'lucide-react';
+import { Loader2, Search, X } from 'lucide-react';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 
@@ -30,13 +30,32 @@ interface FreelancerProfile {
   experience?: string;
   photoURL?: string;
   country?: string;
+  category?: string;
 }
 
+const categories = [
+  { id: 'tech', name: 'Programación y Tecnología' },
+  { id: 'design', name: 'Diseño y Multimedia' },
+  { id: 'writing', name: 'Redacción y Traducción' },
+  { id: 'marketing', name: 'Marketing Digital y Ventas' },
+  { id: 'admin', name: 'Soporte Administrativo' },
+  { id: 'legal', name: 'Legal' },
+  { id: 'finance', name: 'Finanzas y Negocios' },
+  { id: 'engineering', name: 'Ingeniería y Arquitectura' },
+];
+
+const countries = ["Colombia", "Argentina", "México", "Chile", "Perú", "España"];
+
 export default function FindFreelancersPage() {
-  const [freelancers, setFreelancers] = useState<FreelancerProfile[]>([]);
+  const [allFreelancers, setAllFreelancers] = useState<FreelancerProfile[]>([]);
+  const [filteredFreelancers, setFilteredFreelancers] = useState<FreelancerProfile[]>([]);
   const [loading, setLoading] = useState(true);
   const router = useRouter();
 
+  const [searchTerm, setSearchTerm] = useState('');
+  const [selectedCategory, setSelectedCategory] = useState('');
+  const [selectedCountry, setSelectedCountry] = useState('');
+  
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, async (user) => {
       if (user) {
@@ -47,7 +66,8 @@ export default function FindFreelancersPage() {
           querySnapshot.forEach((doc) => {
             freelancerList.push({ uid: doc.id, ...doc.data() } as FreelancerProfile);
           });
-          setFreelancers(freelancerList);
+          setAllFreelancers(freelancerList);
+          setFilteredFreelancers(freelancerList);
         } catch (error) {
           console.error("Error fetching freelancers:", error);
         } finally {
@@ -61,10 +81,42 @@ export default function FindFreelancersPage() {
     return () => unsubscribe();
   }, [router]);
 
+  const handleApplyFilters = () => {
+    let freelancers = [...allFreelancers];
+
+    if (searchTerm) {
+        const lowercasedTerm = searchTerm.toLowerCase();
+        freelancers = freelancers.filter(f => 
+            f.fullName.toLowerCase().includes(lowercasedTerm) ||
+            f.role?.toLowerCase().includes(lowercasedTerm) ||
+            f.skills?.some(s => s.toLowerCase().includes(lowercasedTerm))
+        );
+    }
+    
+    if (selectedCategory) {
+        freelancers = freelancers.filter(f => f.category === selectedCategory);
+    }
+
+    if (selectedCountry) {
+        freelancers = freelancers.filter(f => f.country === selectedCountry);
+    }
+
+    setFilteredFreelancers(freelancers);
+  }
+  
+  const handleClearFilters = () => {
+    setSearchTerm('');
+    setSelectedCategory('');
+    setSelectedCountry('');
+    setFilteredFreelancers(allFreelancers);
+  }
+
   const getInitials = (name: string) => {
     if (!name) return '';
     return name.split(' ').map(n => n[0]).join('').toUpperCase();
   }
+  
+  const isFilterActive = searchTerm || selectedCategory || selectedCountry;
 
   if (loading) {
     return (
@@ -87,49 +139,58 @@ export default function FindFreelancersPage() {
               <div className="space-y-2">
                 <Label className="font-semibold">Buscar</Label>
                 <div className="relative">
-                  <Input placeholder="Buscar por nombre o habilidad" />
+                  <Input 
+                    placeholder="Buscar por nombre o habilidad"
+                    value={searchTerm}
+                    onChange={(e) => setSearchTerm(e.target.value)} 
+                  />
                   <Search className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                 </div>
               </div>
 
               <div className="space-y-2">
                 <Label className="font-semibold">Actividad Profesional</Label>
-                 <Select>
+                 <Select value={selectedCategory} onValueChange={setSelectedCategory}>
                     <SelectTrigger>
                         <SelectValue placeholder="Todas las profesiones" />
                     </SelectTrigger>
                     <SelectContent>
-                        <SelectItem value="tech">Programación y Tecnología</SelectItem>
-                        <SelectItem value="design">Diseño y Multimedia</SelectItem>
+                        {categories.map(cat => (
+                            <SelectItem key={cat.id} value={cat.id}>{cat.name}</SelectItem>
+                        ))}
                     </SelectContent>
                 </Select>
-              </div>
-
-              <div className="space-y-2">
-                <Label className="font-semibold">Habilidades</Label>
-                <Input placeholder="Ingresa las habilidades que necesitas" />
               </div>
 
               <div className="space-y-2">
                 <Label className="font-semibold">Ubicación del freelancer</Label>
-                 <Select>
+                 <Select value={selectedCountry} onValueChange={setSelectedCountry}>
                     <SelectTrigger>
                         <SelectValue placeholder="Todos los países" />
                     </SelectTrigger>
                     <SelectContent>
-                        <SelectItem value="co">Colombia</SelectItem>
-                        <SelectItem value="ar">Argentina</SelectItem>
+                         {countries.map(country => (
+                            <SelectItem key={country} value={country}>{country}</SelectItem>
+                        ))}
                     </SelectContent>
                 </Select>
               </div>
 
-              <Button className="w-full">Aplicar filtros</Button>
+              <div className="flex flex-col gap-2">
+                <Button className="w-full" onClick={handleApplyFilters}>Aplicar filtros</Button>
+                {isFilterActive && (
+                     <Button className="w-full" variant="ghost" onClick={handleClearFilters}>
+                        <X className="h-4 w-4 mr-2" />
+                        Limpiar filtros
+                    </Button>
+                )}
+              </div>
             </CardContent>
           </Card>
         </div>
         <div className="md:col-span-3 space-y-6">
-          {freelancers.length > 0 ? (
-            freelancers.map((freelancer) => (
+          {filteredFreelancers.length > 0 ? (
+            filteredFreelancers.map((freelancer) => (
               <Card key={freelancer.uid}>
                 <CardContent className="p-6 flex flex-col sm:flex-row gap-6">
                   <Avatar className="h-24 w-24 border-2 border-primary/20">
