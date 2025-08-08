@@ -7,7 +7,7 @@ import { useRouter } from 'next/navigation';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
 import * as z from 'zod';
-import { ArrowLeft, Loader2, User, Info } from 'lucide-react';
+import { ArrowLeft, Loader2, User, Info, Plus, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
   Form,
@@ -32,11 +32,14 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
+import { Badge } from '@/components/ui/badge';
+
 
 const formSchema = z.object({
   whatsapp: z.string().min(5, 'El número de WhatsApp no es válido.'),
   countryCode: z.string(),
   nativeLanguage: z.string().min(2, 'Por favor, ingresa tu idioma nativo.'),
+  otherLanguages: z.array(z.string()).optional(),
   photoURL: z.string().url('URL de foto no válida').optional(),
 });
 
@@ -56,6 +59,7 @@ export default function FreelancerPersonalInfoPage() {
   const [userDisplayName, setUserDisplayName] = useState('');
   const [previewImage, setPreviewImage] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const [languageInput, setLanguageInput] = useState('');
 
   const { toast } = useToast();
   const router = useRouter();
@@ -76,6 +80,7 @@ export default function FreelancerPersonalInfoPage() {
       whatsapp: '',
       countryCode: '+57',
       nativeLanguage: '',
+      otherLanguages: [],
       photoURL: '',
     },
   });
@@ -94,6 +99,22 @@ export default function FreelancerPersonalInfoPage() {
       reader.readAsDataURL(file);
     }
   };
+  
+  const handleAddLanguage = () => {
+    const newLanguage = languageInput.trim();
+    if (newLanguage && !form.getValues('otherLanguages')?.includes(newLanguage)) {
+      form.setValue('otherLanguages', [...(form.getValues('otherLanguages') || []), newLanguage]);
+      setLanguageInput('');
+    }
+  };
+
+  const handleRemoveLanguage = (langToRemove: string) => {
+    form.setValue(
+      'otherLanguages',
+      form.getValues('otherLanguages')?.filter((lang) => lang !== langToRemove)
+    );
+  };
+
 
   const onSubmit = async (data: FormData) => {
     setIsSubmitting(true);
@@ -114,6 +135,7 @@ export default function FreelancerPersonalInfoPage() {
       const profileData = {
         whatsapp: `${data.countryCode}${data.whatsapp}`,
         nativeLanguage: data.nativeLanguage,
+        otherLanguages: data.otherLanguages,
         // photoURL should be the URL from your storage service
         photoURL: user.photoURL || previewImage, // Using existing or new preview
       };
@@ -251,6 +273,50 @@ export default function FreelancerPersonalInfoPage() {
             )}
           />
 
+          <FormField
+            control={form.control}
+            name="otherLanguages"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel className="font-bold">¿Qué otros idiomas hablas?</FormLabel>
+                <div className="flex gap-2">
+                  <Input
+                    placeholder="Ej: Inglés, Portugués"
+                    value={languageInput}
+                    onChange={(e) => setLanguageInput(e.target.value)}
+                     onKeyDown={(e) => {
+                      if (e.key === 'Enter') {
+                        e.preventDefault();
+                        handleAddLanguage();
+                      }
+                    }}
+                  />
+                  <Button type="button" variant="outline" onClick={handleAddLanguage}>
+                    <Plus className="mr-2 h-4 w-4" /> Agregar
+                  </Button>
+                </div>
+                 <FormDescription>
+                  Presiona Enter o haz clic en Agregar para añadir un idioma.
+                </FormDescription>
+                <div className="mt-2 flex flex-wrap gap-2">
+                  {field.value?.map((lang) => (
+                    <Badge key={lang} variant="secondary" className="text-base">
+                      {lang}
+                      <button
+                        type="button"
+                        className="ml-2 rounded-full outline-none ring-offset-background focus:ring-2 focus:ring-ring focus:ring-offset-2"
+                        onClick={() => handleRemoveLanguage(lang)}
+                      >
+                        <X className="h-4 w-4 text-muted-foreground hover:text-foreground" />
+                      </button>
+                    </Badge>
+                  ))}
+                </div>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+
           <div className="mt-12 flex justify-between">
             <Button variant="outline" type="button" onClick={() => router.back()}>
               Atrás
@@ -265,3 +331,5 @@ export default function FreelancerPersonalInfoPage() {
     </div>
   );
 }
+
+    
