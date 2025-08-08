@@ -73,11 +73,11 @@ export default function FreelancerDashboardLayout({
   
   const getPageTitle = () => {
     if (pathname.includes('profile')) return 'Mi Perfil';
-    if (pathname.includes('opportunities')) return 'Oportunidades';
     if (pathname.includes('clients')) return 'Mis Clientes';
     if (pathname.includes('projects')) return 'Mis Proyectos';
     if (pathname.includes('invoices')) return 'Facturación';
     if (pathname.includes('reports')) return 'Reportes';
+    if (pathname.includes('/dashboard/freelancer')) return 'Oportunidades';
     return 'Inicio';
   }
 
@@ -93,13 +93,8 @@ export default function FreelancerDashboardLayout({
             <SidebarContent>
                 <SidebarMenu>
                     <SidebarMenuItem>
-                        <SidebarMenuButton asChild isActive={pathname === '/dashboard/freelancer'} tooltip="Inicio">
-                            <Link href="/dashboard/freelancer"><Home /> <span>Inicio</span></Link>
-                        </SidebarMenuButton>
-                    </SidebarMenuItem>
-                    <SidebarMenuItem>
-                        <SidebarMenuButton asChild isActive={pathname.includes('/dashboard/freelancer/opportunities')} tooltip="Oportunidades">
-                            <Link href="/dashboard/freelancer/opportunities"><Briefcase /> <span>Oportunidades</span></Link>
+                        <SidebarMenuButton asChild isActive={pathname === '/dashboard/freelancer'} tooltip="Oportunidades">
+                            <Link href="/dashboard/freelancer"><Briefcase /> <span>Oportunidades</span></Link>
                         </SidebarMenuButton>
                     </SidebarMenuItem>
                      <SidebarSeparator />
