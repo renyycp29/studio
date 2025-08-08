@@ -11,6 +11,7 @@ import { doc, getDoc } from "firebase/firestore";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { HeaderNav } from "./header-nav";
+import { usePathname } from "next/navigation";
 
 
 export function Header() {
@@ -18,6 +19,7 @@ export function Header() {
   const [user, setUser] = useState<User | null>(null);
   const [userRole, setUserRole] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
+  const pathname = usePathname();
 
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, async (currentUser) => {
@@ -35,6 +37,10 @@ export function Header() {
     });
     return () => unsubscribe();
   }, []);
+
+  if (pathname.startsWith('/dashboard')) {
+    return null;
+  }
 
 
   return (
