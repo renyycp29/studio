@@ -50,10 +50,10 @@ export default function FindFreelancersPage() {
   const [allFreelancers, setAllFreelancers] = useState<FreelancerProfile[]>([]);
   const [filteredFreelancers, setFilteredFreelancers] = useState<FreelancerProfile[]>([]);
   const [loading, setLoading] = useState(true);
-  const router = useRouter();
+  const [router, useRouter] = useState(() => useRouter());
 
   const [searchTerm, setSearchTerm] = useState('');
-  const [selectedCategory, setSelectedCategory] = useState('');
+  const [selectedCategory, setSelectedCategory] = useState('all');
   const [selectedCountry, setSelectedCountry] = useState('');
   
   useEffect(() => {
@@ -93,7 +93,7 @@ export default function FindFreelancersPage() {
         );
     }
     
-    if (selectedCategory) {
+    if (selectedCategory && selectedCategory !== 'all') {
         freelancers = freelancers.filter(f => f.category === selectedCategory);
     }
 
@@ -106,7 +106,7 @@ export default function FindFreelancersPage() {
   
   const handleClearFilters = () => {
     setSearchTerm('');
-    setSelectedCategory('');
+    setSelectedCategory('all');
     setSelectedCountry('');
     setFilteredFreelancers(allFreelancers);
   }
@@ -116,7 +116,7 @@ export default function FindFreelancersPage() {
     return name.split(' ').map(n => n[0]).join('').toUpperCase();
   }
   
-  const isFilterActive = searchTerm || selectedCategory || selectedCountry;
+  const isFilterActive = searchTerm || (selectedCategory && selectedCategory !== 'all') || selectedCountry;
 
   if (loading) {
     return (
@@ -155,7 +155,7 @@ export default function FindFreelancersPage() {
                         <SelectValue placeholder="Todas las profesiones" />
                     </SelectTrigger>
                     <SelectContent>
-                        <SelectItem value="">Todas las profesiones</SelectItem>
+                        <SelectItem value="all">Todas las profesiones</SelectItem>
                         {categories.map(cat => (
                             <SelectItem key={cat.id} value={cat.id}>{cat.name}</SelectItem>
                         ))}
@@ -250,3 +250,5 @@ export default function FindFreelancersPage() {
     </>
   );
 }
+
+    
