@@ -57,7 +57,7 @@ export default function FindFreelancersPage() {
 
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('all');
-  const [selectedCountry, setSelectedCountry] = useState('');
+  const [selectedCountry, setSelectedCountry] = useState('all');
   
   const [isChatModalOpen, setIsChatModalOpen] = useState(false);
   const [selectedFreelancer, setSelectedFreelancer] = useState<FreelancerProfile | null>(null);
@@ -103,7 +103,7 @@ export default function FindFreelancersPage() {
         freelancers = freelancers.filter(f => f.category === selectedCategory);
     }
 
-    if (selectedCountry) {
+    if (selectedCountry && selectedCountry !== 'all') {
         freelancers = freelancers.filter(f => f.country === selectedCountry);
     }
 
@@ -113,7 +113,7 @@ export default function FindFreelancersPage() {
   const handleClearFilters = () => {
     setSearchTerm('');
     setSelectedCategory('all');
-    setSelectedCountry('');
+    setSelectedCountry('all');
     setFilteredFreelancers(allFreelancers);
   }
   
@@ -127,7 +127,7 @@ export default function FindFreelancersPage() {
     return name.split(' ').map(n => n[0]).join('').toUpperCase();
   }
   
-  const isFilterActive = searchTerm || (selectedCategory && selectedCategory !== 'all') || selectedCountry;
+  const isFilterActive = searchTerm || (selectedCategory && selectedCategory !== 'all') || (selectedCountry && selectedCountry !== 'all');
 
   if (loading) {
     return (
@@ -181,7 +181,7 @@ export default function FindFreelancersPage() {
                         <SelectValue placeholder="Todos los países" />
                     </SelectTrigger>
                     <SelectContent>
-                        <SelectItem value="">Todos los países</SelectItem>
+                        <SelectItem value="all">Todos los países</SelectItem>
                          {countries.map(country => (
                             <SelectItem key={country} value={country}>{country}</SelectItem>
                         ))}
