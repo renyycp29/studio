@@ -79,7 +79,7 @@ export default function ClientDashboardLayout({
                                 </DropdownMenuTrigger>
                                 <DropdownMenuContent>
                                     <DropdownMenuItem onClick={() => router.push('/signup/client/category')}>Publica un proyecto</DropdownMenuItem>
-                                    <DropdownMenuItem>Encuentra freelancers</DropdownMenuItem>
+                                    <DropdownMenuItem onClick={() => router.push('/dashboard/client/find-freelancers')}>Encuentra freelancers</DropdownMenuItem>
                                     <DropdownMenuItem>Listas de talento</DropdownMenuItem>
                                     <DropdownMenuItem>Mi equipo</DropdownMenuItem>
                                     <DropdownMenuItem>Incorporación directa de talentos</DropdownMenuItem>
