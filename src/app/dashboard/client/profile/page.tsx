@@ -80,7 +80,7 @@ export default function ClientProfilePage() {
             const userData = docSnap.data();
             form.reset({
               fullName: userData.fullName || currentUser.displayName || '',
-              email: currentUser.email || '',
+              email: userData.email || currentUser.email || '', // Use email from DB
               country: userData.country || '',
               phoneNumber: userData.phoneNumber || '',
             });
@@ -108,35 +108,26 @@ export default function ClientProfilePage() {
     }
 
     try {
-      // Re-authentication if needed
-      const needsReauth = data.newPassword || data.email !== user.email;
-      if (needsReauth) {
+      // Logic for password change remains secure
+      const isChangingPassword = data.newPassword;
+      if (isChangingPassword) {
         if (!data.currentPassword) {
-            toast({ title: "Error", description: "Se requiere tu contraseña actual para realizar estos cambios.", variant: "destructive" });
+            toast({ title: "Error", description: "Se requiere tu contraseña actual para cambiar la contraseña.", variant: "destructive" });
             setIsSubmitting(false);
             return;
         }
         const credential = EmailAuthProvider.credential(user.email, data.currentPassword);
         await reauthenticateWithCredential(user, credential);
-      }
-
-      // Update Email if changed
-      if (data.email !== user.email) {
-        await updateEmail(user, data.email);
-        toast({ title: "Email actualizado", description: "Se ha enviado un correo de verificación a tu nueva dirección."});
-      }
-
-      // Update Password if changed
-      if (data.newPassword) {
-        await updatePassword(user, data.newPassword);
+        await updatePassword(user, data.newPassword!);
         toast({ title: "Contraseña actualizada", description: "Tu contraseña ha sido cambiada exitosamente." });
       }
       
-      // Update profile in Auth
+      // Update profile in Auth (only display name)
       if (user.displayName !== data.fullName) {
         await updateProfile(user, { displayName: data.fullName });
       }
       
+      // Update Firestore data
       const firestoreData: {
         fullName: string;
         country: string;
@@ -145,7 +136,7 @@ export default function ClientProfilePage() {
       } = { 
         fullName: data.fullName, 
         country: data.country,
-        email: data.email,
+        email: data.email, // Update email in Firestore directly
       };
 
       if (data.phoneNumber) {
@@ -165,8 +156,6 @@ export default function ClientProfilePage() {
       let errorMessage = "No se pudo actualizar tu perfil.";
        if (error.code === 'auth/wrong-password') {
         errorMessage = 'La contraseña actual es incorrecta.';
-      } else if (error.code === 'auth/email-already-in-use') {
-        errorMessage = 'El nuevo correo electrónico ya está en uso.';
       }
       toast({ title: "Error", description: errorMessage, variant: "destructive" });
     } finally {
@@ -188,7 +177,7 @@ export default function ClientProfilePage() {
       <Card>
         <CardHeader>
           <CardTitle>Mi Perfil</CardTitle>
-          <CardDescription>Edita tu información personal. Para cambiar tu email o contraseña, necesitarás tu contraseña actual.</CardDescription>
+          <CardDescription>Edita tu información personal. Para cambiar tu contraseña, necesitarás tu contraseña actual.</CardDescription>
         </CardHeader>
         <CardContent>
           <Form {...form}>
