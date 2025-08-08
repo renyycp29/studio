@@ -59,8 +59,8 @@ export function HeaderNav({ user, userRole, isMobile = false, onLinkClick }: Hea
     const handleProfileClick = () => {
         if (userRole === 'freelancer') {
             router.push('/dashboard/freelancer/profile');
-        } else {
-            // Logic for client profile if it exists
+        } else if (userRole === 'client') {
+            router.push('/dashboard/client/profile');
         }
         onLinkClick?.();
     }
@@ -126,7 +126,7 @@ export function HeaderNav({ user, userRole, isMobile = false, onLinkClick }: Hea
                     </DropdownMenuItem>
                     <DropdownMenuItem onClick={handleProfileClick}>Mi Perfil</DropdownMenuItem>
                     <DropdownMenuSeparator />
-                    <DropdownMenuItem onClick={handleLogout} className="text-red-500">
+                    <DropdownMenuItem onClick={handleLogout} className="text-destructive">
                         <LogOut className="mr-2 h-4 w-4" />
                         <span>Cerrar Sesión</span>
                     </DropdownMenuItem>
