@@ -10,8 +10,9 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
+import { useEffect, useState } from "react";
 
-const data = [
+const generateData = () => [
   { name: "Ene", total: Math.floor(Math.random() * 5000) + 1000 },
   { name: "Feb", total: Math.floor(Math.random() * 5000) + 1000 },
   { name: "Mar", total: Math.floor(Math.random() * 5000) + 1000 },
@@ -24,9 +25,20 @@ const data = [
   { name: "Oct", total: Math.floor(Math.random() * 5000) + 1000 },
   { name: "Nov", total: Math.floor(Math.random() * 5000) + 1000 },
   { name: "Dic", total: Math.floor(Math.random() * 5000) + 1000 },
-]
+];
 
 export default function FreelancerReportsPage() {
+  const [data, setData] = useState<any[]>([]);
+
+  useEffect(() => {
+    // Generate data on the client side to avoid hydration errors
+    setData(generateData());
+  }, []);
+
+  if (!data.length) {
+    return null; // Or a loading skeleton
+  }
+
   return (
     <div className="space-y-6">
       <div className="flex justify-between items-center">

@@ -80,16 +80,21 @@ export function Header() {
     }
   }
 
-  // Prevent rendering on the server or until auth state is loaded
+  // Prevents hydration errors
   if (loading) {
     return (
-        <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
-            <div className="container mx-auto flex h-16 items-center px-4">
+      <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
+        <div className="container mx-auto flex h-16 items-center px-4">
+           <div className="mr-6 flex items-center">
+              <Link href="/" className="flex items-center space-x-2">
+                <Logo />
+                <span className="sr-only">EasyWork</span>
+              </Link>
             </div>
-        </header>
+        </div>
+      </header>
     );
   }
-
 
   return (
     <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
@@ -126,7 +131,7 @@ export function Header() {
                     <DropdownMenuItem onClick={handleDashboardClick}>
                       {userRole === 'freelancer' ? 'Oportunidades' : 'Mis Proyectos'}
                     </DropdownMenuItem>
-                    <DropdownMenuItem onClick={handleProfileClick}>Mi Perfil</DropdownMenuItem>
+                    <DropdownMenuItem onClick={handleProfileClick} disabled={userRole !== 'freelancer'}>Mi Perfil</DropdownMenuItem>
                     <DropdownMenuSeparator />
                     <DropdownMenuItem onClick={handleLogout} className="text-red-500">
                       <LogOut className="mr-2 h-4 w-4" />
