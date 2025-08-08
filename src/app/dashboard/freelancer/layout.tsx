@@ -1,22 +1,15 @@
 
 'use client';
 
-import {
-  Sidebar,
-  SidebarContent,
-  SidebarHeader,
-  SidebarMenu,
-  SidebarMenuItem,
-  SidebarMenuButton,
-  SidebarProvider,
-  SidebarInset,
-  SidebarTrigger,
-  SidebarFooter,
-  SidebarSeparator,
-} from '@/components/ui/sidebar';
-import { Home, User, Briefcase, LogOut, UserCircle, ChevronDown, Users, FileText, BarChart, FileSignature } from 'lucide-react';
+import { useState, useEffect } from 'react';
+import { usePathname, useRouter } from 'next/navigation';
+import { onAuthStateChanged, signOut, type User as FirebaseUser } from "firebase/auth";
+import { auth } from "@/lib/firebase";
+import { useToast } from "@/hooks/use-toast";
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
+import { Search, Bell, MessageSquare, UserCircle, LogOut, ChevronDown } from 'lucide-react';
+import { Logo } from '@/components/icons';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -25,13 +18,6 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { usePathname, useRouter } from 'next/navigation';
-import { onAuthStateChanged, signOut, type User as FirebaseUser } from "firebase/auth";
-import { auth } from "@/lib/firebase";
-import { useToast } from "@/hooks/use-toast";
-import { useEffect, useState } from 'react';
-import { Logo } from '@/components/icons';
-
 
 export default function FreelancerDashboardLayout({
   children,
@@ -43,7 +29,7 @@ export default function FreelancerDashboardLayout({
   const { toast } = useToast();
   const [user, setUser] = useState<FirebaseUser | null>(null);
 
-   useEffect(() => {
+  useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
       if(currentUser) {
         setUser(currentUser);
@@ -71,106 +57,76 @@ export default function FreelancerDashboardLayout({
     }
   };
   
-  const getPageTitle = () => {
-    if (pathname.includes('profile')) return 'Mi Perfil';
-    if (pathname.includes('clients')) return 'Mis Clientes';
-    if (pathname.includes('projects')) return 'Mis Proyectos';
-    if (pathname.includes('invoices')) return 'Facturación';
-    if (pathname.includes('reports')) return 'Reportes';
-    if (pathname.includes('/dashboard/freelancer')) return 'Oportunidades';
-    return 'Inicio';
-  }
+  const isLinkActive = (href: string) => pathname === href;
 
   return (
-    <SidebarProvider>
-      <div className="flex min-h-screen bg-background">
-        <Sidebar collapsible="offcanvas">
-            <SidebarHeader>
-                <Link href="/" className="block">
-                    <Logo />
-                </Link>
-            </SidebarHeader>
-            <SidebarContent>
-                <SidebarMenu>
-                    <SidebarMenuItem>
-                        <SidebarMenuButton asChild isActive={pathname === '/dashboard/freelancer'} tooltip="Oportunidades">
-                            <Link href="/dashboard/freelancer"><Briefcase /> <span>Oportunidades</span></Link>
-                        </SidebarMenuButton>
-                    </SidebarMenuItem>
-                     <SidebarSeparator />
-                     <SidebarMenuItem>
-                        <SidebarMenuButton asChild isActive={pathname.includes('/dashboard/freelancer/clients')} tooltip="Clientes">
-                            <Link href="/dashboard/freelancer/clients"><Users /> <span>Mis Clientes</span></Link>
-                        </SidebarMenuButton>
-                    </SidebarMenuItem>
-                     <SidebarMenuItem>
-                        <SidebarMenuButton asChild isActive={pathname.includes('/dashboard/freelancer/projects')} tooltip="Proyectos">
-                            <Link href="/dashboard/freelancer/projects"><FileSignature /> <span>Mis Proyectos</span></Link>
-                        </SidebarMenuButton>
-                    </SidebarMenuItem>
-                     <SidebarMenuItem>
-                        <SidebarMenuButton asChild isActive={pathname.includes('/dashboard/freelancer/invoices')} tooltip="Facturación">
-                            <Link href="/dashboard/freelancer/invoices"><FileText /> <span>Facturación</span></Link>
-                        </SidebarMenuButton>
-                    </SidebarMenuItem>
-                     <SidebarMenuItem>
-                        <SidebarMenuButton asChild isActive={pathname.includes('/dashboard/freelancer/reports')} tooltip="Reportes">
-                            <Link href="/dashboard/freelancer/reports"><BarChart /> <span>Reportes</span></Link>
-                        </SidebarMenuButton>
-                    </SidebarMenuItem>
-                </SidebarMenu>
-            </SidebarContent>
-             <SidebarFooter>
-                <SidebarMenu>
-                     <SidebarMenuItem>
-                        <SidebarMenuButton asChild isActive={pathname.includes('/dashboard/freelancer/profile')} tooltip="Perfil">
-                            <Link href="/dashboard/freelancer/profile"><User /> <span>Mi Perfil</span></Link>
-                        </SidebarMenuButton>
-                    </SidebarMenuItem>
-                </SidebarMenu>
-             </SidebarFooter>
-        </Sidebar>
-        <div className="flex flex-col flex-1">
-           <header className="bg-background border-b sticky top-0 z-10">
-                <div className="container mx-auto px-6 h-16 flex items-center justify-between">
-                     <div className="md:hidden">
-                        <SidebarTrigger />
-                    </div>
-                    <div className="flex-1 text-center font-semibold text-lg">
-                        {getPageTitle()}
-                    </div>
-                   <div className="flex items-center gap-4">
-                        {user && (
+    <div className="flex flex-col min-h-screen">
+       <header className="bg-background border-b sticky top-0 z-40">
+            <div className="container mx-auto px-4 sm:px-6 lg:px-8">
+                <div className="flex justify-between items-center h-16">
+                     <div className="flex items-center gap-6">
+                       <Link href="/" className="flex items-center gap-2">
+                           <Logo />
+                           <span className="sr-only">EasyWork</span>
+                       </Link>
+                        <nav className="hidden md:flex items-center gap-1 text-sm font-medium">
+                            <Link href="/dashboard/freelancer/proposals" className={`px-3 py-2 rounded-md ${isLinkActive('/dashboard/freelancer/proposals') ? 'text-primary bg-accent' : 'text-muted-foreground hover:text-primary hover:bg-accent'}`}>Propuestas</Link>
+                            <Link href="/dashboard/freelancer/projects" className={`px-3 py-2 rounded-md ${isLinkActive('/dashboard/freelancer/projects') ? 'text-primary bg-accent' : 'text-muted-foreground hover:text-primary hover:bg-accent'}`}>Mis proyectos</Link>
+                            
                             <DropdownMenu>
+                                <DropdownMenuTrigger asChild>
+                                    <Button variant="ghost" className={`flex items-center gap-1 ${pathname.startsWith('/dashboard/freelancer/finances') ? 'text-primary' : 'text-muted-foreground'}`}>
+                                        Mis finanzas
+                                        <ChevronDown className="h-4 w-4" />
+                                    </Button>
+                                </DropdownMenuTrigger>
+                                <DropdownMenuContent>
+                                    <DropdownMenuItem onClick={() => router.push('/dashboard/freelancer/invoices')}>Facturación</DropdownMenuItem>
+                                    <DropdownMenuItem onClick={() => router.push('/dashboard/freelancer/reports')}>Reportes</DropdownMenuItem>
+                                </DropdownMenuContent>
+                            </DropdownMenu>
+
+                        </nav>
+                    </div>
+                     <div className="flex items-center gap-4">
+                        <Button variant="ghost" size="icon" className="text-muted-foreground"><Search className="h-5 w-5"/></Button>
+                        <Button variant="ghost" size="icon" className="text-muted-foreground"><Bell className="h-5 w-5"/></Button>
+                        <Button variant="ghost" size="icon" className="text-muted-foreground"><MessageSquare className="h-5 w-5"/></Button>
+                        
+                        <DropdownMenu>
                             <DropdownMenuTrigger asChild>
-                                <Button variant="ghost" className="flex items-center gap-2">
-                                <UserCircle className="h-6 w-6 text-muted-foreground" />
-                                 <span className="hidden md:inline">{user.displayName || user.email}</span>
-                                 <ChevronDown className="h-4 w-4 text-muted-foreground" />
+                                <Button variant="ghost" size="icon" className="text-muted-foreground">
+                                    <UserCircle className="h-6 w-6"/>
                                 </Button>
                             </DropdownMenuTrigger>
                             <DropdownMenuContent align="end" className="w-56">
-                                <DropdownMenuLabel>Mi Cuenta</DropdownMenuLabel>
+                                <DropdownMenuLabel>{user?.displayName || user?.email}</DropdownMenuLabel>
                                 <DropdownMenuSeparator />
                                 <DropdownMenuItem onClick={() => router.push('/dashboard/freelancer/profile')}>
-                                    <User className="mr-2 h-4 w-4" />
-                                    <span>Perfil</span>
+                                    Mi Perfil
+                                </DropdownMenuItem>
+                                 <DropdownMenuItem onClick={() => router.push('/dashboard/freelancer/clients')}>
+                                    Mis Clientes
                                 </DropdownMenuItem>
                                 <DropdownMenuItem onClick={handleLogout} className="text-destructive">
                                 <LogOut className="mr-2 h-4 w-4" />
                                 <span>Cerrar Sesión</span>
                                 </DropdownMenuItem>
                             </DropdownMenuContent>
-                            </DropdownMenu>
-                        )}
-                   </div>
+                        </DropdownMenu>
+
+                     </div>
                 </div>
-            </header>
-            <main className="flex-1 p-6 bg-muted/40">
-                {children}
-            </main>
-        </div>
-      </div>
-    </SidebarProvider>
+                 <div className="flex items-center gap-8 text-sm pt-2 pb-4">
+                    <Link href="#" className="text-primary font-semibold">Como Freelancer</Link>
+                    <Button variant="default" size="sm" onClick={() => router.push('/dashboard/freelancer')}>Ver oportunidades</Button>
+                </div>
+            </div>
+        </header>
+
+      <main className="flex-1 flex flex-col bg-muted/40 p-6">
+        {children}
+      </main>
+    </div>
   );
 }

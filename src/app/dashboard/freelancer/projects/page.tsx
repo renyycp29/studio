@@ -21,7 +21,10 @@ export default function FreelancerProjectsPage() {
   return (
     <div className="space-y-6">
       <div className="flex justify-between items-center">
-        <h1 className="text-3xl font-bold">Mis Proyectos</h1>
+        <div>
+            <h1 className="text-3xl font-bold">Mis Proyectos</h1>
+            <p className="text-muted-foreground">Aquí puedes ver y gestionar tus proyectos activos y pasados.</p>
+        </div>
         <Button>
             <Plus className="mr-2 h-4 w-4" />
             Registrar Proyecto

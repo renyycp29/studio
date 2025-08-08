@@ -1,7 +1,7 @@
 
 'use client';
 
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Bar, BarChart, ResponsiveContainer, XAxis, YAxis } from "recharts"
 import {
   Select,
@@ -42,7 +42,10 @@ export default function FreelancerReportsPage() {
   return (
     <div className="space-y-6">
       <div className="flex justify-between items-center">
-        <h1 className="text-3xl font-bold">Reportes</h1>
+        <div>
+            <h1 className="text-3xl font-bold">Reportes</h1>
+            <p className="text-muted-foreground">Analiza tus ingresos y rendimiento.</p>
+        </div>
         <Select defaultValue="2024">
             <SelectTrigger className="w-[180px]">
                 <SelectValue placeholder="Seleccionar año" />
@@ -58,6 +61,7 @@ export default function FreelancerReportsPage() {
       <Card>
         <CardHeader>
             <CardTitle>Reporte de Ingresos Anuales</CardTitle>
+            <CardDescription>Un resumen de tus ganancias mensuales para el año seleccionado.</CardDescription>
         </CardHeader>
         <CardContent className="pl-2">
            <ResponsiveContainer width="100%" height={350}>
@@ -84,3 +88,4 @@ export default function FreelancerReportsPage() {
     </div>
   );
 }
+

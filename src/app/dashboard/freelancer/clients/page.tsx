@@ -2,7 +2,7 @@
 'use client';
 
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { MoreHorizontal, Plus } from "lucide-react";
 import {
@@ -20,7 +20,10 @@ export default function FreelancerClientsPage() {
   return (
     <div className="space-y-6">
       <div className="flex justify-between items-center">
-        <h1 className="text-3xl font-bold">Mis Clientes</h1>
+        <div>
+            <h1 className="text-3xl font-bold">Mis Clientes</h1>
+            <p className="text-muted-foreground">Gestiona la información de tus clientes.</p>
+        </div>
         <Button>
             <Plus className="mr-2 h-4 w-4" />
             Agregar Cliente

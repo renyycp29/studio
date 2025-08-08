@@ -21,7 +21,10 @@ export default function FreelancerInvoicesPage() {
   return (
     <div className="space-y-6">
       <div className="flex justify-between items-center">
-        <h1 className="text-3xl font-bold">Facturación</h1>
+        <div>
+            <h1 className="text-3xl font-bold">Facturación</h1>
+            <p className="text-muted-foreground">Crea y gestiona tus facturas.</p>
+        </div>
         <Button>
             <Plus className="mr-2 h-4 w-4" />
             Generar Factura
