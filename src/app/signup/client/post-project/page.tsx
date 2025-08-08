@@ -36,7 +36,7 @@ import { cn } from '@/lib/utils';
 import { format } from 'date-fns';
 import { es } from 'date-fns/locale';
 import { auth, db } from '@/lib/firebase';
-import { addDoc, collection } from 'firebase/firestore';
+import { addDoc, collection, serverTimestamp } from 'firebase/firestore';
 
 
 const formSchema = z.object({
@@ -103,7 +103,7 @@ export default function ClientPostProjectPage() {
         await addDoc(collection(db, "projects"), {
             ...data,
             clientId: user.uid,
-            createdAt: new Date(),
+            createdAt: serverTimestamp(),
             status: 'open',
         });
         
@@ -128,7 +128,7 @@ export default function ClientPostProjectPage() {
     <div className="container mx-auto max-w-4xl">
       <div className="mb-8">
         <Link
-          href="/signup/client/register"
+          href="/signup/client/category"
           className="inline-flex items-center text-sm font-medium text-primary hover:underline"
         >
           <ArrowLeft className="mr-2 h-4 w-4" />

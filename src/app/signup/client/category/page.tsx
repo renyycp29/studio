@@ -10,6 +10,8 @@ import { Progress } from '@/components/ui/progress';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Label } from '@/components/ui/label';
 import { ArrowLeft, Info } from 'lucide-react';
+import { auth } from '@/lib/firebase';
+import { useAuthState } from 'react-firebase-hooks/auth';
 
 const categories = [
   {
@@ -57,17 +59,31 @@ const categories = [
 export default function CategorySelectionPage() {
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
   const router = useRouter();
+  const [user] = useAuthState(auth);
 
   const handleNext = () => {
     if (selectedCategory) {
-      router.push('/signup/client/register');
+      if (user) {
+         // If user is logged in, go straight to post project
+        router.push(`/signup/client/post-project?category=${selectedCategory}`);
+      } else {
+        // If not logged in, go to register
+        router.push(`/signup/client/register?category=${selectedCategory}`);
+      }
     }
   };
+
+  const getBackLink = () => {
+    if (user) {
+      return '/dashboard/client/projects';
+    }
+    return '/signup';
+  }
 
   return (
     <div className="container mx-auto max-w-6xl">
        <div className="mb-8">
-        <Link href="/signup" className="inline-flex items-center text-sm font-medium text-primary hover:underline">
+        <Link href={getBackLink()} className="inline-flex items-center text-sm font-medium text-primary hover:underline">
           <ArrowLeft className="mr-2 h-4 w-4" />
           Volver
         </Link>

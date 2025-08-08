@@ -78,7 +78,7 @@ export default function ClientDashboardLayout({
                                     </Button>
                                 </DropdownMenuTrigger>
                                 <DropdownMenuContent>
-                                    <DropdownMenuItem onClick={() => router.push('/signup/client/post-project')}>Publica un proyecto</DropdownMenuItem>
+                                    <DropdownMenuItem onClick={() => router.push('/signup/client/category')}>Publica un proyecto</DropdownMenuItem>
                                     <DropdownMenuItem>Encuentra freelancers</DropdownMenuItem>
                                     <DropdownMenuItem>Listas de talento</DropdownMenuItem>
                                     <DropdownMenuItem>Mi equipo</DropdownMenuItem>
@@ -130,7 +130,7 @@ export default function ClientDashboardLayout({
                 </div>
                  <div className="flex items-center gap-8 text-sm pt-2 pb-4">
                     <Link href="#" className="text-primary font-semibold">Como Cliente</Link>
-                    <Button variant="default" size="sm" onClick={() => router.push('/signup/client/post-project')}>Publica un proyecto</Button>
+                    <Button variant="default" size="sm" onClick={() => router.push('/signup/client/category')}>Publica un proyecto</Button>
                 </div>
             </div>
         </header>

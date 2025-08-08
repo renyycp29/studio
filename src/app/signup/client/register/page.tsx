@@ -2,7 +2,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
 import * as z from 'zod';
@@ -53,6 +53,9 @@ export default function ClientRegisterPage() {
   const [showPassword, setShowPassword] = useState(false);
   const { toast } = useToast();
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const category = searchParams.get('category');
+
 
   const form = useForm<FormData>({
     resolver: zodResolver(formSchema),
@@ -87,7 +90,7 @@ export default function ClientRegisterPage() {
         title: "¡Registro exitoso!",
         description: "Tu cuenta ha sido creada.",
       });
-      router.push('/signup/client/post-project');
+      router.push(`/signup/client/post-project?category=${category || ''}`);
     } catch (error: any) {
       console.error(error);
       const errorCode = error.code;
