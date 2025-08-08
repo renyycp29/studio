@@ -1,8 +1,6 @@
 
 import type {Metadata} from 'next';
 import './globals.css';
-import { Header } from '@/components/layout/header';
-import { Footer } from '@/components/layout/footer';
 import { Toaster } from '@/components/ui/toaster';
 import { FirebaseProvider } from '@/lib/firebase';
 
@@ -26,9 +24,7 @@ export default function RootLayout({
       <body className="font-body antialiased">
         <FirebaseProvider>
           <div className="relative flex min-h-dvh flex-col bg-background">
-            <Header />
-            <main className="flex-1">{children}</main>
-            <Footer />
+            {children}
           </div>
           <Toaster />
         </FirebaseProvider>

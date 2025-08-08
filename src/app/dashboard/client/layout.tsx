@@ -1,0 +1,116 @@
+
+'use client';
+
+import { useState, useEffect } from 'react';
+import { usePathname, useRouter } from 'next/navigation';
+import { onAuthStateChanged, signOut, type User as FirebaseUser } from "firebase/auth";
+import { auth } from "@/lib/firebase";
+import { useToast } from "@/hooks/use-toast";
+import Link from 'next/link';
+import { Button } from '@/components/ui/button';
+import { Search, Bell, MessageSquare, UserCircle, LogOut } from 'lucide-react';
+import { Logo } from '@/components/icons';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+
+export default function ClientDashboardLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
+  const pathname = usePathname();
+  const router = useRouter();
+  const { toast } = useToast();
+  const [user, setUser] = useState<FirebaseUser | null>(null);
+
+  useEffect(() => {
+    const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
+      if(currentUser) {
+        setUser(currentUser);
+      } else {
+        router.push('/login');
+      }
+    });
+    return () => unsubscribe();
+  }, [router]);
+
+  const handleLogout = async () => {
+    try {
+      await signOut(auth);
+      toast({
+        title: "¡Sesión cerrada!",
+        description: "Has cerrado sesión exitosamente.",
+      });
+      router.push('/');
+    } catch (error) {
+      toast({
+        title: "Error",
+        description: "No se pudo cerrar la sesión. Inténtalo de nuevo.",
+        variant: "destructive",
+      });
+    }
+  };
+  
+  const isLinkActive = (href: string) => pathname === href;
+
+  return (
+    <div className="flex flex-col min-h-screen">
+       <header className="bg-background border-b sticky top-0 z-40">
+            <div className="container mx-auto px-4 sm:px-6 lg:px-8">
+                <div className="flex justify-between items-center h-16">
+                     <div className="flex items-center gap-6">
+                       <Link href="/" className="flex items-center gap-2">
+                           <Logo />
+                           <span className="sr-only">EasyWork</span>
+                       </Link>
+                        <nav className="hidden md:flex items-center gap-6 text-sm font-medium">
+                            <Link href="#" className={`hover:text-primary ${isLinkActive('/dashboard/client/hire') ? 'text-primary' : 'text-muted-foreground'}`}>Contrata</Link>
+                            <Link href="/dashboard/client/projects" className={`pb-1 ${isLinkActive('/dashboard/client/projects') ? 'text-primary border-b-2 border-primary' : 'text-muted-foreground hover:text-primary'}`}>Mis proyectos</Link>
+                            <Link href="#" className={`hover:text-primary ${isLinkActive('/dashboard/client/finances') ? 'text-primary' : 'text-muted-foreground'}`}>Mis finanzas</Link>
+                        </nav>
+                    </div>
+                     <div className="flex items-center gap-4">
+                        <Button variant="ghost" size="icon" className="text-muted-foreground"><Search className="h-5 w-5"/></Button>
+                        <Button variant="ghost" size="icon" className="text-muted-foreground"><Bell className="h-5 w-5"/></Button>
+                        <Button variant="ghost" size="icon" className="text-muted-foreground"><MessageSquare className="h-5 w-5"/></Button>
+                        
+                        <DropdownMenu>
+                            <DropdownMenuTrigger asChild>
+                                <Button variant="ghost" size="icon" className="text-muted-foreground">
+                                    <UserCircle className="h-6 w-6"/>
+                                </Button>
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent align="end" className="w-56">
+                                <DropdownMenuLabel>{user?.displayName || user?.email}</DropdownMenuLabel>
+                                <DropdownMenuSeparator />
+                                <DropdownMenuItem onClick={() => router.push('/dashboard/client/profile')}>
+                                    Mi Perfil
+                                </DropdownMenuItem>
+                                <DropdownMenuItem onClick={handleLogout} className="text-destructive">
+                                <LogOut className="mr-2 h-4 w-4" />
+                                <span>Cerrar Sesión</span>
+                                </DropdownMenuItem>
+                            </DropdownMenuContent>
+                        </DropdownMenu>
+
+                     </div>
+                </div>
+                 <div className="flex items-center gap-8 text-sm pt-2 pb-4">
+                    <Link href="#" className="text-primary font-semibold">Como Cliente</Link>
+                    <Button variant="default" size="sm" onClick={() => router.push('/signup/client/post-project')}>Publica un proyecto</Button>
+                </div>
+            </div>
+        </header>
+
+      <main className="flex-1 flex flex-col">
+        {children}
+      </main>
+    </div>
+  );
+}
