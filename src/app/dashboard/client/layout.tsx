@@ -18,6 +18,16 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import {
+  NavigationMenu,
+  NavigationMenuContent,
+  NavigationMenuItem,
+  NavigationMenuLink,
+  NavigationMenuList,
+  NavigationMenuTrigger,
+  navigationMenuTriggerStyle,
+} from "@/components/ui/navigation-menu"
+
 
 export default function ClientDashboardLayout({
   children,
@@ -69,24 +79,37 @@ export default function ClientDashboardLayout({
                            <Logo />
                            <span className="sr-only">EasyWork</span>
                        </Link>
-                        <nav className="hidden md:flex items-center gap-6 text-sm font-medium">
+                        <nav className="hidden md:flex items-center gap-1 text-sm font-medium">
                             <DropdownMenu>
-                              <DropdownMenuTrigger asChild>
-                                <Button variant="ghost" className={`hover:text-primary ${isLinkActive('/dashboard/client/hire') ? 'text-primary' : 'text-muted-foreground'}`}>
-                                  Contrata <ChevronDown className="ml-1 h-4 w-4" />
-                                </Button>
-                              </DropdownMenuTrigger>
-                              <DropdownMenuContent>
-                                <DropdownMenuItem onClick={() => router.push('/signup/client/post-project')}>Publica un proyecto</DropdownMenuItem>
-                                <DropdownMenuItem>Encuentra freelancers</DropdownMenuItem>
-                                <DropdownMenuItem>Listas de talento</DropdownMenuItem>
-                                <DropdownMenuItem>Mi equipo</DropdownMenuItem>
-                                <DropdownMenuItem>Incorporación directa de talentos</DropdownMenuItem>
-                                <DropdownMenuSeparator />
-                                <DropdownMenuItem>Mis finanzas</DropdownMenuItem>
-                              </DropdownMenuContent>
+                                <DropdownMenuTrigger asChild>
+                                    <Button variant="ghost" className={`flex items-center gap-1 ${isLinkActive('/dashboard/client/hire') ? 'text-primary' : 'text-muted-foreground'}`}>
+                                        Contrata
+                                        <ChevronDown className="h-4 w-4" />
+                                    </Button>
+                                </DropdownMenuTrigger>
+                                <DropdownMenuContent>
+                                    <DropdownMenuItem onClick={() => router.push('/signup/client/post-project')}>Publica un proyecto</DropdownMenuItem>
+                                    <DropdownMenuItem>Encuentra freelancers</DropdownMenuItem>
+                                    <DropdownMenuItem>Listas de talento</DropdownMenuItem>
+                                    <DropdownMenuItem>Mi equipo</DropdownMenuItem>
+                                    <DropdownMenuItem>Incorporación directa de talentos</DropdownMenuItem>
+                                </DropdownMenuContent>
                             </DropdownMenu>
-                            <Link href="/dashboard/client/projects" className={`pb-1 ${isLinkActive('/dashboard/client/projects') ? 'text-primary border-b-2 border-primary' : 'text-muted-foreground hover:text-primary'}`}>Mis proyectos</Link>
+
+                            <Link href="/dashboard/client/projects" className={`px-3 py-2 rounded-md ${isLinkActive('/dashboard/client/projects') ? 'text-primary bg-accent' : 'text-muted-foreground hover:text-primary hover:bg-accent'}`}>Mis proyectos</Link>
+                            
+                            <DropdownMenu>
+                                <DropdownMenuTrigger asChild>
+                                    <Button variant="ghost" className={`flex items-center gap-1 ${isLinkActive('/dashboard/client/finances') ? 'text-primary' : 'text-muted-foreground'}`}>
+                                        Mis finanzas
+                                        <ChevronDown className="h-4 w-4" />
+                                    </Button>
+                                </DropdownMenuTrigger>
+                                <DropdownMenuContent>
+                                    <DropdownMenuItem>Próximamente...</DropdownMenuItem>
+                                </DropdownMenuContent>
+                            </DropdownMenu>
+
                         </nav>
                     </div>
                      <div className="flex items-center gap-4">
