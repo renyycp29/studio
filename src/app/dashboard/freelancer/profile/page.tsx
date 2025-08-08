@@ -72,6 +72,7 @@ export default function FreelancerProfilePage() {
   }
   
   const getInitials = (name: string) => {
+    if (!name) return '';
     return name.split(' ').map(n => n[0]).join('').toUpperCase();
   }
 
@@ -100,7 +101,7 @@ export default function FreelancerProfilePage() {
             <div>
                 <h4 className="font-semibold text-sm mb-2">Roles</h4>
                 <div className="flex flex-wrap gap-2">
-                    <Badge variant="outline">{profile.role}</Badge>
+                    {profile.role && <Badge variant="outline">{profile.role}</Badge>}
                 </div>
             </div>
              <div>

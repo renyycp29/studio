@@ -106,7 +106,7 @@ export default function FreelancerDashboardLayout({
                         <SidebarTrigger />
                     </div>
                     <div className="flex-1 text-center font-semibold text-lg">
-                        {pathname.includes('profile') ? 'Perfil' : 'Inicio'}
+                        {pathname.includes('profile') ? 'Mi Perfil' : 'Inicio'}
                     </div>
                    <div className="flex items-center gap-4">
                         {user && (
