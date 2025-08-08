@@ -155,6 +155,7 @@ export default function FindFreelancersPage() {
                         <SelectValue placeholder="Todas las profesiones" />
                     </SelectTrigger>
                     <SelectContent>
+                        <SelectItem value="">Todas las profesiones</SelectItem>
                         {categories.map(cat => (
                             <SelectItem key={cat.id} value={cat.id}>{cat.name}</SelectItem>
                         ))}
