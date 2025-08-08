@@ -17,7 +17,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { Loader2, Search, X } from 'lucide-react';
+import { Loader2, Search, X, MessageSquare, User } from 'lucide-react';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 
@@ -191,30 +191,48 @@ export default function FindFreelancersPage() {
         <div className="md:col-span-3 space-y-6">
           {filteredFreelancers.length > 0 ? (
             filteredFreelancers.map((freelancer) => (
-              <Card key={freelancer.uid}>
-                <CardContent className="p-6 flex flex-col sm:flex-row gap-6">
-                  <Avatar className="h-24 w-24 border-2 border-primary/20">
-                    <AvatarImage src={freelancer.photoURL} alt={freelancer.fullName} />
-                    <AvatarFallback className="text-3xl">{getInitials(freelancer.fullName)}</AvatarFallback>
-                  </Avatar>
-                  <div className="flex-1">
-                    <div className="flex justify-between items-start">
-                        <div>
-                            <h2 className="font-bold text-xl">{freelancer.fullName}</h2>
-                            <p className="text-primary font-medium">{freelancer.role}</p>
-                            <p className="text-sm text-muted-foreground mt-1">{freelancer.country}</p>
+              <Card key={freelancer.uid} className="hover:shadow-md transition-shadow">
+                <CardContent className="p-6">
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
+                    {/* Columna Izquierda: Info básica */}
+                    <div className="sm:col-span-2 flex gap-6">
+                      <Avatar className="h-24 w-24 border-2 border-primary/20">
+                        <AvatarImage src={freelancer.photoURL} alt={freelancer.fullName} />
+                        <AvatarFallback className="text-3xl">{getInitials(freelancer.fullName)}</AvatarFallback>
+                      </Avatar>
+                      <div className="flex-1">
+                        <h2 className="font-bold text-xl">{freelancer.fullName}</h2>
+                        <p className="text-primary font-medium">{freelancer.role}</p>
+                        <p className="text-sm text-muted-foreground mt-1">{freelancer.country}</p>
+                        <div className="mt-4 flex flex-wrap gap-2">
+                          {freelancer.skills?.slice(0, 5).map(skill => (
+                              <Badge key={skill} variant="secondary">{skill}</Badge>
+                          ))}
+                           {freelancer.skills && freelancer.skills.length > 5 && <Badge variant="outline">+{freelancer.skills.length - 5} más</Badge>}
                         </div>
-                        <Button>Contratar</Button>
+                      </div>
                     </div>
-                    
-                    <p className="text-muted-foreground mt-4 text-sm">{freelancer.experience}</p>
-
-                     <div className="mt-4 flex flex-wrap gap-2">
-                        {freelancer.skills?.map(skill => (
-                            <Badge key={skill} variant="secondary">{skill}</Badge>
-                        ))}
+                    {/* Columna Derecha: Acciones */}
+                    <div className="flex flex-col items-start sm:items-end justify-between gap-4">
+                      <Button className="w-full sm:w-auto">Contratar</Button>
+                      <div className="flex flex-col sm:flex-row sm:items-center gap-2 w-full sm:w-auto">
+                        <Button variant="ghost" size="sm" className="w-full sm:w-auto justify-start sm:justify-center">
+                            <User className="mr-2 h-4 w-4" />
+                            Ver Perfil
+                        </Button>
+                         <Button variant="ghost" size="sm" className="w-full sm:w-auto justify-start sm:justify-center">
+                            <MessageSquare className="mr-2 h-4 w-4" />
+                            Enviar Mensaje
+                        </Button>
+                      </div>
                     </div>
                   </div>
+                   {freelancer.experience && (
+                     <div className="mt-6 border-t pt-4">
+                       <h4 className="font-semibold text-sm mb-2">Experiencia</h4>
+                       <p className="text-muted-foreground text-sm line-clamp-2">{freelancer.experience}</p>
+                     </div>
+                   )}
                 </CardContent>
               </Card>
             ))
