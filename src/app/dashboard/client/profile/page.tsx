@@ -10,7 +10,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import {
@@ -25,7 +25,10 @@ import { useToast } from '@/hooks/use-toast';
 
 const profileSchema = z.object({
   fullName: z.string().min(1, 'El nombre completo es requerido.'),
+  email: z.string().email('Email inválido.'),
   country: z.string().min(1, 'Debes seleccionar un país.'),
+  phoneNumber: z.string().optional(),
+  newPassword: z.string().optional(),
 });
 
 type ProfileFormData = z.infer<typeof profileSchema>;
@@ -43,7 +46,9 @@ export default function ClientProfilePage() {
     resolver: zodResolver(profileSchema),
     defaultValues: {
       fullName: '',
+      email: '',
       country: '',
+      phoneNumber: '',
     },
   });
 
@@ -58,8 +63,10 @@ export default function ClientProfilePage() {
           if (docSnap.exists()) {
             const userData = docSnap.data();
             form.reset({
-              fullName: userData.fullName || '',
+              fullName: userData.fullName || currentUser.displayName || '',
+              email: currentUser.email || '',
               country: userData.country || '',
+              phoneNumber: userData.phoneNumber || '',
             });
           }
         } catch (error) {
@@ -90,12 +97,22 @@ export default function ClientProfilePage() {
         await updateProfile(user, { displayName: data.fullName });
       }
 
-      // Update profile in Firestore
-      const docRef = doc(db, 'users', user.uid);
-      await setDoc(docRef, { 
+      // Prepare data for Firestore, excluding fields we don't want to overwrite like email and password for now
+      const firestoreData: {
+        fullName: string;
+        country: string;
+        phoneNumber?: string;
+      } = { 
         fullName: data.fullName, 
-        country: data.country 
-      }, { merge: true });
+        country: data.country,
+      };
+
+      if (data.phoneNumber) {
+        firestoreData.phoneNumber = data.phoneNumber;
+      }
+      
+      const docRef = doc(db, 'users', user.uid);
+      await setDoc(docRef, firestoreData, { merge: true });
 
       toast({
         title: "¡Perfil actualizado!",
@@ -123,6 +140,7 @@ export default function ClientProfilePage() {
       <Card>
         <CardHeader>
           <CardTitle>Mi Perfil</CardTitle>
+          <CardDescription>Edita tu información personal.</CardDescription>
         </CardHeader>
         <CardContent>
           <Form {...form}>
@@ -135,6 +153,45 @@ export default function ClientProfilePage() {
                     <FormLabel>Nombre Completo</FormLabel>
                     <FormControl>
                       <Input placeholder="Tu nombre completo" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name="email"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Email</FormLabel>
+                    <FormControl>
+                      <Input placeholder="Tu email" {...field} disabled />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name="phoneNumber"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Número de teléfono</FormLabel>
+                    <FormControl>
+                      <Input placeholder="Tu número de teléfono" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name="newPassword"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Nueva Contraseña</FormLabel>
+                    <FormControl>
+                      <Input type="password" placeholder="••••••••" {...field} disabled />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
