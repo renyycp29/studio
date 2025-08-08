@@ -143,7 +143,7 @@ export default function FreelancerRegisterPage() {
         if (userData && !userData.skills) {
             router.push('/signup/freelancer/profile');
         } else {
-            router.push('/');
+            router.push('/dashboard/freelancer');
         }
       }
 

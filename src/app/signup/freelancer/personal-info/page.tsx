@@ -146,7 +146,7 @@ export default function FreelancerPersonalInfoPage() {
         title: "¡Perfil completado!",
         description: "Tu perfil está listo. ¡Bienvenido a EasyWork!",
       });
-      router.push('/'); // Redirect to freelancer dashboard
+      router.push('/dashboard/freelancer'); // Redirect to freelancer dashboard
     } catch (error) {
       console.error("Error updating profile: ", error);
       toast({
@@ -160,7 +160,7 @@ export default function FreelancerPersonalInfoPage() {
   };
 
   return (
-    <div className="container mx-auto max-w-4xl">
+    <div className="container mx-auto max-w-4xl py-12">
       <div className="mb-8">
         <Link
           href="/signup/freelancer/profile"
@@ -331,5 +331,3 @@ export default function FreelancerPersonalInfoPage() {
     </div>
   );
 }
-
-    

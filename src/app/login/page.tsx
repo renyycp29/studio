@@ -89,7 +89,7 @@ export default function LoginPage() {
   };
   
   return (
-    <div className="container mx-auto max-w-md">
+    <div className="container mx-auto max-w-md py-12">
        <div className="mb-8">
         <Link href="/" className="inline-flex items-center text-sm font-medium text-primary hover:underline">
           <ArrowLeft className="mr-2 h-4 w-4" />
