@@ -63,15 +63,17 @@ export function HeaderNav({ user, userRole, isMobile = false, onLinkClick }: Hea
             router.push('/dashboard/client/profile');
         }
         onLinkClick?.();
-    }
+    };
 
+    const hireLink = user && userRole === 'client' ? '/dashboard/client/projects' : '/signup/client/category';
+    const workLink = user && userRole === 'freelancer' ? '/dashboard/freelancer' : '/signup/freelancer/category';
 
     if (isMobile) {
         return (
             <>
                 <nav className="flex flex-col space-y-4 py-6">
-                    <Link href="/signup/client/category" className="text-lg font-medium" onClick={onLinkClick}>Quiero contratar</Link>
-                    <Link href="/signup/freelancer/category" className="text-lg font-medium" onClick={onLinkClick}>Quiero trabajar</Link>
+                    <Link href={hireLink} className="text-lg font-medium" onClick={onLinkClick}>Quiero contratar</Link>
+                    <Link href={workLink} className="text-lg font-medium" onClick={onLinkClick}>Quiero trabajar</Link>
                 </nav>
                 <div className="mt-auto flex flex-col space-y-2 border-t pt-6">
                     {user ? (
@@ -103,10 +105,10 @@ export function HeaderNav({ user, userRole, isMobile = false, onLinkClick }: Hea
         <>
             <nav className="hidden items-center space-x-6 text-sm font-medium md:flex">
                 <Button variant="ghost" asChild>
-                    <Link href="/signup/client/category">Quiero contratar</Link>
+                    <Link href={hireLink}>Quiero contratar</Link>
                 </Button>
                 <Button variant="ghost" asChild>
-                    <Link href="/signup/freelancer/category">Quiero trabajar</Link>
+                    <Link href={workLink}>Quiero trabajar</Link>
                 </Button>
             </nav>
             <nav className="hidden items-center space-x-2 md:flex">
@@ -122,7 +124,7 @@ export function HeaderNav({ user, userRole, isMobile = false, onLinkClick }: Hea
                     <DropdownMenuLabel>Mi Cuenta</DropdownMenuLabel>
                     <DropdownMenuSeparator />
                     <DropdownMenuItem onClick={handleDashboardClick}>
-                        {userRole === 'freelancer' ? 'Oportunidades' : 'Mis Proyectos'}
+                        Mi Panel
                     </DropdownMenuItem>
                     <DropdownMenuItem onClick={handleProfileClick}>Mi Perfil</DropdownMenuItem>
                     <DropdownMenuSeparator />

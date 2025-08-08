@@ -66,16 +66,18 @@ export default function LoginPage() {
         } else if (userData.role === 'client') {
           router.push('/dashboard/client/projects');
         } else {
-          router.push('/'); // Fallback a la página de inicio
+          router.push('/'); 
         }
       } else {
-        router.push('/'); // Fallback si no hay rol
+        router.push('/');
       }
 
     } catch (error: any) {
       console.error(error);
       let description = "Credenciales incorrectas. Por favor, inténtalo de nuevo.";
-      if (error.code === 'auth/configuration-not-found') {
+      if (error.code === 'auth/user-not-found' || error.code === 'auth/wrong-password' || error.code === 'auth/invalid-credential') {
+        description = "Credenciales incorrectas. Por favor, inténtalo de nuevo.";
+      } else if (error.code === 'auth/configuration-not-found') {
         description = "Error de configuración. Por favor, inténtelo de nuevo más tarde.";
       }
       toast({

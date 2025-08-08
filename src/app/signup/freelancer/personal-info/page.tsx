@@ -91,9 +91,6 @@ export default function FreelancerPersonalInfoPage() {
       const reader = new FileReader();
       reader.onloadend = () => {
         setPreviewImage(reader.result as string);
-        // In a real app, you would upload this file to a storage service (like Firebase Storage)
-        // and then get a URL to save in Firestore. For now, we'll just use the data URL for preview.
-        // This is a placeholder for the upload logic.
         form.setValue('photoURL', reader.result as string);
       };
       reader.readAsDataURL(file);
@@ -136,8 +133,7 @@ export default function FreelancerPersonalInfoPage() {
         whatsapp: `${data.countryCode}${data.whatsapp}`,
         nativeLanguage: data.nativeLanguage,
         otherLanguages: data.otherLanguages,
-        // photoURL should be the URL from your storage service
-        photoURL: user.photoURL || previewImage, // Using existing or new preview
+        photoURL: user.photoURL || previewImage,
       };
 
       await setDoc(doc(db, 'users', user.uid), profileData, { merge: true });
@@ -146,7 +142,7 @@ export default function FreelancerPersonalInfoPage() {
         title: "¡Perfil completado!",
         description: "Tu perfil está listo. ¡Bienvenido a EasyWork!",
       });
-      router.push('/dashboard/freelancer'); // Redirect to freelancer dashboard
+      router.push('/dashboard/freelancer');
     } catch (error) {
       console.error("Error updating profile: ", error);
       toast({

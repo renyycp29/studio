@@ -23,6 +23,7 @@ export function Header() {
 
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, async (currentUser) => {
+      setLoading(true);
       setUser(currentUser);
       if (currentUser) {
         const userDocRef = doc(db, 'users', currentUser.uid);
@@ -82,4 +83,3 @@ export function Header() {
     </header>
   );
 }
-
