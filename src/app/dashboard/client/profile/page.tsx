@@ -32,12 +32,12 @@ const profileSchema = z.object({
   newPassword: z.string().optional(),
   confirmPassword: z.string().optional(),
 }).refine(data => {
-  if (data.newPassword && !data.currentPassword) {
-    return false;
+  if (data.newPassword || data.email !== auth.currentUser?.email) {
+     return !!data.currentPassword;
   }
   return true;
 }, {
-  message: "Debes ingresar tu contraseña actual para cambiarla.",
+  message: "Debes ingresar tu contraseña actual para cambiarla o para modificar tu email.",
   path: ["currentPassword"],
 }).refine(data => data.newPassword === data.confirmPassword, {
   message: "Las contraseñas no coinciden.",
@@ -80,7 +80,7 @@ export default function ClientProfilePage() {
             const userData = docSnap.data();
             form.reset({
               fullName: userData.fullName || currentUser.displayName || '',
-              email: userData.email || currentUser.email || '', // Use email from DB
+              email: userData.email || currentUser.email || '',
               country: userData.country || '',
               phoneNumber: userData.phoneNumber || '',
             });
@@ -108,21 +108,31 @@ export default function ClientProfilePage() {
     }
 
     try {
-      // Logic for password change remains secure
-      const isChangingPassword = data.newPassword;
-      if (isChangingPassword) {
-        if (!data.currentPassword) {
-            toast({ title: "Error", description: "Se requiere tu contraseña actual para cambiar la contraseña.", variant: "destructive" });
+      const isChangingCredentials = data.newPassword || data.email !== user.email;
+
+      if (isChangingCredentials) {
+         if (!data.currentPassword) {
+            toast({ title: "Error", description: "Se requiere tu contraseña actual para realizar cambios.", variant: "destructive" });
             setIsSubmitting(false);
             return;
         }
         const credential = EmailAuthProvider.credential(user.email, data.currentPassword);
         await reauthenticateWithCredential(user, credential);
-        await updatePassword(user, data.newPassword!);
-        toast({ title: "Contraseña actualizada", description: "Tu contraseña ha sido cambiada exitosamente." });
+        
+        // Change password in Auth if new one is provided
+        if (data.newPassword) {
+            await updatePassword(user, data.newPassword);
+            toast({ title: "Contraseña actualizada", description: "Tu contraseña ha sido cambiada exitosamente." });
+        }
+
+        // Change email in Auth if it's different
+        if (data.email !== user.email) {
+            await updateEmail(user, data.email);
+            toast({ title: "Email actualizado", description: "Tu email ha sido cambiado. Se ha enviado un correo de verificación." });
+        }
       }
       
-      // Update profile in Auth (only display name)
+      // Update display name in Auth
       if (user.displayName !== data.fullName) {
         await updateProfile(user, { displayName: data.fullName });
       }
@@ -136,7 +146,7 @@ export default function ClientProfilePage() {
       } = { 
         fullName: data.fullName, 
         country: data.country,
-        email: data.email, // Update email in Firestore directly
+        email: data.email, 
       };
 
       if (data.phoneNumber) {
@@ -156,6 +166,10 @@ export default function ClientProfilePage() {
       let errorMessage = "No se pudo actualizar tu perfil.";
        if (error.code === 'auth/wrong-password') {
         errorMessage = 'La contraseña actual es incorrecta.';
+      } else if (error.code === 'auth/requires-recent-login') {
+        errorMessage = 'Esta acción requiere un inicio de sesión reciente. Por favor, vuelve a ingresar tu contraseña.';
+      } else if (error.code === 'auth/email-already-in-use') {
+        errorMessage = 'El nuevo email ya está en uso por otra cuenta.';
       }
       toast({ title: "Error", description: errorMessage, variant: "destructive" });
     } finally {
@@ -177,7 +191,7 @@ export default function ClientProfilePage() {
       <Card>
         <CardHeader>
           <CardTitle>Mi Perfil</CardTitle>
-          <CardDescription>Edita tu información personal. Para cambiar tu contraseña, necesitarás tu contraseña actual.</CardDescription>
+          <CardDescription>Edita tu información personal. Para cambiar tu email o contraseña, necesitarás tu contraseña actual.</CardDescription>
         </CardHeader>
         <CardContent>
           <Form {...form}>
@@ -204,7 +218,7 @@ export default function ClientProfilePage() {
                     <FormControl>
                       <Input placeholder="Tu email" {...field} />
                     </FormControl>
-                    <FormMessage />
+                     <FormMessage />
                   </FormItem>
                 )}
               />
