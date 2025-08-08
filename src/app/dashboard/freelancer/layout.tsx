@@ -83,7 +83,7 @@ export default function FreelancerDashboardLayout({
 
   return (
     <SidebarProvider>
-      <div className="flex min-h-screen bg-muted/40">
+      <div className="flex min-h-screen">
         <Sidebar collapsible="offcanvas">
             <SidebarHeader>
                 <Link href="/" className="block">
@@ -130,7 +130,7 @@ export default function FreelancerDashboardLayout({
                 </SidebarMenu>
              </SidebarFooter>
         </Sidebar>
-        <div className="flex flex-col flex-1">
+        <div className="flex flex-col flex-1 bg-muted/40">
            <header className="bg-white border-b sticky top-0 z-10">
                 <div className="container mx-auto px-6 h-16 flex items-center justify-between">
                      <div className="md:hidden">

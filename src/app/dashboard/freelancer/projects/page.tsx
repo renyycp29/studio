@@ -45,7 +45,7 @@ export default function FreelancerProjectsPage() {
                 </TableHeader>
                 <TableBody>
                     {mockProjects.length > 0 ? (
-                        mockProjects.map(project => (
+                        mockProjects.map((project: any) => (
                             <TableRow key={project.id}>
                                 <TableCell className="font-medium">Project Title</TableCell>
                                 <TableCell>Client Name</TableCell>
