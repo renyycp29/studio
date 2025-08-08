@@ -29,7 +29,7 @@ import { useState } from 'react';
 import { useToast } from '@/hooks/use-toast';
 import { Card, CardContent } from '@/components/ui/card';
 import Image from 'next/image';
-import { createUserWithEmailAndPassword, updateProfile, GoogleAuthProvider, signInWithPopup } from 'firebase/auth';
+import { createUserWithEmailAndPassword, updateProfile, GoogleAuthProvider, signInWithPopup, type User } from 'firebase/auth';
 import { auth, db } from '@/lib/firebase';
 import { doc, setDoc, getDoc } from 'firebase/firestore';
 
@@ -64,24 +64,39 @@ export default function FreelancerRegisterPage() {
     },
   });
   
-  const handleSuccessfulRegistration = async (user: any, data: Partial<FormData>) => {
-    await updateProfile(user, {
-      displayName: data.fullName,
-    });
-    
-    await setDoc(doc(db, 'users', user.uid), {
-      uid: user.uid,
-      fullName: data.fullName,
-      email: user.email,
-      country: data.country,
-      role: 'freelancer', // Set role to freelancer
-    });
+  const handleSuccessfulRegistration = async (user: User, data: Partial<FormData>) => {
+    // Check if user document already exists
+    const userDocRef = doc(db, 'users', user.uid);
+    const userDoc = await getDoc(userDocRef);
 
-    toast({
-      title: "¡Registro exitoso!",
-      description: "Tu cuenta de freelancer ha sido creada. Ahora completa tu perfil.",
-    });
-    router.push('/signup/freelancer/profile'); // Redirect to profile completion
+    if (!userDoc.exists()) {
+        await updateProfile(user, {
+            displayName: data.fullName,
+        });
+
+        await setDoc(doc(db, 'users', user.uid), {
+            uid: user.uid,
+            fullName: data.fullName,
+            email: user.email,
+            country: data.country,
+            role: 'freelancer',
+        });
+
+         toast({
+            title: "¡Registro exitoso!",
+            description: "Tu cuenta de freelancer ha sido creada. Ahora completa tu perfil.",
+        });
+        router.push('/signup/freelancer/profile');
+
+    } else {
+        const userData = userDoc.data();
+         if (userData.role === 'freelancer') {
+            toast({ title: "Inicio de sesión exitoso" });
+            router.push('/dashboard/freelancer');
+        } else {
+            toast({ title: "Error", description: "Ya existe una cuenta de cliente con este email.", variant: "destructive" });
+        }
+    }
   };
 
 
@@ -119,31 +134,34 @@ export default function FreelancerRegisterPage() {
       const userDoc = await getDoc(userDocRef);
 
       if (!userDoc.exists()) {
+         // This is a new user, create their document.
          await setDoc(userDocRef, {
             uid: user.uid,
             email: user.email,
             fullName: user.displayName,
-            role: 'freelancer',
+            role: 'freelancer', // Explicitly set role
+            country: '' // Will be filled in later steps
         });
         toast({
             title: "¡Registro exitoso!",
-            description: "Tu cuenta de freelancer ha sido creada. Ahora completa tu perfil.",
+            description: "Tu cuenta ha sido creada. Ahora completa tu perfil.",
         });
         router.push('/signup/freelancer/profile');
       } else {
-        // User already exists, check role or just log them in
-        toast({
-            title: "¡Inicio de sesión exitoso!",
-        });
-        // If profile is incomplete, redirect to profile page, otherwise to dashboard
+        // User already exists
         const userData = userDoc.data();
-        if (userData && !userData.role) {
-            await setDoc(userDocRef, { role: 'freelancer' }, { merge: true });
-        }
-        if (userData && !userData.skills) {
-            router.push('/signup/freelancer/profile');
-        } else {
+        if (userData && userData.role === 'freelancer') {
+            // User is already a freelancer, log them in.
+            toast({ title: "¡Inicio de sesión exitoso!" });
             router.push('/dashboard/freelancer');
+        } else if (userData && userData.role === 'client') {
+            // User is a client, show error.
+            toast({ title: "Error", description: "Ya existe una cuenta de cliente con este email.", variant: "destructive" });
+        } else {
+            // User exists but has no role, update them.
+            await setDoc(userDocRef, { role: 'freelancer' }, { merge: true });
+            toast({ title: "Cuenta actualizada a Freelancer", description: "Por favor completa tu perfil." });
+            router.push('/signup/freelancer/profile');
         }
       }
 
