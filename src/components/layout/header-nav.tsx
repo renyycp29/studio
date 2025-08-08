@@ -124,7 +124,7 @@ export function HeaderNav({ user, userRole, isMobile = false, onLinkClick }: Hea
                     <DropdownMenuItem onClick={handleDashboardClick}>
                         {userRole === 'freelancer' ? 'Oportunidades' : 'Mis Proyectos'}
                     </DropdownMenuItem>
-                    <DropdownMenuItem onClick={handleProfileClick} disabled={userRole !== 'freelancer'}>Mi Perfil</DropdownMenuItem>
+                    <DropdownMenuItem onClick={handleProfileClick}>Mi Perfil</DropdownMenuItem>
                     <DropdownMenuSeparator />
                     <DropdownMenuItem onClick={handleLogout} className="text-red-500">
                         <LogOut className="mr-2 h-4 w-4" />
@@ -146,4 +146,3 @@ export function HeaderNav({ user, userRole, isMobile = false, onLinkClick }: Hea
         </>
     );
 }
-
