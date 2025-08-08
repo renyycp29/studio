@@ -8,7 +8,7 @@ import { auth } from "@/lib/firebase";
 import { useToast } from "@/hooks/use-toast";
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
-import { Search, Bell, MessageSquare, UserCircle, LogOut } from 'lucide-react';
+import { Search, Bell, MessageSquare, UserCircle, LogOut, ChevronDown } from 'lucide-react';
 import { Logo } from '@/components/icons';
 import {
   DropdownMenu,
@@ -70,9 +70,23 @@ export default function ClientDashboardLayout({
                            <span className="sr-only">EasyWork</span>
                        </Link>
                         <nav className="hidden md:flex items-center gap-6 text-sm font-medium">
-                            <Link href="#" className={`hover:text-primary ${isLinkActive('/dashboard/client/hire') ? 'text-primary' : 'text-muted-foreground'}`}>Contrata</Link>
+                            <DropdownMenu>
+                              <DropdownMenuTrigger asChild>
+                                <Button variant="ghost" className={`hover:text-primary ${isLinkActive('/dashboard/client/hire') ? 'text-primary' : 'text-muted-foreground'}`}>
+                                  Contrata <ChevronDown className="ml-1 h-4 w-4" />
+                                </Button>
+                              </DropdownMenuTrigger>
+                              <DropdownMenuContent>
+                                <DropdownMenuItem onClick={() => router.push('/signup/client/post-project')}>Publica un proyecto</DropdownMenuItem>
+                                <DropdownMenuItem>Encuentra freelancers</DropdownMenuItem>
+                                <DropdownMenuItem>Listas de talento</DropdownMenuItem>
+                                <DropdownMenuItem>Mi equipo</DropdownMenuItem>
+                                <DropdownMenuItem>Incorporación directa de talentos</DropdownMenuItem>
+                                <DropdownMenuSeparator />
+                                <DropdownMenuItem>Mis finanzas</DropdownMenuItem>
+                              </DropdownMenuContent>
+                            </DropdownMenu>
                             <Link href="/dashboard/client/projects" className={`pb-1 ${isLinkActive('/dashboard/client/projects') ? 'text-primary border-b-2 border-primary' : 'text-muted-foreground hover:text-primary'}`}>Mis proyectos</Link>
-                            <Link href="#" className={`hover:text-primary ${isLinkActive('/dashboard/client/finances') ? 'text-primary' : 'text-muted-foreground'}`}>Mis finanzas</Link>
                         </nav>
                     </div>
                      <div className="flex items-center gap-4">

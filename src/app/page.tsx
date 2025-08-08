@@ -68,7 +68,7 @@ export default function Home() {
              <div className="hidden md:grid grid-cols-3 gap-4 relative">
                 <div className="absolute inset-0 bg-grid-pattern opacity-10"></div>
                 <div className="relative pt-8 pl-8">
-                    <Image src="https://placehold.co/150x150.png" alt="Talent 1" width={150} height={150} className="rounded-full border-4 border-white shadow-lg" data-ai-hint="woman professional" />
+                    <Image src="https://hotmart.com/media/2022/12/image-freelancer-que-es.webp" alt="Talent 1" width={150} height={150} className="rounded-full border-4 border-white shadow-lg" data-ai-hint="woman professional" />
                 </div>
                 <div className="relative -mt-4">
                      <Image src="https://placehold.co/150x150.png" alt="Talent 2" width={150} height={150} className="rounded-full border-4 border-white shadow-lg" data-ai-hint="man glasses" />
