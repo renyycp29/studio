@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useEffect, useState, useMemo } from 'react';
+import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { auth, db } from '@/lib/firebase';
 import { collection, query, where, getDocs } from 'firebase/firestore';
@@ -20,6 +20,9 @@ import {
 import { Loader2, Search, X, MessageSquare, User } from 'lucide-react';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
+import Link from 'next/link';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
+import { Textarea } from '@/components/ui/textarea';
 
 interface FreelancerProfile {
   uid: string;
@@ -56,6 +59,9 @@ export default function FindFreelancersPage() {
   const [selectedCategory, setSelectedCategory] = useState('all');
   const [selectedCountry, setSelectedCountry] = useState('');
   
+  const [isChatModalOpen, setIsChatModalOpen] = useState(false);
+  const [selectedFreelancer, setSelectedFreelancer] = useState<FreelancerProfile | null>(null);
+
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, async (user) => {
       if (user) {
@@ -109,6 +115,11 @@ export default function FindFreelancersPage() {
     setSelectedCategory('all');
     setSelectedCountry('');
     setFilteredFreelancers(allFreelancers);
+  }
+  
+  const handleOpenChat = (freelancer: FreelancerProfile) => {
+    setSelectedFreelancer(freelancer);
+    setIsChatModalOpen(true);
   }
 
   const getInitials = (name: string) => {
@@ -170,6 +181,7 @@ export default function FindFreelancersPage() {
                         <SelectValue placeholder="Todos los países" />
                     </SelectTrigger>
                     <SelectContent>
+                        <SelectItem value="">Todos los países</SelectItem>
                          {countries.map(country => (
                             <SelectItem key={country} value={country}>{country}</SelectItem>
                         ))}
@@ -215,13 +227,17 @@ export default function FindFreelancersPage() {
                     </div>
                     {/* Columna Derecha: Acciones */}
                     <div className="flex flex-col items-start sm:items-end justify-between gap-4">
-                      <Button className="w-full sm:w-auto">Contratar</Button>
+                      <Button className="w-full sm:w-auto" asChild>
+                        <Link href={`/profile/${freelancer.uid}/contract`}>Contratar</Link>
+                      </Button>
                       <div className="flex flex-col sm:flex-row sm:items-center gap-2 w-full sm:w-auto">
-                        <Button variant="ghost" size="sm" className="w-full sm:w-auto justify-start sm:justify-center">
-                            <User className="mr-2 h-4 w-4" />
-                            Ver Perfil
+                        <Button asChild variant="ghost" size="sm" className="w-full sm:w-auto justify-start sm:justify-center">
+                            <Link href={`/profile/${freelancer.uid}`}>
+                               <User className="mr-2 h-4 w-4" />
+                               Ver Perfil
+                            </Link>
                         </Button>
-                         <Button variant="ghost" size="sm" className="w-full sm:w-auto justify-start sm:justify-center">
+                         <Button variant="ghost" size="sm" className="w-full sm:w-auto justify-start sm:justify-center" onClick={() => handleOpenChat(freelancer)}>
                             <MessageSquare className="mr-2 h-4 w-4" />
                             Enviar Mensaje
                         </Button>
@@ -247,6 +263,24 @@ export default function FindFreelancersPage() {
           )}
         </div>
       </div>
+      
+      <Dialog open={isChatModalOpen} onOpenChange={setIsChatModalOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Enviar mensaje a {selectedFreelancer?.fullName}</DialogTitle>
+            <DialogDescription>
+              Inicia una conversación para discutir los detalles de tu proyecto.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="grid gap-4 py-4">
+            <Textarea placeholder="Escribe tu mensaje aquí..." className="min-h-[120px]" />
+          </div>
+          <DialogFooter>
+            <Button onClick={() => setIsChatModalOpen(false)} variant="outline">Cancelar</Button>
+            <Button onClick={() => { /* Lógica para enviar mensaje aquí */ setIsChatModalOpen(false); }}>Enviar Mensaje</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </>
   );
 }
