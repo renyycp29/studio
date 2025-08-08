@@ -8,7 +8,8 @@ import { Logo } from "@/components/icons";
 import { Menu, UserCircle, LogOut } from "lucide-react";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { onAuthStateChanged, signOut, type User } from "firebase/auth";
-import { auth } from "@/lib/firebase";
+import { auth, db } from "@/lib/firebase";
+import { doc, getDoc } from "firebase/firestore";
 import { useRouter } from "next/navigation";
 import {
   DropdownMenu,
@@ -24,13 +25,23 @@ import { useToast } from "@/hooks/use-toast";
 export function Header() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [user, setUser] = useState<User | null>(null);
+  const [userRole, setUserRole] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const router = useRouter();
   const { toast } = useToast();
 
   useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
+    const unsubscribe = onAuthStateChanged(auth, async (currentUser) => {
       setUser(currentUser);
+      if (currentUser) {
+        const userDocRef = doc(db, 'users', currentUser.uid);
+        const userDoc = await getDoc(userDocRef);
+        if (userDoc.exists()) {
+          setUserRole(userDoc.data().role);
+        }
+      } else {
+        setUserRole(null);
+      }
       setLoading(false);
     });
     return () => unsubscribe();
@@ -52,6 +63,22 @@ export function Header() {
       });
     }
   };
+
+  const handleDashboardClick = () => {
+    if (userRole === 'freelancer') {
+      router.push('/dashboard/freelancer');
+    } else if (userRole === 'client') {
+      router.push('/dashboard/client/projects');
+    }
+  };
+
+  const handleProfileClick = () => {
+    if (userRole === 'freelancer') {
+      router.push('/dashboard/freelancer/profile');
+    } else {
+      // Logic for client profile if it exists
+    }
+  }
 
   // Prevent rendering on the server or until auth state is loaded
   if (loading) {
@@ -96,8 +123,10 @@ export function Header() {
                   <DropdownMenuContent align="end">
                     <DropdownMenuLabel>Mi Cuenta</DropdownMenuLabel>
                     <DropdownMenuSeparator />
-                    <DropdownMenuItem onClick={() => router.push('/dashboard/client/projects')}>Mis Proyectos</DropdownMenuItem>
-                    <DropdownMenuItem>Mi Perfil</DropdownMenuItem>
+                    <DropdownMenuItem onClick={handleDashboardClick}>
+                      {userRole === 'freelancer' ? 'Oportunidades' : 'Mis Proyectos'}
+                    </DropdownMenuItem>
+                    <DropdownMenuItem onClick={handleProfileClick}>Mi Perfil</DropdownMenuItem>
                     <DropdownMenuSeparator />
                     <DropdownMenuItem onClick={handleLogout} className="text-red-500">
                       <LogOut className="mr-2 h-4 w-4" />
@@ -140,8 +169,8 @@ export function Header() {
                     {user ? (
                           <>
                               <div className="text-center mb-2 font-medium">{user.displayName || user.email}</div>
-                              <Button variant="outline" onClick={() => { router.push('/dashboard/client/projects'); setIsMenuOpen(false); }}>
-                                  Mis Proyectos
+                              <Button variant="outline" onClick={() => { handleDashboardClick(); setIsMenuOpen(false); }}>
+                                  Mi Panel
                               </Button>
                               <Button variant="destructive" onClick={() => { handleLogout(); setIsMenuOpen(false); }}>
                                   Cerrar Sesión

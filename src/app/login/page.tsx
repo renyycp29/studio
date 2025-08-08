@@ -21,7 +21,8 @@ import { Card } from '@/components/ui/card';
 import Image from 'next/image';
 import { useState } from 'react';
 import { signInWithEmailAndPassword } from 'firebase/auth';
-import { auth } from '@/lib/firebase';
+import { auth, db } from '@/lib/firebase';
+import { doc, getDoc } from 'firebase/firestore';
 
 
 const formSchema = z.object({
@@ -48,11 +49,29 @@ export default function LoginPage() {
   const onSubmit = async (data: FormData) => {
     setIsSubmitting(true);
     try {
-      await signInWithEmailAndPassword(auth, data.email, data.password);
+      const userCredential = await signInWithEmailAndPassword(auth, data.email, data.password);
+      const user = userCredential.user;
+
+      const userDocRef = doc(db, 'users', user.uid);
+      const userDoc = await getDoc(userDocRef);
+
       toast({
         title: "¡Inicio de sesión exitoso!",
       });
-      router.push('/');
+      
+      if (userDoc.exists()) {
+        const userData = userDoc.data();
+        if (userData.role === 'freelancer') {
+          router.push('/dashboard/freelancer');
+        } else if (userData.role === 'client') {
+          router.push('/dashboard/client/projects');
+        } else {
+          router.push('/'); // Fallback a la página de inicio
+        }
+      } else {
+        router.push('/'); // Fallback si no hay rol
+      }
+
     } catch (error: any) {
       console.error(error);
       let description = "Credenciales incorrectas. Por favor, inténtalo de nuevo.";
