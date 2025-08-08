@@ -5,14 +5,14 @@ import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { auth, db } from '@/lib/firebase';
 import { doc, getDoc, setDoc } from 'firebase/firestore';
-import { onAuthStateChanged, updateProfile, type User as FirebaseUser, reauthenticateWithCredential, EmailAuthProvider, updatePassword, updateEmail } from 'firebase/auth';
+import { onAuthStateChanged, updateProfile, type User as FirebaseUser, reauthenticateWithCredential, EmailAuthProvider, updatePassword } from 'firebase/auth';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
-import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
+import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import {
   Select,
   SelectContent,
@@ -32,13 +32,12 @@ const profileSchema = z.object({
   newPassword: z.string().optional(),
   confirmPassword: z.string().optional(),
 }).refine(data => {
-  const emailChanged = auth.currentUser ? data.email !== auth.currentUser.email : false;
-  if (data.newPassword || emailChanged) {
+  if (data.newPassword) {
      return !!data.currentPassword;
   }
   return true;
 }, {
-  message: "Debes ingresar tu contraseña actual para cambiarla o para modificar tu email.",
+  message: "Debes ingresar tu contraseña actual para cambiarla.",
   path: ["currentPassword"],
 }).refine(data => {
   if (data.newPassword) {
@@ -89,9 +88,6 @@ export default function ClientProfilePage() {
               email: userData.email || currentUser.email || '',
               country: userData.country || '',
               phoneNumber: userData.phoneNumber || '',
-              currentPassword: '',
-              newPassword: '',
-              confirmPassword: '',
             });
           }
         } catch (error) {
@@ -117,11 +113,9 @@ export default function ClientProfilePage() {
     }
 
     try {
-      const emailChanged = data.email !== user.email;
       const passwordChanged = !!data.newPassword;
-      const isChangingCredentials = passwordChanged || emailChanged;
       
-      if (isChangingCredentials) {
+      if (passwordChanged) {
          if (!data.currentPassword) {
             toast({ title: "Error", description: "Se requiere tu contraseña actual para realizar cambios.", variant: "destructive" });
             form.setError("currentPassword", { message: "Se requiere tu contraseña actual para realizar cambios." });
@@ -131,15 +125,8 @@ export default function ClientProfilePage() {
         const credential = EmailAuthProvider.credential(user.email, data.currentPassword);
         await reauthenticateWithCredential(user, credential);
         
-        if (passwordChanged) {
-            await updatePassword(user, data.newPassword!);
-            toast({ title: "Contraseña actualizada", description: "Tu contraseña ha sido cambiada exitosamente." });
-        }
-
-        if (emailChanged) {
-            await updateEmail(user, data.email);
-            toast({ title: "Email actualizado", description: "Tu email ha sido cambiado. Se ha enviado un correo de verificación si es necesario." });
-        }
+        await updatePassword(user, data.newPassword!);
+        toast({ title: "Contraseña actualizada", description: "Tu contraseña ha sido cambiada exitosamente." });
       }
       
       if (user.displayName !== data.fullName) {
@@ -149,7 +136,6 @@ export default function ClientProfilePage() {
       const firestoreData = { 
         fullName: data.fullName, 
         country: data.country,
-        email: data.email, 
         phoneNumber: data.phoneNumber || '',
       };
       
@@ -171,9 +157,6 @@ export default function ClientProfilePage() {
       } else if (error.code === 'auth/requires-recent-login') {
         errorMessage = 'Esta acción requiere un inicio de sesión reciente. Por favor, vuelve a ingresar tu contraseña.';
         form.setError("currentPassword", { message: errorMessage });
-      } else if (error.code === 'auth/email-already-in-use') {
-        errorMessage = 'El nuevo email ya está en uso por otra cuenta.';
-        form.setError("email", { message: errorMessage });
       } else if (error.code === 'auth/weak-password') {
         errorMessage = 'La nueva contraseña es demasiado débil.';
         form.setError("newPassword", { message: errorMessage });
@@ -197,7 +180,7 @@ export default function ClientProfilePage() {
       <Card>
         <CardHeader>
           <CardTitle>Mi Perfil</CardTitle>
-          <CardDescription>Edita tu información personal. Para cambiar tu email o contraseña, necesitarás tu contraseña actual.</CardDescription>
+          <CardDescription>Edita tu información personal. Para cambiar tu contraseña, necesitarás tu contraseña actual.</CardDescription>
         </CardHeader>
         <CardContent>
           <Form {...form}>
@@ -222,8 +205,11 @@ export default function ClientProfilePage() {
                   <FormItem>
                     <FormLabel>Email</FormLabel>
                     <FormControl>
-                      <Input placeholder="Tu email" {...field} />
+                      <Input placeholder="Tu email" {...field} readOnly className="bg-muted/50 cursor-not-allowed" />
                     </FormControl>
+                     <FormDescription>
+                       El email funciona como tu identificador de inicio de sesión. Si necesitas cambiarlo, por favor, contacta con soporte.
+                    </FormDescription>
                      <FormMessage />
                   </FormItem>
                 )}
@@ -235,7 +221,7 @@ export default function ClientProfilePage() {
                   <FormItem>
                     <FormLabel>Número de teléfono (Opcional)</FormLabel>
                     <FormControl>
-                      <Input placeholder="Tu número de teléfono" {...field} />
+                      <Input placeholder="Tu número de teléfono" {...field} value={field.value ?? ''}/>
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -274,7 +260,7 @@ export default function ClientProfilePage() {
                     <FormItem>
                         <FormLabel>Contraseña Actual</FormLabel>
                         <FormControl>
-                        <Input type="password" placeholder="Requerida para cambiar email o contraseña" {...field} />
+                        <Input type="password" placeholder="Requerida para cambiar contraseña" {...field} />
                         </FormControl>
                         <FormMessage />
                     </FormItem>
