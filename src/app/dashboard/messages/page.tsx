@@ -58,8 +58,7 @@ export default function MessagesPage() {
     setLoading(true);
     const q = query(
       collection(db, 'conversations'),
-      where('members', 'array-contains', user.uid),
-      orderBy('lastMessageAt', 'desc')
+      where('members', 'array-contains', user.uid)
     );
 
     const unsubscribe = onSnapshot(q, (querySnapshot) => {
@@ -67,8 +66,16 @@ export default function MessagesPage() {
       querySnapshot.forEach((doc) => {
         convos.push({ id: doc.id, ...doc.data() } as Conversation);
       });
+      
+      // Sort conversations locally by lastMessageAt descending
+      convos.sort((a, b) => {
+        const dateA = a.lastMessageAt?.toDate() || 0;
+        const dateB = b.lastMessageAt?.toDate() || 0;
+        return dateB - dateA;
+      });
+
       setConversations(convos);
-      if(!selectedConversation && convos.length > 0){
+      if (!selectedConversation && convos.length > 0) {
         setSelectedConversation(convos[0]);
       }
       setLoading(false);
@@ -250,5 +257,3 @@ export default function MessagesPage() {
     </div>
   );
 }
-
-    
