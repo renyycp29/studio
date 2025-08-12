@@ -81,7 +81,6 @@ function MessagesContent() {
         const conversationToSelect = convos.find(c => c.id === conversationIdFromUrl);
         setSelectedConversation(conversationToSelect || (convos.length > 0 ? convos[0] : null));
         
-        // If the URL conversation is not found, clear the param
         if (!conversationToSelect && convos.length > 0) {
             router.replace('/dashboard/messages', undefined);
         }
@@ -97,7 +96,6 @@ function MessagesContent() {
 
   useEffect(() => {
     if (selectedConversation) {
-        // When a new conversation is selected, reset messages and then load new ones
         setMessages([]); 
         const messagesQuery = query(
             collection(db, 'conversations', selectedConversation.id, 'messages'),

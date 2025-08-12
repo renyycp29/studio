@@ -62,7 +62,7 @@ export default function MessagesLayout({
   return (
     <LayoutComponent>
         <DashboardHeader />
-        <div className="h-[calc(100vh_-_14rem)] md:h-[calc(100vh_-_12rem)]">
+        <div className="flex-1 overflow-hidden">
              {children}
         </div>
     </LayoutComponent>
