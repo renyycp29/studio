@@ -98,7 +98,7 @@ export default function ApplyToProjectPage() {
             projectTitle: project.title,
             clientId: project.clientId,
             freelancerId: user.uid,
-            freelancerName: user.displayName,
+            freelancerName: user.displayName || 'Freelancer Anónimo',
             ...data,
             status: 'enviada',
             createdAt: serverTimestamp(),
