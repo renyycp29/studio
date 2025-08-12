@@ -3,7 +3,7 @@
 
 import { useEffect, useState } from 'react';
 import { onAuthStateChanged, type User } from 'firebase/auth';
-import { collection, query, where, getDocs, orderBy, writeBatch, doc } from 'firebase/firestore';
+import { collection, query, where, getDocs, orderBy, writeBatch, doc, Timestamp } from 'firebase/firestore';
 import { auth, db } from '@/lib/firebase';
 import { Button } from '@/components/ui/button';
 import {
@@ -22,7 +22,7 @@ interface Notification {
   title: string;
   description: string;
   read: boolean;
-  createdAt: any;
+  createdAt: Timestamp;
 }
 
 export function NotificationsPanel() {
@@ -38,14 +38,17 @@ export function NotificationsPanel() {
     try {
       const q = query(
         collection(db, 'notifications'), 
-        where('userId', '==', currentUser.uid),
-        orderBy('createdAt', 'desc')
+        where('userId', '==', currentUser.uid)
       );
       const querySnapshot = await getDocs(q);
       const userNotifications: Notification[] = [];
       querySnapshot.forEach((doc) => {
         userNotifications.push({ id: doc.id, ...doc.data() } as Notification);
       });
+      
+      // Sort notifications by date on the client side
+      userNotifications.sort((a, b) => b.createdAt.toDate().getTime() - a.createdAt.toDate().getTime());
+
       setNotifications(userNotifications);
     } catch (error) {
       console.error("Error fetching notifications:", error);
