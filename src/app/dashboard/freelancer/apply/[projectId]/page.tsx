@@ -109,16 +109,26 @@ export default function ApplyToProjectPage() {
         });
 
         // 2. Create a notification for the client
-        const notificationRef = doc(collection(db, 'notifications'));
-        batch.set(notificationRef, {
+        const clientNotificationRef = doc(collection(db, 'notifications'));
+        batch.set(clientNotificationRef, {
             userId: project.clientId,
             title: 'Nueva propuesta recibida',
             description: `El freelancer ${user.displayName || 'Anónimo'} ha enviado una propuesta para tu proyecto "${project.title}".`,
             read: false,
             createdAt: serverTimestamp()
         });
+        
+        // 3. Create a notification for the freelancer
+        const freelancerNotificationRef = doc(collection(db, 'notifications'));
+        batch.set(freelancerNotificationRef, {
+            userId: user.uid,
+            title: '¡Propuesta Enviada!',
+            description: `Tu propuesta para el proyecto "${project.title}" ha sido enviada. El cliente será notificado.`,
+            read: false,
+            createdAt: serverTimestamp()
+        });
 
-        // 3. Commit the batch
+        // 4. Commit the batch
         await batch.commit();
 
         toast({ title: "¡Propuesta Enviada!", description: "Tu propuesta ha sido enviada al cliente." });
