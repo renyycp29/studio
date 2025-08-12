@@ -82,23 +82,6 @@ export default function FreelancerDashboardPage() {
           ))}
         </TabsContent>
       </Tabs>
-      
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <FileText className="h-6 w-6 text-primary" />
-            <span>Genera tu Hoja de Vida</span>
-          </CardTitle>
-        </CardHeader>
-        <CardContent>
-          <p className="text-muted-foreground mb-4">
-            Crea una hoja de vida profesional basada en la información de tu perfil con un solo clic. Puedes visualizarla y descargarla en formato PDF.
-          </p>
-          <Button onClick={() => router.push('/dashboard/freelancer/resume')}>
-            Generar Hoja de Vida
-          </Button>
-        </CardContent>
-      </Card>
     </div>
   );
 }

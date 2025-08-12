@@ -13,7 +13,7 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { Loader2, Plus, X, Edit, Save } from 'lucide-react';
+import { Loader2, Plus, X, Edit, Save, Eye } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
@@ -499,7 +499,16 @@ export default function FreelancerProfilePage() {
           </CardContent>
       </Card>
       
-      <div className="flex justify-end sticky bottom-6">
+      <div className="flex justify-end sticky bottom-6 gap-4">
+        <Button 
+            type="button" 
+            size="lg" 
+            variant="outline"
+            onClick={() => router.push('/dashboard/freelancer/resume')}
+        >
+            <Eye className="mr-2 h-4 w-4" /> 
+            Ver Hoja de Vida
+        </Button>
         <Button type="submit" size="lg" disabled={isSubmitting}>
             {isSubmitting ? <Loader2 className="mr-2 h-4 w-4 animate-spin"/> : <Save className="mr-2 h-4 w-4" /> }
             Guardar Cambios
@@ -509,5 +518,3 @@ export default function FreelancerProfilePage() {
     </Form>
   );
 }
-
-    
