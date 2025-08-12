@@ -4,7 +4,7 @@
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { onAuthStateChanged, type User } from 'firebase/auth';
-import { collection, query, where, getDocs, Timestamp } from 'firebase/firestore';
+import { collection, query, where, getDocs, Timestamp, doc, updateDoc } from 'firebase/firestore';
 import { auth, db } from '@/lib/firebase';
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -14,49 +14,81 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
 import { Badge } from "@/components/ui/badge";
 import { formatDistanceToNow } from 'date-fns';
 import { es } from 'date-fns/locale';
+import Link from 'next/link';
+import { useToast } from '@/hooks/use-toast';
 
 interface Proposal {
     id: string;
     projectTitle: string;
-    status: 'enviada' | 'revisada' | 'aceptada' | 'declinada';
+    status: 'enviada' | 'revisada' | 'aceptada' | 'declinada' | 'retirada';
     createdAt: Timestamp;
+    projectId: string;
 }
 
 const statusVariant: { [key: string]: "default" | "secondary" | "destructive" | "outline" } = {
     enviada: "outline",
     revisada: "default",
     aceptada: "secondary",
-    declinada: "destructive"
+    declinada: "destructive",
+    retirada: "destructive"
 }
 
 export default function FreelancerProposalsPage() {
     const [proposals, setProposals] = useState<Proposal[]>([]);
     const [loading, setLoading] = useState(true);
     const router = useRouter();
+    const { toast } = useToast();
+
+    const fetchProposals = async (user: User) => {
+        try {
+            const q = query(collection(db, 'proposals'), where('freelancerId', '==', user.uid));
+            const querySnapshot = await getDocs(q);
+            const userProposals: Proposal[] = [];
+            querySnapshot.forEach((doc) => {
+                userProposals.push({ id: doc.id, ...doc.data() } as Proposal);
+            });
+            // Sort proposals by creation date, newest first
+            userProposals.sort((a, b) => b.createdAt.toDate().getTime() - a.createdAt.toDate().getTime());
+            setProposals(userProposals);
+        } catch (error) {
+            console.error("Error fetching proposals:", error);
+            toast({ title: "Error", description: "No se pudieron cargar las propuestas.", variant: "destructive" });
+        } finally {
+            setLoading(false);
+        }
+    };
 
     useEffect(() => {
         const unsubscribe = onAuthStateChanged(auth, async (user: User | null) => {
             if (user) {
-                try {
-                    const q = query(collection(db, 'proposals'), where('freelancerId', '==', user.uid));
-                    const querySnapshot = await getDocs(q);
-                    const userProposals: Proposal[] = [];
-                    querySnapshot.forEach((doc) => {
-                        userProposals.push({ id: doc.id, ...doc.data() } as Proposal);
-                    });
-                    setProposals(userProposals);
-                } catch (error) {
-                    console.error("Error fetching proposals:", error);
-                } finally {
-                    setLoading(false);
-                }
+                fetchProposals(user);
             } else {
                 router.push('/login');
             }
         });
 
         return () => unsubscribe();
-    }, [router]);
+    }, [router, toast]);
+    
+    const handleWithdrawProposal = async (proposalId: string) => {
+        try {
+            const proposalRef = doc(db, 'proposals', proposalId);
+            await updateDoc(proposalRef, {
+                status: 'retirada'
+            });
+
+            setProposals(proposals.map(p => p.id === proposalId ? { ...p, status: 'retirada' } : p));
+
+            toast({
+                title: "Propuesta Retirada",
+                description: "Has retirado tu propuesta exitosamente."
+            });
+        } catch (error) {
+            console.error("Error withdrawing proposal: ", error);
+            toast({ title: "Error", description: "No se pudo retirar la propuesta.", variant: "destructive" });
+        }
+    };
+
 
     if (loading) {
         return (
@@ -94,7 +126,7 @@ export default function FreelancerProposalsPage() {
                                 <TableCell className="font-medium">{proposal.projectTitle}</TableCell>
                                 <TableCell>{formatDistanceToNow(proposal.createdAt.toDate(), { addSuffix: true, locale: es })}</TableCell>
                                 <TableCell>
-                                    <Badge variant={statusVariant[proposal.status] || 'default'}>
+                                    <Badge variant={statusVariant[proposal.status] || 'default'} className="capitalize">
                                         {proposal.status}
                                     </Badge>
                                 </TableCell>
@@ -107,8 +139,14 @@ export default function FreelancerProposalsPage() {
                                         </Button>
                                         </DropdownMenuTrigger>
                                         <DropdownMenuContent align="end">
-                                            <DropdownMenuItem>Ver Propuesta</DropdownMenuItem>
-                                            {proposal.status === 'enviada' && <DropdownMenuItem>Retirar Propuesta</DropdownMenuItem>}
+                                            <DropdownMenuItem asChild>
+                                                <Link href={`/dashboard/freelancer/proposals/${proposal.id}`}>Ver Propuesta</Link>
+                                            </DropdownMenuItem>
+                                            {(proposal.status === 'enviada' || proposal.status === 'revisada') && (
+                                                <DropdownMenuItem onClick={() => handleWithdrawProposal(proposal.id)}>
+                                                    Retirar Propuesta
+                                                </DropdownMenuItem>
+                                            )}
                                         </DropdownMenuContent>
                                     </DropdownMenu>
                                 </TableCell>
