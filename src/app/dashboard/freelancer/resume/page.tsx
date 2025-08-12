@@ -8,7 +8,7 @@ import { doc, getDoc } from 'firebase/firestore';
 import { auth, db } from '@/lib/firebase';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
-import { Loader2, Linkedin, Github, ExternalLink, Mail, Phone, MapPin, Download, ArrowLeft } from 'lucide-react';
+import { Loader2, Linkedin, Github, ExternalLink, Mail, Phone, MapPin, Download, ArrowLeft, Briefcase, User as UserIcon } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
 
@@ -137,6 +137,12 @@ export default function ResumePage() {
                             <span>{profile.country}</span>
                         </div>
                     )}
+                     {profile.gender && (
+                        <div className="flex items-center gap-3">
+                            <UserIcon className="h-4 w-4 text-primary"/>
+                            <span>{profile.gender}</span>
+                        </div>
+                    )}
                 </div>
                 </div>
 
@@ -185,6 +191,26 @@ export default function ResumePage() {
                     </div>
                 )}
                 
+                {(profile.experienceInIT || profile.role) && (
+                    <div className="mb-10">
+                        <h2 className="text-2xl font-bold border-b-2 border-primary pb-2 mb-4 uppercase tracking-wider">Experiencia Profesional</h2>
+                        <div className="space-y-2">
+                            {profile.experienceInIT && (
+                                <div className="flex justify-between">
+                                    <span className="font-semibold">Experiencia en IT:</span>
+                                    <span>{profile.experienceInIT}</span>
+                                </div>
+                            )}
+                             {profile.role && (
+                                <div className="flex justify-between">
+                                    <span className="font-semibold">Rol Principal:</span>
+                                    <span>{profile.role}</span>
+                                </div>
+                            )}
+                        </div>
+                    </div>
+                )}
+                
                 {profile.skills && profile.skills.length > 0 && (
                     <div className="mb-10">
                         <h2 className="text-2xl font-bold border-b-2 border-primary pb-2 mb-4 uppercase tracking-wider">Habilidades</h2>
@@ -214,3 +240,4 @@ export default function ResumePage() {
     </div>
   );
 }
+
