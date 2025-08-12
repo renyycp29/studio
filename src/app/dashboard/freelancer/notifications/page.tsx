@@ -31,14 +31,14 @@ export default function FreelancerNotificationsPage() {
         try {
           const q = query(
             collection(db, 'notifications'), 
-            where('userId', '==', user.uid),
-            orderBy('createdAt', 'desc')
+            where('userId', '==', user.uid)
           );
           const querySnapshot = await getDocs(q);
           const userNotifications: Notification[] = [];
           querySnapshot.forEach((doc) => {
             userNotifications.push({ id: doc.id, ...doc.data() } as Notification);
           });
+          userNotifications.sort((a, b) => b.createdAt.toDate().getTime() - a.createdAt.toDate().getTime());
           setNotifications(userNotifications);
         } catch (error) {
           console.error("Error fetching notifications:", error);
