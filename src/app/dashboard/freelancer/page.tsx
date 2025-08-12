@@ -80,18 +80,6 @@ export default function FreelancerDashboardPage() {
   return (
     <div className="space-y-6">
       <h1 className="text-3xl font-bold">Oportunidades laborales</h1>
-      
-       <Card className="mb-6 bg-primary/5 border-primary/20">
-        <CardHeader>
-          <CardTitle>Genera tu Hoja de Vida Profesional</CardTitle>
-          <CardDescription>Crea un CV profesional basado en tu perfil con un solo clic y descárgalo en PDF.</CardDescription>
-        </CardHeader>
-        <CardContent>
-          <Button onClick={() => router.push('/dashboard/freelancer/resume')}>
-            Ir a mi Hoja de Vida
-          </Button>
-        </CardContent>
-      </Card>
 
       <Tabs defaultValue="explore">
         <TabsList>
