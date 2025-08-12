@@ -11,6 +11,7 @@ import { Button } from '@/components/ui/button';
 import { Loader2, Linkedin, Github, ExternalLink, Mail, Phone, MapPin, Download, ArrowLeft, Briefcase, User as UserIcon } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
+import html2pdf from 'html2pdf.js';
 
 interface UserProfile {
   fullName: string;
@@ -65,8 +66,17 @@ export default function ResumePage() {
     return name.split(' ').map((n) => n[0]).join('').toUpperCase();
   };
 
-  const handlePrint = () => {
-    window.print();
+  const handleDownloadPdf = () => {
+    if (!profile) return;
+    const element = document.getElementById('resume-content');
+    const opt = {
+      margin:       0.5,
+      filename:     `Hoja_de_vida_${profile.fullName}.pdf`,
+      image:        { type: 'jpeg', quality: 0.98 },
+      html2canvas:  { scale: 2 },
+      jsPDF:        { unit: 'in', format: 'letter', orientation: 'portrait' }
+    };
+    html2pdf().from(element).set(opt).save();
   };
 
   if (loading) {
@@ -94,15 +104,15 @@ export default function ResumePage() {
                 <ArrowLeft className="mr-2 h-4 w-4" />
                 Volver al Panel
             </Button>
-            <Button onClick={handlePrint}>
+            <Button onClick={handleDownloadPdf}>
                 <Download className="mr-2 h-4 w-4" />
                 Descargar PDF
             </Button>
         </div>
       </header>
 
-      <div className="p-4 sm:p-8 md:p-12 print:p-0" id="resume-content">
-        <div className="max-w-4xl mx-auto bg-white shadow-2xl print:shadow-none rounded-lg overflow-hidden">
+      <div className="p-4 sm:p-8 md:p-12 print:p-0">
+        <div id="resume-content" className="max-w-4xl mx-auto bg-white shadow-2xl print:shadow-none rounded-lg overflow-hidden">
             <div className="grid grid-cols-1 md:grid-cols-3">
 
             {/* Left Column */}
@@ -240,4 +250,3 @@ export default function ResumePage() {
     </div>
   );
 }
-
