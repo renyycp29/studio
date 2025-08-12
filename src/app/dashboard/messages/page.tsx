@@ -87,7 +87,7 @@ function MessagesContent() {
     });
 
     return () => unsubscribe();
-  }, [user, conversationIdFromUrl, selectedConversation]);
+  }, [user, conversationIdFromUrl]);
 
   useEffect(() => {
     if (selectedConversation) {
@@ -169,7 +169,7 @@ function MessagesContent() {
                         return (
                             <button
                                 key={convo.id}
-                                onClick={() => setSelectedConversation(convo)}
+                                onClick={() => router.push(`/dashboard/messages?conversationId=${convo.id}`)}
                                 className={cn(
                                 'flex items-center gap-3 p-3 rounded-lg w-full text-left transition-colors',
                                 selectedConversation?.id === convo.id ? 'bg-accent' : 'hover:bg-accent/50'
@@ -207,32 +207,32 @@ function MessagesContent() {
                         <p className="font-bold">{getOtherMemberInfo(selectedConversation).name}</p>
                     </div>
                 </div>
-                <ScrollArea className="flex-1 p-6 bg-slate-50">
-                    <div className="space-y-4">
-                    {messages.map((msg, index) => (
-                        <div
-                            key={msg.id}
-                            className={cn('flex items-end gap-2', {
-                                'justify-end': msg.senderId === user.uid,
-                            })}
-                        >
-                        {msg.senderId !== user.uid && 
-                            <Avatar className="h-8 w-8">
-                                <AvatarImage src={getOtherMemberInfo(selectedConversation).photoURL} />
-                                <AvatarFallback>{getInitials(getOtherMemberInfo(selectedConversation).name)}</AvatarFallback>
-                            </Avatar>
-                        }
-                        <div
-                            className={cn('rounded-lg p-3 max-w-xs lg:max-w-md shadow-sm', {
-                                'bg-primary text-primary-foreground': msg.senderId === user.uid,
-                                'bg-background': msg.senderId !== user.uid,
-                            })}
-                        >
-                            <p className="text-sm">{msg.text}</p>
-                        </div>
-                        </div>
-                    ))}
-                    <div ref={messagesEndRef} />
+                <ScrollArea className="flex-1 bg-slate-50">
+                    <div className="p-6 space-y-4">
+                        {messages.map((msg) => (
+                            <div
+                                key={msg.id}
+                                className={cn('flex items-end gap-2', {
+                                    'justify-end': msg.senderId === user.uid,
+                                })}
+                            >
+                            {msg.senderId !== user.uid && 
+                                <Avatar className="h-8 w-8">
+                                    <AvatarImage src={getOtherMemberInfo(selectedConversation).photoURL} />
+                                    <AvatarFallback>{getInitials(getOtherMemberInfo(selectedConversation).name)}</AvatarFallback>
+                                </Avatar>
+                            }
+                            <div
+                                className={cn('rounded-lg p-3 max-w-xs lg:max-w-md shadow-sm', {
+                                    'bg-primary text-primary-foreground': msg.senderId === user.uid,
+                                    'bg-background': msg.senderId !== user.uid,
+                                })}
+                            >
+                                <p className="text-sm">{msg.text}</p>
+                            </div>
+                            </div>
+                        ))}
+                        <div ref={messagesEndRef} />
                     </div>
                 </ScrollArea>
                 <div className="p-4 border-t bg-background">
