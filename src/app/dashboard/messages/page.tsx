@@ -87,7 +87,7 @@ function MessagesContent() {
     });
 
     return () => unsubscribe();
-  }, [user, conversationIdFromUrl]);
+  }, [user, conversationIdFromUrl, selectedConversation]);
 
   useEffect(() => {
     if (selectedConversation) {
@@ -198,7 +198,7 @@ function MessagesContent() {
             <div className="col-span-2 flex flex-col h-full">
             {selectedConversation && user ? (
                 <>
-                <div className="p-4 border-b flex items-center gap-3">
+                <div className="p-4 border-b flex items-center gap-3 bg-background">
                     <Avatar className="h-10 w-10">
                         <AvatarImage src={getOtherMemberInfo(selectedConversation).photoURL} />
                         <AvatarFallback>{getInitials(getOtherMemberInfo(selectedConversation).name)}</AvatarFallback>
@@ -235,7 +235,7 @@ function MessagesContent() {
                     <div ref={messagesEndRef} />
                     </div>
                 </ScrollArea>
-                <div className="p-4 border-t">
+                <div className="p-4 border-t bg-background">
                     <form onSubmit={handleSendMessage} className="relative">
                         <Input 
                             placeholder="Escribe un mensaje..." 
