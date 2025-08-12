@@ -3,7 +3,7 @@
 
 import { useState, useEffect, useRef, Suspense } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { collection, query, where, onSnapshot, orderBy, addDoc, serverTimestamp, doc, updateDoc } from 'firebase/firestore';
+import { collection, query, where, onSnapshot, orderBy, addDoc, serverTimestamp, doc, updateDoc, getDocs } from 'firebase/firestore';
 import { onAuthStateChanged, type User } from 'firebase/auth';
 import { auth, db } from '@/lib/firebase';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -81,6 +81,7 @@ function MessagesContent() {
         const conversationToSelect = convos.find(c => c.id === conversationIdFromUrl);
         setSelectedConversation(conversationToSelect || (convos.length > 0 ? convos[0] : null));
         
+        // This is to prevent a stale conversationId from keeping the selection on a non-existent chat.
         if (!conversationToSelect && convos.length > 0) {
             router.replace('/dashboard/messages', undefined);
         }
@@ -166,7 +167,7 @@ function MessagesContent() {
   }
 
   return (
-    <Card className="h-full w-full">
+    <Card className="flex-1 w-full">
     <CardContent className="p-0 h-full">
         <div className="grid grid-cols-1 md:grid-cols-3 h-full">
             {/* Conversations List */}
