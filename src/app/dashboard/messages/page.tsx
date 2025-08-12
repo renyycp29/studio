@@ -67,7 +67,6 @@ export default function MessagesPage() {
         convos.push({ id: doc.id, ...doc.data() } as Conversation);
       });
       
-      // Sort conversations locally by lastMessageAt descending
       convos.sort((a, b) => {
         const dateA = a.lastMessageAt?.toDate() || 0;
         const dateB = b.lastMessageAt?.toDate() || 0;
@@ -82,7 +81,7 @@ export default function MessagesPage() {
     });
 
     return () => unsubscribe();
-  }, [user, selectedConversation]);
+  }, [user]);
 
   useEffect(() => {
     if (selectedConversation) {
@@ -149,111 +148,109 @@ export default function MessagesPage() {
   }
 
   return (
-    <div className="h-[calc(100vh_-_8rem)] md:h-[calc(100vh_-_5rem)]">
-      <Card className="h-full w-full">
-        <CardContent className="p-0 h-full">
-            <div className="grid grid-cols-1 md:grid-cols-3 h-full">
-                {/* Conversations List */}
-                <div className="col-span-1 border-r bg-muted/20 flex flex-col">
-                    <div className="p-4 border-b">
-                        <h2 className="text-xl font-bold">Mensajes</h2>
-                    </div>
-                    <ScrollArea className="flex-1">
-                        <div className="p-2">
-                        {conversations.map(convo => {
-                            const otherMember = getOtherMemberInfo(convo);
-                            return (
-                                <button
-                                    key={convo.id}
-                                    onClick={() => setSelectedConversation(convo)}
-                                    className={cn(
-                                    'flex items-center gap-3 p-3 rounded-lg w-full text-left transition-colors',
-                                    selectedConversation?.id === convo.id ? 'bg-accent' : 'hover:bg-accent/50'
-                                    )}
-                                >
-                                    <Avatar className="h-10 w-10">
-                                        <AvatarImage src={otherMember.photoURL} alt={otherMember.name} />
-                                        <AvatarFallback>{getInitials(otherMember.name)}</AvatarFallback>
-                                    </Avatar>
-                                    <div className="flex-1 overflow-hidden">
-                                        <p className="font-semibold truncate">{otherMember.name}</p>
-                                        <p className="text-xs text-muted-foreground truncate">{convo.lastMessage}</p>
-                                    </div>
-                                    {convo.lastMessageAt && (
-                                        <p className="text-xs text-muted-foreground whitespace-nowrap">
-                                        {formatDistanceToNow(convo.lastMessageAt.toDate(), { addSuffix: true, locale: es })}
-                                        </p>
-                                    )}
-                                </button>
-                            );
-                        })}
-                        </div>
-                    </ScrollArea>
+    <Card className="h-full w-full">
+    <CardContent className="p-0 h-full">
+        <div className="grid grid-cols-1 md:grid-cols-3 h-full">
+            {/* Conversations List */}
+            <div className="col-span-1 border-r bg-muted/20 flex flex-col">
+                <div className="p-4 border-b">
+                    <h2 className="text-xl font-bold">Conversaciones</h2>
                 </div>
-                {/* Chat Window */}
-                <div className="col-span-2 flex flex-col h-full">
-                {selectedConversation && user ? (
-                    <>
-                    <div className="p-4 border-b flex items-center gap-3">
-                        <Avatar className="h-10 w-10">
-                            <AvatarImage src={getOtherMemberInfo(selectedConversation).photoURL} />
-                            <AvatarFallback>{getInitials(getOtherMemberInfo(selectedConversation).name)}</AvatarFallback>
-                        </Avatar>
-                        <div>
-                            <p className="font-bold">{getOtherMemberInfo(selectedConversation).name}</p>
-                        </div>
-                    </div>
-                    <ScrollArea className="flex-1 p-6 bg-slate-50">
-                        <div className="space-y-4">
-                        {messages.map((msg, index) => (
-                            <div
-                                key={msg.id}
-                                className={cn('flex items-end gap-2', {
-                                    'justify-end': msg.senderId === user.uid,
-                                })}
+                <ScrollArea className="flex-1">
+                    <div className="p-2">
+                    {conversations.map(convo => {
+                        const otherMember = getOtherMemberInfo(convo);
+                        return (
+                            <button
+                                key={convo.id}
+                                onClick={() => setSelectedConversation(convo)}
+                                className={cn(
+                                'flex items-center gap-3 p-3 rounded-lg w-full text-left transition-colors',
+                                selectedConversation?.id === convo.id ? 'bg-accent' : 'hover:bg-accent/50'
+                                )}
                             >
-                            {msg.senderId !== user.uid && 
-                                <Avatar className="h-8 w-8">
-                                    <AvatarImage src={getOtherMemberInfo(selectedConversation).photoURL} />
-                                    <AvatarFallback>{getInitials(getOtherMemberInfo(selectedConversation).name)}</AvatarFallback>
+                                <Avatar className="h-10 w-10">
+                                    <AvatarImage src={otherMember.photoURL} alt={otherMember.name} />
+                                    <AvatarFallback>{getInitials(otherMember.name)}</AvatarFallback>
                                 </Avatar>
-                            }
-                            <div
-                                className={cn('rounded-lg p-3 max-w-xs lg:max-w-md shadow-sm', {
-                                    'bg-primary text-primary-foreground': msg.senderId === user.uid,
-                                    'bg-background': msg.senderId !== user.uid,
-                                })}
-                            >
-                                <p className="text-sm">{msg.text}</p>
-                            </div>
-                            </div>
-                        ))}
-                        <div ref={messagesEndRef} />
-                        </div>
-                    </ScrollArea>
-                    <div className="p-4 border-t">
-                        <form onSubmit={handleSendMessage} className="relative">
-                            <Input 
-                                placeholder="Escribe un mensaje..." 
-                                className="pr-12" 
-                                value={newMessage}
-                                onChange={(e) => setNewMessage(e.target.value)}
-                            />
-                            <Button type="submit" size="icon" className="absolute right-1 top-1/2 -translate-y-1/2 h-8 w-8">
-                                <Send className="h-4 w-4" />
-                            </Button>
-                        </form>
+                                <div className="flex-1 overflow-hidden">
+                                    <p className="font-semibold truncate">{otherMember.name}</p>
+                                    <p className="text-xs text-muted-foreground truncate">{convo.lastMessage}</p>
+                                </div>
+                                {convo.lastMessageAt && (
+                                    <p className="text-xs text-muted-foreground whitespace-nowrap">
+                                    {formatDistanceToNow(convo.lastMessageAt.toDate(), { addSuffix: true, locale: es })}
+                                    </p>
+                                )}
+                            </button>
+                        );
+                    })}
                     </div>
-                    </>
-                ) : (
-                    <div className="flex flex-1 items-center justify-center text-muted-foreground">
-                    <p>Selecciona una conversación para empezar a chatear.</p>
-                    </div>
-                )}
-                </div>
+                </ScrollArea>
             </div>
-        </CardContent>
-      </Card>
-    </div>
+            {/* Chat Window */}
+            <div className="col-span-2 flex flex-col h-full">
+            {selectedConversation && user ? (
+                <>
+                <div className="p-4 border-b flex items-center gap-3">
+                    <Avatar className="h-10 w-10">
+                        <AvatarImage src={getOtherMemberInfo(selectedConversation).photoURL} />
+                        <AvatarFallback>{getInitials(getOtherMemberInfo(selectedConversation).name)}</AvatarFallback>
+                    </Avatar>
+                    <div>
+                        <p className="font-bold">{getOtherMemberInfo(selectedConversation).name}</p>
+                    </div>
+                </div>
+                <ScrollArea className="flex-1 p-6 bg-slate-50">
+                    <div className="space-y-4">
+                    {messages.map((msg, index) => (
+                        <div
+                            key={msg.id}
+                            className={cn('flex items-end gap-2', {
+                                'justify-end': msg.senderId === user.uid,
+                            })}
+                        >
+                        {msg.senderId !== user.uid && 
+                            <Avatar className="h-8 w-8">
+                                <AvatarImage src={getOtherMemberInfo(selectedConversation).photoURL} />
+                                <AvatarFallback>{getInitials(getOtherMemberInfo(selectedConversation).name)}</AvatarFallback>
+                            </Avatar>
+                        }
+                        <div
+                            className={cn('rounded-lg p-3 max-w-xs lg:max-w-md shadow-sm', {
+                                'bg-primary text-primary-foreground': msg.senderId === user.uid,
+                                'bg-background': msg.senderId !== user.uid,
+                            })}
+                        >
+                            <p className="text-sm">{msg.text}</p>
+                        </div>
+                        </div>
+                    ))}
+                    <div ref={messagesEndRef} />
+                    </div>
+                </ScrollArea>
+                <div className="p-4 border-t">
+                    <form onSubmit={handleSendMessage} className="relative">
+                        <Input 
+                            placeholder="Escribe un mensaje..." 
+                            className="pr-12" 
+                            value={newMessage}
+                            onChange={(e) => setNewMessage(e.target.value)}
+                        />
+                        <Button type="submit" size="icon" className="absolute right-1 top-1/2 -translate-y-1/2 h-8 w-8">
+                            <Send className="h-4 w-4" />
+                        </Button>
+                    </form>
+                </div>
+                </>
+            ) : (
+                <div className="flex flex-1 items-center justify-center text-muted-foreground">
+                <p>Selecciona una conversación para empezar a chatear.</p>
+                </div>
+            )}
+            </div>
+        </div>
+    </CardContent>
+    </Card>
   );
 }
