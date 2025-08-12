@@ -2,6 +2,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { usePathname, useRouter } from 'next/navigation';
 import { onAuthStateChanged, type User } from 'firebase/auth';
 import { collection, query, where, getDocs, orderBy, writeBatch, doc, Timestamp } from 'firebase/firestore';
 import { auth, db } from '@/lib/firebase';
@@ -30,6 +31,8 @@ export function NotificationsPanel() {
   const [loading, setLoading] = useState(true);
   const [user, setUser] = useState<User | null>(null);
   const { toast } = useToast();
+  const router = useRouter();
+  const pathname = usePathname();
 
   const hasUnread = notifications.some(n => !n.read);
 
@@ -38,7 +41,7 @@ export function NotificationsPanel() {
     try {
       const q = query(
         collection(db, 'notifications'), 
-        where('userId', '==', currentUser.uid)
+        where('userId', '==', currentUser.uid),
       );
       const querySnapshot = await getDocs(q);
       const userNotifications: Notification[] = [];
@@ -92,6 +95,11 @@ export function NotificationsPanel() {
       toast({ title: "Error", description: "No se pudieron marcar las notificaciones como leídas.", variant: "destructive" });
     }
   };
+  
+  const handleViewAll = () => {
+      const role = pathname.includes('/client/') ? 'client' : 'freelancer';
+      router.push(`/dashboard/${role}/notifications`);
+  }
 
 
   return (
@@ -118,13 +126,13 @@ export function NotificationsPanel() {
           )}
         </div>
         <Separator />
-        <div className="max-h-96 overflow-y-auto">
+        <div className="max-h-80 overflow-y-auto">
           {loading ? (
              <div className="flex justify-center items-center p-8">
                 <Loader2 className="h-6 w-6 animate-spin text-primary" />
              </div>
           ) : notifications.length > 0 ? (
-            notifications.map(notification => (
+            notifications.slice(0,4).map(notification => (
               <div key={notification.id} className={`p-4 border-b hover:bg-muted/50 ${!notification.read ? 'bg-primary/5' : ''}`}>
                 <div className="flex justify-between items-start">
                     <p className="font-semibold text-sm">{notification.title}</p>
@@ -140,6 +148,16 @@ export function NotificationsPanel() {
              </div>
           )}
         </div>
+         {notifications.length > 0 && (
+            <>
+                <Separator />
+                <div className="p-2">
+                    <Button variant="link" className="w-full" onClick={handleViewAll}>
+                        Ver todas las notificaciones
+                    </Button>
+                </div>
+            </>
+        )}
       </PopoverContent>
     </Popover>
   );

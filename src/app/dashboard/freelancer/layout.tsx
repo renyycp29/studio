@@ -108,6 +108,10 @@ export default function FreelancerDashboardLayout({
                                 <DropdownMenuItem onClick={() => router.push('/dashboard/freelancer/profile')}>
                                     Mi Perfil
                                 </DropdownMenuItem>
+                                <DropdownMenuItem onClick={() => router.push('/dashboard/freelancer/notifications')}>
+                                    <Bell className="mr-2 h-4 w-4" />
+                                    Notificaciones
+                                </DropdownMenuItem>
                                 <DropdownMenuItem onClick={handleLogout} className="text-destructive">
                                 <LogOut className="mr-2 h-4 w-4" />
                                 <span>Cerrar Sesión</span>
