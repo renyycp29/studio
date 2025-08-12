@@ -53,8 +53,22 @@ export default function FreelancerProfilePage() {
   const form = useForm<ProfileFormData>({
     resolver: zodResolver(profileSchema),
     defaultValues: {
+      fullName: '',
+      email: '',
+      role: '',
+      tagline: '',
+      experienceInIT: '',
       skills: [],
+      experience: '',
+      photoURL: '',
+      nativeLanguage: '',
       otherLanguages: [],
+      country: '',
+      gender: '',
+      linkedin: '',
+      github: '',
+      personalPage: '',
+      whatsapp: '',
     },
   });
 
@@ -115,8 +129,22 @@ export default function FreelancerProfilePage() {
   const onSubmit = async (data: ProfileFormData) => {
     setIsSubmitting(true);
     if (!user) return;
+
+    // Sanitize data to remove undefined values
+    const sanitizedData = Object.entries(data).reduce((acc, [key, value]) => {
+        if (value !== undefined) {
+            (acc as any)[key] = value;
+        } else if (key === 'skills' || key === 'otherLanguages') {
+            (acc as any)[key] = [];
+        } else {
+            (acc as any)[key] = '';
+        }
+        return acc;
+    }, {} as ProfileFormData);
+
+
     try {
-        await setDoc(doc(db, 'users', user.uid), data, { merge: true });
+        await setDoc(doc(db, 'users', user.uid), sanitizedData, { merge: true });
         toast({
             title: "¡Perfil Actualizado!",
             description: "Tu información ha sido guardada correctamente."
@@ -176,7 +204,7 @@ export default function FreelancerProfilePage() {
                       render={({ field }) => (
                         <FormItem>
                           <FormControl>
-                            <Input placeholder="Tu titular profesional, ej: Full Stack Developer" {...field} className="text-lg text-muted-foreground border-0 shadow-none p-0 focus-visible:ring-0" />
+                            <Input placeholder="Tu titular profesional, ej: Full Stack Developer" {...field} value={field.value ?? ''} className="text-lg text-muted-foreground border-0 shadow-none p-0 focus-visible:ring-0" />
                           </FormControl>
                           <FormMessage />
                         </FormItem>
@@ -200,7 +228,7 @@ export default function FreelancerProfilePage() {
                   <FormItem className="flex justify-between items-center">
                     <FormLabel>Experiencia en IT</FormLabel>
                     <FormControl>
-                      <Input placeholder="Ej: 5 años" {...field} className="max-w-xs"/>
+                      <Input placeholder="Ej: 5 años" {...field} value={field.value ?? ''} className="max-w-xs"/>
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -213,7 +241,7 @@ export default function FreelancerProfilePage() {
                   <FormItem className="flex justify-between items-center">
                     <FormLabel>Rol Principal</FormLabel>
                     <FormControl>
-                      <Input placeholder="Ej: Engineering Manager" {...field} className="max-w-xs"/>
+                      <Input placeholder="Ej: Engineering Manager" {...field} value={field.value ?? ''} className="max-w-xs"/>
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -337,7 +365,7 @@ export default function FreelancerProfilePage() {
               render={({ field }) => (
                 <FormItem>
                   <FormControl>
-                    <Textarea placeholder="Describe tu experiencia laboral aquí..." {...field} className="min-h-[150px]" />
+                    <Textarea placeholder="Describe tu experiencia laboral aquí..." {...field} value={field.value ?? ''} className="min-h-[150px]" />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -358,7 +386,7 @@ export default function FreelancerProfilePage() {
                 render={({ field }) => (
                   <FormItem className="flex justify-between items-center">
                     <FormLabel>Nombre completo</FormLabel>
-                    <p className="text-muted-foreground">{field.value}</p>
+                    <Input className="max-w-xs" {...field} readOnly />
                   </FormItem>
                 )}
               />
@@ -369,7 +397,7 @@ export default function FreelancerProfilePage() {
                   <FormItem className="flex justify-between items-center">
                     <FormLabel>País de residencia</FormLabel>
                     <FormControl>
-                        <Input placeholder="Ej: Colombia" {...field} className="max-w-xs"/>
+                        <Input placeholder="Ej: Colombia" {...field} value={field.value ?? ''} className="max-w-xs"/>
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -382,7 +410,7 @@ export default function FreelancerProfilePage() {
                   <FormItem className="flex justify-between items-center">
                     <FormLabel>Género</FormLabel>
                     <FormControl>
-                        <Input placeholder="Ej: Femenino" {...field} className="max-w-xs"/>
+                        <Input placeholder="Ej: Femenino" {...field} value={field.value ?? ''} className="max-w-xs"/>
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -404,7 +432,7 @@ export default function FreelancerProfilePage() {
                   <FormItem className="flex justify-between items-center">
                     <FormLabel>Linkedin</FormLabel>
                     <FormControl>
-                        <Input placeholder="URL de tu perfil de Linkedin" {...field} className="max-w-xs"/>
+                        <Input placeholder="URL de tu perfil de Linkedin" {...field} value={field.value ?? ''} className="max-w-xs"/>
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -417,7 +445,7 @@ export default function FreelancerProfilePage() {
                   <FormItem className="flex justify-between items-center">
                     <FormLabel>Github</FormLabel>
                     <FormControl>
-                        <Input placeholder="URL de tu perfil de Github" {...field} className="max-w-xs"/>
+                        <Input placeholder="URL de tu perfil de Github" {...field} value={field.value ?? ''} className="max-w-xs"/>
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -430,7 +458,7 @@ export default function FreelancerProfilePage() {
                   <FormItem className="flex justify-between items-center">
                     <FormLabel>Página personal</FormLabel>
                     <FormControl>
-                        <Input placeholder="URL de tu página personal o portafolio" {...field} className="max-w-xs"/>
+                        <Input placeholder="URL de tu página personal o portafolio" {...field} value={field.value ?? ''} className="max-w-xs"/>
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -456,7 +484,7 @@ export default function FreelancerProfilePage() {
                   <FormItem className="flex justify-between items-center">
                     <FormLabel>Whatsapp</FormLabel>
                     <FormControl>
-                        <Input placeholder="Tu número con código de país" {...field} className="max-w-xs"/>
+                        <Input placeholder="Tu número con código de país" {...field} value={field.value ?? ''} className="max-w-xs"/>
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -475,5 +503,3 @@ export default function FreelancerProfilePage() {
     </Form>
   );
 }
-
-    
