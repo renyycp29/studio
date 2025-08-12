@@ -143,7 +143,11 @@ export default function FreelancerDashboardPage() {
         createdAt: serverTimestamp(),
       });
 
-      toast({ title: "¡Mensaje enviado!", description: "Tu mensaje ha sido enviado correctamente." });
+      toast({ 
+        title: "¡Mensaje enviado!", 
+        description: "Tu mensaje ha sido enviado correctamente.",
+        variant: 'success'
+      });
       setIsChatModalOpen(false);
       setMessageContent('');
       router.push('/dashboard/messages');
