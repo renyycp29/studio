@@ -79,7 +79,13 @@ function MessagesContent() {
 
       if (conversationIdFromUrl) {
         const conversationToSelect = convos.find(c => c.id === conversationIdFromUrl);
-        setSelectedConversation(conversationToSelect || convos[0] || null);
+        setSelectedConversation(conversationToSelect || (convos.length > 0 ? convos[0] : null));
+        
+        // If the URL conversation is not found, clear the param
+        if (!conversationToSelect && convos.length > 0) {
+            router.replace('/dashboard/messages', undefined);
+        }
+
       } else if (!selectedConversation && convos.length > 0) {
         setSelectedConversation(convos[0]);
       }
@@ -87,24 +93,27 @@ function MessagesContent() {
     });
 
     return () => unsubscribe();
-  }, [user, conversationIdFromUrl]);
+  }, [user, conversationIdFromUrl, router]);
 
   useEffect(() => {
     if (selectedConversation) {
-      const messagesQuery = query(
-        collection(db, 'conversations', selectedConversation.id, 'messages'),
-        orderBy('createdAt', 'asc')
-      );
-      const unsubscribe = onSnapshot(messagesQuery, (querySnapshot) => {
-        const msgs: Message[] = [];
-        querySnapshot.forEach((doc) => {
-          msgs.push({ id: doc.id, ...doc.data() } as Message);
+        // When a new conversation is selected, reset messages and then load new ones
+        setMessages([]); 
+        const messagesQuery = query(
+            collection(db, 'conversations', selectedConversation.id, 'messages'),
+            orderBy('createdAt', 'asc')
+        );
+        const unsubscribe = onSnapshot(messagesQuery, (querySnapshot) => {
+            const msgs: Message[] = [];
+            querySnapshot.forEach((doc) => {
+            msgs.push({ id: doc.id, ...doc.data() } as Message);
+            });
+            setMessages(msgs);
         });
-        setMessages(msgs);
-      });
-      return () => unsubscribe();
+        return () => unsubscribe();
     }
   }, [selectedConversation]);
+
 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
@@ -144,6 +153,11 @@ function MessagesContent() {
     if (!name) return '';
     return name.split(' ').map(n => n[0]).join('').toUpperCase();
   }
+  
+  const handleSelectConversation = (convo: Conversation) => {
+    setSelectedConversation(convo);
+    router.push(`/dashboard/messages?conversationId=${convo.id}`, { scroll: false });
+  }
 
   if (loading) {
     return (
@@ -169,7 +183,7 @@ function MessagesContent() {
                         return (
                             <button
                                 key={convo.id}
-                                onClick={() => router.push(`/dashboard/messages?conversationId=${convo.id}`)}
+                                onClick={() => handleSelectConversation(convo)}
                                 className={cn(
                                 'flex items-center gap-3 p-3 rounded-lg w-full text-left transition-colors',
                                 selectedConversation?.id === convo.id ? 'bg-accent' : 'hover:bg-accent/50'
@@ -251,7 +265,7 @@ function MessagesContent() {
                 </>
             ) : (
                 <div className="flex flex-1 items-center justify-center text-muted-foreground">
-                <p>Selecciona una conversación para empezar a chatear.</p>
+                <p>{conversations.length > 0 ? "Selecciona una conversación para empezar a chatear." : "No tienes conversaciones."}</p>
                 </div>
             )}
             </div>
