@@ -1,9 +1,12 @@
 
 'use client';
 
-import { Card, CardContent } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { useRouter } from "next/navigation";
+import { FileText } from "lucide-react";
 
 const mockOpportunities = [
   {
@@ -41,6 +44,8 @@ const mockOpportunities = [
 ];
 
 export default function FreelancerDashboardPage() {
+  const router = useRouter();
+
   return (
     <div className="space-y-6">
       <h1 className="text-3xl font-bold">Oportunidades laborales</h1>
@@ -77,6 +82,23 @@ export default function FreelancerDashboardPage() {
           ))}
         </TabsContent>
       </Tabs>
+      
+      <Card className="mt-8">
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <FileText className="h-6 w-6 text-primary" />
+            <span>Genera tu Hoja de Vida</span>
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          <p className="text-muted-foreground mb-4">
+            Crea una hoja de vida profesional basada en la información de tu perfil con un solo clic. Puedes visualizarla y descargarla en formato PDF.
+          </p>
+          <Button onClick={() => router.push('/dashboard/freelancer/resume')}>
+            Generar Hoja de Vida
+          </Button>
+        </CardContent>
+      </Card>
     </div>
   );
 }

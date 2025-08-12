@@ -86,3 +86,18 @@ body {
     @apply bg-background text-foreground;
   }
 }
+
+@media print {
+  .no-print {
+    display: none;
+  }
+  body {
+    background-color: #fff;
+  }
+  #resume-content {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    box-shadow: none;
+  }
+}
