@@ -87,21 +87,21 @@ export default function ResumePage() {
   }
 
   return (
-    <>
-        <div className="absolute top-6 left-6 no-print">
-            <Button variant="outline" onClick={() => router.back()}>
+    <div className="bg-muted min-h-screen">
+      <header className="bg-background/80 backdrop-blur-sm sticky top-0 z-10 no-print">
+        <div className="container mx-auto max-w-4xl p-4 flex justify-between items-center">
+             <Button variant="outline" onClick={() => router.back()}>
                 <ArrowLeft className="mr-2 h-4 w-4" />
                 Volver al Panel
             </Button>
-        </div>
-        <div className="absolute top-6 right-6 no-print">
             <Button onClick={handlePrint}>
                 <Download className="mr-2 h-4 w-4" />
                 Descargar PDF
             </Button>
         </div>
+      </header>
 
-        <div className="bg-muted min-h-screen p-4 sm:p-8 md:p-12 print:p-0" id="resume-content">
+      <div className="p-4 sm:p-8 md:p-12 print:p-0" id="resume-content">
         <div className="max-w-4xl mx-auto bg-white shadow-2xl print:shadow-none rounded-lg overflow-hidden">
             <div className="grid grid-cols-1 md:grid-cols-3">
 
@@ -211,6 +211,6 @@ export default function ResumePage() {
             </div>
         </div>
         </div>
-    </>
+    </div>
   );
 }
