@@ -4,7 +4,7 @@
 import { useEffect, useState } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import { onAuthStateChanged, type User } from 'firebase/auth';
-import { collection, query, where, getDocs, orderBy, writeBatch, doc, Timestamp } from 'firebase/firestore';
+import { collection, query, where, getDocs, writeBatch, doc, Timestamp } from 'firebase/firestore';
 import { auth, db } from '@/lib/firebase';
 import { Button } from '@/components/ui/button';
 import {
@@ -37,6 +37,7 @@ export function NotificationsPanel() {
   const hasUnread = notifications.some(n => !n.read);
 
   const fetchNotifications = async (currentUser: User) => {
+    if (!currentUser) return;
     setLoading(true);
     try {
       const q = query(
@@ -49,7 +50,6 @@ export function NotificationsPanel() {
         userNotifications.push({ id: doc.id, ...doc.data() } as Notification);
       });
       
-      // Sort notifications by date on the client side
       userNotifications.sort((a, b) => b.createdAt.toDate().getTime() - a.createdAt.toDate().getTime());
 
       setNotifications(userNotifications);
@@ -63,17 +63,16 @@ export function NotificationsPanel() {
 
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
+      setUser(currentUser);
       if (currentUser) {
-        setUser(currentUser);
         fetchNotifications(currentUser);
       } else {
-        setUser(null);
         setNotifications([]);
         setLoading(false);
       }
     });
     return () => unsubscribe();
-  }, [toast]);
+  }, []);
 
   const handleMarkAllAsRead = async () => {
     if (!user) return;
@@ -101,13 +100,19 @@ export function NotificationsPanel() {
       router.push(`/dashboard/${role}/notifications`);
   }
 
+  const handlePopoverOpen = (open: boolean) => {
+    if (open && user) {
+      fetchNotifications(user);
+    }
+  };
+
 
   return (
-    <Popover>
+    <Popover onOpenChange={handlePopoverOpen}>
       <PopoverTrigger asChild>
         <Button variant="ghost" size="icon" className="text-muted-foreground relative">
           <Bell className="h-5 w-5" />
-          {hasUnread && (
+          {hasUnread && !loading && (
             <span className="absolute top-1 right-1 flex h-2 w-2">
               <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75"></span>
               <span className="relative inline-flex rounded-full h-2 w-2 bg-primary"></span>
@@ -148,16 +153,12 @@ export function NotificationsPanel() {
              </div>
           )}
         </div>
-         {notifications.length > 0 && (
-            <>
-                <Separator />
-                <div className="p-2">
-                    <Button variant="link" className="w-full" onClick={handleViewAll}>
-                        Ver todas las notificaciones
-                    </Button>
-                </div>
-            </>
-        )}
+        <Separator />
+        <div className="p-2">
+            <Button variant="link" className="w-full" onClick={handleViewAll}>
+                Ver todas las notificaciones
+            </Button>
+        </div>
       </PopoverContent>
     </Popover>
   );
