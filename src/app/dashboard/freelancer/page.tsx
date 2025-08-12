@@ -7,7 +7,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { useRouter } from "next/navigation";
 import { Loader2, MessageSquare } from "lucide-react";
-import { collection, getDocs, query, orderBy, Timestamp, doc, getDoc, serverTimestamp, addDoc, where } from "firebase/firestore";
+import { collection, getDocs, query, orderBy, Timestamp, doc, getDoc, serverTimestamp, addDoc, where, updateDoc } from "firebase/firestore";
 import { db, auth } from "@/lib/firebase";
 import { useEffect, useState } from "react";
 import { formatDistanceToNow } from "date-fns";
@@ -111,12 +111,11 @@ export default function FreelancerDashboardPage() {
 
     try {
       const members = [user.uid, selectedClient.clientId].sort();
-      const conversationId = members.join('_');
-      
-      const q = query(collection(db, 'conversations'), where('members', '==', members));
-      const conversationSnap = await getDocs(q);
+      const conversationQuery = query(collection(db, 'conversations'), where('members', '==', members));
+      const conversationSnap = await getDocs(conversationQuery);
 
-      let convId = conversationId;
+      let conversationId = '';
+
       if (conversationSnap.empty) {
         const newConvRef = await addDoc(collection(db, 'conversations'), {
           members: members,
@@ -131,12 +130,16 @@ export default function FreelancerDashboardPage() {
           lastMessage: messageContent,
           lastMessageAt: serverTimestamp(),
         });
-        convId = newConvRef.id;
+        conversationId = newConvRef.id;
       } else {
-        convId = conversationSnap.docs[0].id;
+        conversationId = conversationSnap.docs[0].id;
+         await updateDoc(doc(db, 'conversations', conversationId), {
+            lastMessage: messageContent,
+            lastMessageAt: serverTimestamp(),
+        })
       }
 
-      const messagesRef = collection(db, 'conversations', convId, 'messages');
+      const messagesRef = collection(db, 'conversations', conversationId, 'messages');
       await addDoc(messagesRef, {
         senderId: user.uid,
         text: messageContent,
@@ -150,7 +153,7 @@ export default function FreelancerDashboardPage() {
       });
       setIsChatModalOpen(false);
       setMessageContent('');
-      router.push('/dashboard/messages');
+      router.push(`/dashboard/messages?conversationId=${conversationId}`);
 
     } catch (error) {
       console.error("Error sending message:", error);
@@ -255,5 +258,3 @@ export default function FreelancerDashboardPage() {
     </>
   );
 }
-
-    

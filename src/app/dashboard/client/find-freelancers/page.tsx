@@ -4,7 +4,7 @@
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { auth, db } from '@/lib/firebase';
-import { collection, query, where, getDocs, serverTimestamp, addDoc, doc } from 'firebase/firestore';
+import { collection, query, where, getDocs, serverTimestamp, addDoc, doc, getDoc, updateDoc } from 'firebase/firestore';
 import { onAuthStateChanged, type User } from 'firebase/auth';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -131,27 +131,36 @@ export default function FindFreelancersPage() {
     if (!user || !selectedFreelancer || !messageContent.trim()) return;
 
     try {
-      // Logic to find or create a conversation
       const members = [user.uid, selectedFreelancer.uid].sort();
-      const conversationId = members.join('_');
-      
-      const conversationRef = doc(db, 'conversations', conversationId);
-      const conversationSnap = await getDocs(query(collection(db, 'conversations'), where('members', '==', members)));
+      const conversationQuery = query(collection(db, 'conversations'), where('members', '==', members));
+      const conversationSnap = await getDocs(conversationQuery);
+
+      let conversationId = '';
 
       if (conversationSnap.empty) {
-        await addDoc(collection(db, 'conversations'), {
+        const newConvRef = await addDoc(collection(db, 'conversations'), {
           members: members,
           memberNames: {
             [user.uid]: user.displayName,
             [selectedFreelancer.uid]: selectedFreelancer.fullName,
           },
+           memberPhotoURLs: {
+            [user.uid]: user.photoURL,
+            [selectedFreelancer.uid]: selectedFreelancer.photoURL,
+          },
           lastMessage: messageContent,
           lastMessageAt: serverTimestamp(),
         });
+        conversationId = newConvRef.id;
+      } else {
+        conversationId = conversationSnap.docs[0].id;
+        await updateDoc(doc(db, 'conversations', conversationId), {
+            lastMessage: messageContent,
+            lastMessageAt: serverTimestamp(),
+        })
       }
-
-      // Add message to the conversation
-      const messagesRef = collection(conversationRef, 'messages');
+      
+      const messagesRef = collection(db, 'conversations', conversationId, 'messages');
       await addDoc(messagesRef, {
         senderId: user.uid,
         text: messageContent,
@@ -165,12 +174,13 @@ export default function FindFreelancersPage() {
       });
       setIsChatModalOpen(false);
       setMessageContent('');
-      router.push('/dashboard/messages');
+      router.push(`/dashboard/messages?conversationId=${conversationId}`);
     } catch (error) {
       console.error("Error sending message:", error);
       toast({ title: "Error", description: "No se pudo enviar el mensaje.", variant: "destructive" });
     }
   };
+
 
   const getInitials = (name: string) => {
     if (!name) return '';
@@ -339,5 +349,3 @@ export default function FindFreelancersPage() {
     </>
   );
 }
-
-    

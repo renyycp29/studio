@@ -1,8 +1,8 @@
 
 'use client';
 
-import { useState, useEffect, useRef } from 'react';
-import { useRouter } from 'next/navigation';
+import { useState, useEffect, useRef, Suspense } from 'react';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { collection, query, where, onSnapshot, orderBy, addDoc, serverTimestamp, doc, updateDoc } from 'firebase/firestore';
 import { onAuthStateChanged, type User } from 'firebase/auth';
 import { auth, db } from '@/lib/firebase';
@@ -32,7 +32,7 @@ interface Message {
   createdAt: any;
 }
 
-export default function MessagesPage() {
+function MessagesContent() {
   const [user, setUser] = useState<User | null>(null);
   const [conversations, setConversations] = useState<Conversation[]>([]);
   const [selectedConversation, setSelectedConversation] = useState<Conversation | null>(null);
@@ -40,7 +40,9 @@ export default function MessagesPage() {
   const [newMessage, setNewMessage] = useState('');
   const [loading, setLoading] = useState(true);
   const router = useRouter();
+  const searchParams = useSearchParams();
   const messagesEndRef = useRef<HTMLDivElement>(null);
+  const conversationIdFromUrl = searchParams.get('conversationId');
 
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
@@ -74,14 +76,18 @@ export default function MessagesPage() {
       });
 
       setConversations(convos);
-      if (!selectedConversation && convos.length > 0) {
+
+      if (conversationIdFromUrl) {
+        const conversationToSelect = convos.find(c => c.id === conversationIdFromUrl);
+        setSelectedConversation(conversationToSelect || convos[0] || null);
+      } else if (!selectedConversation && convos.length > 0) {
         setSelectedConversation(convos[0]);
       }
       setLoading(false);
     });
 
     return () => unsubscribe();
-  }, [user]);
+  }, [user, conversationIdFromUrl]);
 
   useEffect(() => {
     if (selectedConversation) {
@@ -252,5 +258,13 @@ export default function MessagesPage() {
         </div>
     </CardContent>
     </Card>
+  );
+}
+
+export default function MessagesPage() {
+  return (
+    <Suspense fallback={<div className="flex h-full items-center justify-center"><Loader2 className="h-16 w-16 animate-spin text-primary" /></div>}>
+      <MessagesContent />
+    </Suspense>
   );
 }
