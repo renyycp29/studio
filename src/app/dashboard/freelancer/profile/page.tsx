@@ -5,7 +5,7 @@ import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { auth, db } from '@/lib/firebase';
 import { doc, getDoc, setDoc } from 'firebase/firestore';
-import { onAuthStateChanged, type User as FirebaseUser } from 'firebase/auth';
+import { onAuthStateChanged, updateProfile, type User as FirebaseUser } from 'firebase/auth';
 import { useForm, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
@@ -145,10 +145,16 @@ export default function FreelancerProfilePage() {
 
     try {
         await setDoc(doc(db, 'users', user.uid), sanitizedData, { merge: true });
+        
+        if (user.displayName !== sanitizedData.fullName) {
+          await updateProfile(user, { displayName: sanitizedData.fullName });
+        }
+
         toast({
             title: "¡Perfil Actualizado!",
             description: "Tu información ha sido guardada correctamente."
         });
+        window.location.reload();
     } catch(error) {
         console.error("Error updating profile", error);
         toast({
@@ -503,3 +509,5 @@ export default function FreelancerProfilePage() {
     </Form>
   );
 }
+
+    
