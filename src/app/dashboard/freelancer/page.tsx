@@ -7,14 +7,16 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { useRouter } from "next/navigation";
 import { Loader2, MessageSquare } from "lucide-react";
-import { collection, getDocs, query, orderBy, Timestamp, doc, getDoc } from "firebase/firestore";
-import { db } from "@/lib/firebase";
+import { collection, getDocs, query, orderBy, Timestamp, doc, getDoc, serverTimestamp, addDoc, where } from "firebase/firestore";
+import { db, auth } from "@/lib/firebase";
 import { useEffect, useState } from "react";
 import { formatDistanceToNow } from "date-fns";
 import { es } from "date-fns/locale";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
 import { Textarea } from '@/components/ui/textarea';
 import Link from "next/link";
+import { useToast } from "@/hooks/use-toast";
+import type { User } from 'firebase/auth';
 
 
 interface Project {
@@ -27,6 +29,7 @@ interface Project {
   createdAt: Timestamp;
   clientId: string;
   clientName?: string; 
+  clientPhotoURL?: string;
 }
 
 interface Client {
@@ -36,10 +39,22 @@ interface Client {
 
 export default function FreelancerDashboardPage() {
   const router = useRouter();
+  const { toast } = useToast();
   const [projects, setProjects] = useState<Project[]>([]);
   const [loading, setLoading] = useState(true);
+  const [user, setUser] = useState<User | null>(null);
+  
   const [isChatModalOpen, setIsChatModalOpen] = useState(false);
-  const [selectedClient, setSelectedClient] = useState<Client | null>(null);
+  const [selectedClient, setSelectedClient] = useState<Project | null>(null);
+  const [messageContent, setMessageContent] = useState('');
+
+
+  useEffect(() => {
+    const unsubscribe = auth.onAuthStateChanged((currentUser) => {
+        setUser(currentUser);
+    });
+    return () => unsubscribe();
+  }, []);
 
   useEffect(() => {
     const fetchProjects = async () => {
@@ -50,19 +65,23 @@ export default function FreelancerDashboardPage() {
         const projectsList = await Promise.all(querySnapshot.docs.map(async (projectDoc) => {
           const projectData = projectDoc.data() as Omit<Project, 'id' | 'clientName'>;
           let clientName = 'Cliente Anónimo';
+          let clientPhotoURL = '';
 
           if (projectData.clientId) {
             const clientDocRef = doc(db, 'users', projectData.clientId);
             const clientDocSnap = await getDoc(clientDocRef);
             if (clientDocSnap.exists()) {
-              clientName = clientDocSnap.data().fullName || 'Cliente Anónimo';
+              const clientData = clientDocSnap.data();
+              clientName = clientData.fullName || 'Cliente Anónimo';
+              clientPhotoURL = clientData.photoURL || '';
             }
           }
 
           return {
             id: projectDoc.id,
             ...projectData,
-            clientName: clientName
+            clientName: clientName,
+            clientPhotoURL: clientPhotoURL,
           } as Project;
         }));
 
@@ -82,12 +101,59 @@ export default function FreelancerDashboardPage() {
     hourly: "Por hora"
   };
   
-  const handleContactClient = (clientName: string | undefined, clientId: string) => {
-    if (clientName && clientId) {
-      setSelectedClient({ fullName: clientName, uid: clientId });
-      setIsChatModalOpen(true);
+  const handleOpenChat = (project: Project) => {
+    setSelectedClient(project);
+    setIsChatModalOpen(true);
+  };
+  
+  const handleSendMessage = async () => {
+    if (!user || !selectedClient || !messageContent.trim()) return;
+
+    try {
+      const members = [user.uid, selectedClient.clientId].sort();
+      const conversationId = members.join('_');
+      
+      const q = query(collection(db, 'conversations'), where('members', '==', members));
+      const conversationSnap = await getDocs(q);
+
+      let convId = conversationId;
+      if (conversationSnap.empty) {
+        const newConvRef = await addDoc(collection(db, 'conversations'), {
+          members: members,
+          memberNames: {
+            [user.uid]: user.displayName,
+            [selectedClient.clientId]: selectedClient.clientName,
+          },
+          memberPhotoURLs: {
+            [user.uid]: user.photoURL,
+            [selectedClient.clientId]: selectedClient.clientPhotoURL,
+          },
+          lastMessage: messageContent,
+          lastMessageAt: serverTimestamp(),
+        });
+        convId = newConvRef.id;
+      } else {
+        convId = conversationSnap.docs[0].id;
+      }
+
+      const messagesRef = collection(db, 'conversations', convId, 'messages');
+      await addDoc(messagesRef, {
+        senderId: user.uid,
+        text: messageContent,
+        createdAt: serverTimestamp(),
+      });
+
+      toast({ title: "¡Mensaje enviado!", description: "Tu mensaje ha sido enviado correctamente." });
+      setIsChatModalOpen(false);
+      setMessageContent('');
+      router.push('/dashboard/messages');
+
+    } catch (error) {
+      console.error("Error sending message:", error);
+      toast({ title: "Error", description: "No se pudo enviar el mensaje.", variant: "destructive" });
     }
-  }
+  };
+
 
   return (
     <>
@@ -134,7 +200,7 @@ export default function FreelancerDashboardPage() {
                         <p className="text-lg font-bold text-green-600">${project.budget_amount.toLocaleString()} <span className="text-sm font-normal text-muted-foreground">({budgetTypeMap[project.budget_type]})</span></p>
                       </div>
                       <div className="flex gap-2">
-                          <Button variant="outline" onClick={() => handleContactClient(project.clientName, project.clientId)}>
+                          <Button variant="outline" onClick={() => handleOpenChat(project)}>
                               <MessageSquare className="mr-2 h-4 w-4" />
                               Contactar
                           </Button>
@@ -163,20 +229,27 @@ export default function FreelancerDashboardPage() {
       <Dialog open={isChatModalOpen} onOpenChange={setIsChatModalOpen}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Enviar mensaje a {selectedClient?.fullName}</DialogTitle>
+            <DialogTitle>Enviar mensaje a {selectedClient?.clientName}</DialogTitle>
             <DialogDescription>
               Inicia una conversación para discutir los detalles del proyecto.
             </DialogDescription>
           </DialogHeader>
           <div className="grid gap-4 py-4">
-            <Textarea placeholder="Escribe tu mensaje aquí..." className="min-h-[120px]" />
+            <Textarea 
+              placeholder="Escribe tu mensaje aquí..." 
+              className="min-h-[120px]" 
+              value={messageContent}
+              onChange={(e) => setMessageContent(e.target.value)}
+            />
           </div>
           <DialogFooter>
             <Button onClick={() => setIsChatModalOpen(false)} variant="outline">Cancelar</Button>
-            <Button onClick={() => { /* Lógica para enviar mensaje aquí */ setIsChatModalOpen(false); }}>Enviar Mensaje</Button>
+            <Button onClick={handleSendMessage}>Enviar Mensaje</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
     </>
   );
 }
+
+    

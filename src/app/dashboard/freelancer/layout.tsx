@@ -8,7 +8,7 @@ import { auth } from "@/lib/firebase";
 import { useToast } from "@/hooks/use-toast";
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
-import { Search, Bell, MessageSquare, UserCircle, LogOut, ChevronDown } from 'lucide-react';
+import { Search, Bell, MessageSquare, UserCircle, LogOut, ChevronDown, User, Users } from 'lucide-react';
 import { Logo } from '@/components/icons';
 import {
   DropdownMenu,
@@ -85,7 +85,10 @@ export default function FreelancerDashboardLayout({
                                 <DropdownMenuContent>
                                     <DropdownMenuItem onClick={() => router.push('/dashboard/freelancer/invoices')}>Facturación</DropdownMenuItem>
                                     <DropdownMenuItem onClick={() => router.push('/dashboard/freelancer/reports')}>Reportes</DropdownMenuItem>
-                                    <DropdownMenuItem onClick={() => router.push('/dashboard/freelancer/clients')}>Mis Clientes</DropdownMenuItem>
+                                    <DropdownMenuItem onClick={() => router.push('/dashboard/freelancer/clients')}>
+                                        <Users className="mr-2 h-4 w-4" />
+                                        Mis Clientes
+                                    </DropdownMenuItem>
                                 </DropdownMenuContent>
                             </DropdownMenu>
 
@@ -106,7 +109,12 @@ export default function FreelancerDashboardLayout({
                                 <DropdownMenuLabel>{user?.displayName || user?.email}</DropdownMenuLabel>
                                 <DropdownMenuSeparator />
                                 <DropdownMenuItem onClick={() => router.push('/dashboard/freelancer/profile')}>
+                                    <User className="mr-2 h-4 w-4" />
                                     Mi Perfil
+                                </DropdownMenuItem>
+                                <DropdownMenuItem onClick={() => router.push('/dashboard/messages')}>
+                                    <MessageSquare className="mr-2 h-4 w-4" />
+                                    Mensajes
                                 </DropdownMenuItem>
                                 <DropdownMenuItem onClick={() => router.push('/dashboard/freelancer/notifications')}>
                                     <Bell className="mr-2 h-4 w-4" />
@@ -134,3 +142,5 @@ export default function FreelancerDashboardLayout({
     </div>
   );
 }
+
+    

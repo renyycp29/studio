@@ -124,6 +124,10 @@ export default function ClientDashboardLayout({
                                 <DropdownMenuItem onClick={() => router.push('/dashboard/client/profile')}>
                                     Mi Perfil
                                 </DropdownMenuItem>
+                                <DropdownMenuItem onClick={() => router.push('/dashboard/messages')}>
+                                    <MessageSquare className="mr-2 h-4 w-4" />
+                                    Mensajes
+                                </DropdownMenuItem>
                                 <DropdownMenuItem onClick={() => router.push('/dashboard/client/notifications')}>
                                     <Bell className="mr-2 h-4 w-4" />
                                     Notificaciones
@@ -150,3 +154,5 @@ export default function ClientDashboardLayout({
     </div>
   );
 }
+
+    

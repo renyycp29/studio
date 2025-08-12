@@ -4,8 +4,8 @@
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { auth, db } from '@/lib/firebase';
-import { collection, query, where, getDocs } from 'firebase/firestore';
-import { onAuthStateChanged } from 'firebase/auth';
+import { collection, query, where, getDocs, serverTimestamp, addDoc, doc } from 'firebase/firestore';
+import { onAuthStateChanged, type User } from 'firebase/auth';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -17,12 +17,13 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { Loader2, Search, X, MessageSquare, User } from 'lucide-react';
+import { Loader2, Search, X, MessageSquare, User as UserIcon } from 'lucide-react';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import Link from 'next/link';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
 import { Textarea } from '@/components/ui/textarea';
+import { useToast } from '@/hooks/use-toast';
 
 interface FreelancerProfile {
   uid: string;
@@ -54,6 +55,8 @@ export default function FindFreelancersPage() {
   const [filteredFreelancers, setFilteredFreelancers] = useState<FreelancerProfile[]>([]);
   const [loading, setLoading] = useState(true);
   const router = useRouter();
+  const { toast } = useToast();
+  const [user, setUser] = useState<User | null>(null);
 
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('all');
@@ -61,10 +64,12 @@ export default function FindFreelancersPage() {
   
   const [isChatModalOpen, setIsChatModalOpen] = useState(false);
   const [selectedFreelancer, setSelectedFreelancer] = useState<FreelancerProfile | null>(null);
+  const [messageContent, setMessageContent] = useState('');
 
   useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, async (user) => {
-      if (user) {
+    const unsubscribe = onAuthStateChanged(auth, async (currentUser) => {
+      if (currentUser) {
+        setUser(currentUser);
         try {
           const q = query(collection(db, 'users'), where('role', '==', 'freelancer'));
           const querySnapshot = await getDocs(q);
@@ -121,6 +126,47 @@ export default function FindFreelancersPage() {
     setSelectedFreelancer(freelancer);
     setIsChatModalOpen(true);
   }
+
+  const handleSendMessage = async () => {
+    if (!user || !selectedFreelancer || !messageContent.trim()) return;
+
+    try {
+      // Logic to find or create a conversation
+      const members = [user.uid, selectedFreelancer.uid].sort();
+      const conversationId = members.join('_');
+      
+      const conversationRef = doc(db, 'conversations', conversationId);
+      const conversationSnap = await getDocs(query(collection(db, 'conversations'), where('members', '==', members)));
+
+      if (conversationSnap.empty) {
+        await addDoc(collection(db, 'conversations'), {
+          members: members,
+          memberNames: {
+            [user.uid]: user.displayName,
+            [selectedFreelancer.uid]: selectedFreelancer.fullName,
+          },
+          lastMessage: messageContent,
+          lastMessageAt: serverTimestamp(),
+        });
+      }
+
+      // Add message to the conversation
+      const messagesRef = collection(conversationRef, 'messages');
+      await addDoc(messagesRef, {
+        senderId: user.uid,
+        text: messageContent,
+        createdAt: serverTimestamp(),
+      });
+
+      toast({ title: "¡Mensaje enviado!", description: "Tu mensaje ha sido enviado correctamente." });
+      setIsChatModalOpen(false);
+      setMessageContent('');
+      router.push('/dashboard/messages');
+    } catch (error) {
+      console.error("Error sending message:", error);
+      toast({ title: "Error", description: "No se pudo enviar el mensaje.", variant: "destructive" });
+    }
+  };
 
   const getInitials = (name: string) => {
     if (!name) return '';
@@ -233,7 +279,7 @@ export default function FindFreelancersPage() {
                       <div className="flex flex-col sm:flex-row sm:items-center gap-2 w-full sm:w-auto">
                         <Button asChild variant="ghost" size="sm" className="w-full sm:w-auto justify-start sm:justify-center">
                             <Link href={`/profile/${freelancer.uid}`}>
-                               <User className="mr-2 h-4 w-4" />
+                               <UserIcon className="mr-2 h-4 w-4" />
                                Ver Perfil
                             </Link>
                         </Button>
@@ -273,14 +319,21 @@ export default function FindFreelancersPage() {
             </DialogDescription>
           </DialogHeader>
           <div className="grid gap-4 py-4">
-            <Textarea placeholder="Escribe tu mensaje aquí..." className="min-h-[120px]" />
+            <Textarea 
+              placeholder="Escribe tu mensaje aquí..." 
+              className="min-h-[120px]" 
+              value={messageContent}
+              onChange={(e) => setMessageContent(e.target.value)}
+            />
           </div>
           <DialogFooter>
             <Button onClick={() => setIsChatModalOpen(false)} variant="outline">Cancelar</Button>
-            <Button onClick={() => { /* Lógica para enviar mensaje aquí */ setIsChatModalOpen(false); }}>Enviar Mensaje</Button>
+            <Button onClick={handleSendMessage}>Enviar Mensaje</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
     </>
   );
 }
+
+    
