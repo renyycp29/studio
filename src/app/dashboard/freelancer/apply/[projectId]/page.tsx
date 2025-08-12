@@ -3,7 +3,7 @@
 
 import { useEffect, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
-import { doc, getDoc, Timestamp, addDoc, collection, serverTimestamp } from 'firebase/firestore';
+import { doc, getDoc, Timestamp, addDoc, collection, serverTimestamp, writeBatch } from 'firebase/firestore';
 import { db, auth } from '@/lib/firebase';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -91,9 +91,13 @@ export default function ApplyToProjectPage() {
         setIsSubmitting(false);
         return;
     }
+
+    const batch = writeBatch(db);
     
     try {
-        await addDoc(collection(db, 'proposals'), {
+        // 1. Create the proposal
+        const proposalRef = doc(collection(db, 'proposals'));
+        batch.set(proposalRef, {
             projectId: project.id,
             projectTitle: project.title,
             clientId: project.clientId,
@@ -103,6 +107,19 @@ export default function ApplyToProjectPage() {
             status: 'enviada',
             createdAt: serverTimestamp(),
         });
+
+        // 2. Create a notification for the client
+        const notificationRef = doc(collection(db, 'notifications'));
+        batch.set(notificationRef, {
+            userId: project.clientId,
+            title: 'Nueva propuesta recibida',
+            description: `El freelancer ${user.displayName || 'Anónimo'} ha enviado una propuesta para tu proyecto "${project.title}".`,
+            read: false,
+            createdAt: serverTimestamp()
+        });
+
+        // 3. Commit the batch
+        await batch.commit();
 
         toast({ title: "¡Propuesta Enviada!", description: "Tu propuesta ha sido enviada al cliente." });
         router.push('/dashboard/freelancer/proposals');

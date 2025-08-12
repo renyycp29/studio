@@ -1,25 +1,95 @@
 
 'use client';
 
+import { useEffect, useState } from 'react';
+import { onAuthStateChanged, type User } from 'firebase/auth';
+import { collection, query, where, getDocs, orderBy, writeBatch, doc } from 'firebase/firestore';
+import { auth, db } from '@/lib/firebase';
 import { Button } from '@/components/ui/button';
 import {
   Popover,
   PopoverContent,
   PopoverTrigger,
 } from '@/components/ui/popover';
-import { Bell, CheckCheck } from 'lucide-react';
+import { Bell, CheckCheck, Loader2 } from 'lucide-react';
 import { Separator } from '../ui/separator';
+import { useToast } from '@/hooks/use-toast';
+import { formatDistanceToNow } from 'date-fns';
+import { es } from 'date-fns/locale';
 
-const mockNotifications = [
-  { id: 1, title: 'Nueva propuesta recibida', description: 'El freelancer Juan Pérez ha enviado una propuesta para tu proyecto "Diseño de logo".', read: false },
-  { id: 2, title: 'Proyecto actualizado', description: 'Se han añadido nuevos archivos al proyecto "Desarrollo de App Móvil".', read: false },
-  { id: 3, title: 'Mensaje nuevo', description: 'Has recibido un nuevo mensaje de Ana Gómez.', read: false },
-  { id: 4, title: 'Recordatorio de pago', description: 'El pago del hito 2 para el proyecto "Redacción de Contenidos" vence mañana.', read: true },
-  { id: 5, title: 'Contrato finalizado', description: 'El proyecto "Consultoría SEO" ha sido marcado como completado.', read: true },
-];
+interface Notification {
+  id: string;
+  title: string;
+  description: string;
+  read: boolean;
+  createdAt: any;
+}
 
 export function NotificationsPanel() {
-  const hasUnread = mockNotifications.some(n => !n.read);
+  const [notifications, setNotifications] = useState<Notification[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [user, setUser] = useState<User | null>(null);
+  const { toast } = useToast();
+
+  const hasUnread = notifications.some(n => !n.read);
+
+  const fetchNotifications = async (currentUser: User) => {
+    setLoading(true);
+    try {
+      const q = query(
+        collection(db, 'notifications'), 
+        where('userId', '==', currentUser.uid),
+        orderBy('createdAt', 'desc')
+      );
+      const querySnapshot = await getDocs(q);
+      const userNotifications: Notification[] = [];
+      querySnapshot.forEach((doc) => {
+        userNotifications.push({ id: doc.id, ...doc.data() } as Notification);
+      });
+      setNotifications(userNotifications);
+    } catch (error) {
+      console.error("Error fetching notifications:", error);
+      toast({ title: "Error", description: "No se pudieron cargar las notificaciones.", variant: "destructive" });
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
+      if (currentUser) {
+        setUser(currentUser);
+        fetchNotifications(currentUser);
+      } else {
+        setUser(null);
+        setNotifications([]);
+        setLoading(false);
+      }
+    });
+    return () => unsubscribe();
+  }, [toast]);
+
+  const handleMarkAllAsRead = async () => {
+    if (!user) return;
+    const unreadNotifications = notifications.filter(n => !n.read);
+    if (unreadNotifications.length === 0) return;
+
+    const batch = writeBatch(db);
+    unreadNotifications.forEach(notification => {
+      const notifRef = doc(db, 'notifications', notification.id);
+      batch.update(notifRef, { read: true });
+    });
+
+    try {
+      await batch.commit();
+      setNotifications(notifications.map(n => ({ ...n, read: true })));
+      toast({ title: "Notificaciones actualizadas", description: "Todas las notificaciones han sido marcadas como leídas." });
+    } catch (error) {
+      console.error("Error marking notifications as read:", error);
+      toast({ title: "Error", description: "No se pudieron marcar las notificaciones como leídas.", variant: "destructive" });
+    }
+  };
+
 
   return (
     <Popover>
@@ -37,24 +107,36 @@ export function NotificationsPanel() {
       <PopoverContent align="end" className="w-80 p-0">
         <div className="flex items-center justify-between p-4">
           <h3 className="font-semibold">Notificaciones</h3>
-          <Button variant="ghost" size="sm" className="text-xs">
-            <CheckCheck className="mr-1 h-3 w-3" />
-            Marcar todo como leído
-          </Button>
+          {notifications.length > 0 && (
+            <Button variant="ghost" size="sm" className="text-xs" onClick={handleMarkAllAsRead} disabled={!hasUnread}>
+                <CheckCheck className="mr-1 h-3 w-3" />
+                Marcar todo como leído
+            </Button>
+          )}
         </div>
         <Separator />
         <div className="max-h-96 overflow-y-auto">
-          {mockNotifications.map(notification => (
-            <div key={notification.id} className="p-4 border-b hover:bg-muted/50">
-              <p className="font-semibold text-sm">{notification.title}</p>
-              <p className="text-xs text-muted-foreground">{notification.description}</p>
-            </div>
-          ))}
+          {loading ? (
+             <div className="flex justify-center items-center p-8">
+                <Loader2 className="h-6 w-6 animate-spin text-primary" />
+             </div>
+          ) : notifications.length > 0 ? (
+            notifications.map(notification => (
+              <div key={notification.id} className={`p-4 border-b hover:bg-muted/50 ${!notification.read ? 'bg-primary/5' : ''}`}>
+                <div className="flex justify-between items-start">
+                    <p className="font-semibold text-sm">{notification.title}</p>
+                    {!notification.read && <div className="h-2 w-2 rounded-full bg-primary mt-1.5 ml-2 shrink-0"></div>}
+                </div>
+                <p className="text-xs text-muted-foreground mt-1">{notification.description}</p>
+                <p className="text-xs text-muted-foreground/80 mt-2">{formatDistanceToNow(notification.createdAt.toDate(), { addSuffix: true, locale: es })}</p>
+              </div>
+            ))
+          ) : (
+             <div className="text-center p-8 text-sm text-muted-foreground">
+                No tienes notificaciones.
+             </div>
+          )}
         </div>
-         <Separator />
-         <div className="p-2 text-center">
-            <Button variant="link" size="sm" className="text-xs">Ver todas las notificaciones</Button>
-         </div>
       </PopoverContent>
     </Popover>
   );

@@ -3,7 +3,7 @@
 
 import { useEffect, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
-import { collection, query, where, getDocs, doc, updateDoc, addDoc, serverTimestamp, Timestamp } from 'firebase/firestore';
+import { collection, query, where, getDocs, doc, updateDoc, addDoc, serverTimestamp, Timestamp, writeBatch } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
 import { Loader2, ArrowLeft, Check, X as XIcon, User } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
@@ -63,9 +63,12 @@ export default function ViewProposalsPage() {
     }, [projectId, toast]);
     
     const handleAcceptProposal = async (proposal: Proposal) => {
+        const batch = writeBatch(db);
+
         try {
             // 1. Create a contract
-            await addDoc(collection(db, 'contracts'), {
+            const contractRef = doc(collection(db, 'contracts'));
+            batch.set(contractRef, {
                 projectId: projectId,
                 clientId: proposal.clientId,
                 freelancerId: proposal.freelancerId,
@@ -75,7 +78,8 @@ export default function ViewProposalsPage() {
             });
 
             // 2. Create an invoice
-            await addDoc(collection(db, 'invoices'), {
+            const invoiceRef = doc(collection(db, 'invoices'));
+            batch.set(invoiceRef, {
                 clientId: proposal.clientId,
                 freelancerId: proposal.freelancerId,
                 freelancerName: proposal.freelancerName,
@@ -89,9 +93,22 @@ export default function ViewProposalsPage() {
 
             // 3. Update proposal status
             const proposalRef = doc(db, 'proposals', proposal.id);
-            await updateDoc(proposalRef, { status: 'aceptada' });
+            batch.update(proposalRef, { status: 'aceptada' });
 
-            // 4. Update UI
+            // 4. Create notification for the freelancer
+            const notificationRef = doc(collection(db, 'notifications'));
+            batch.set(notificationRef, {
+                userId: proposal.freelancerId,
+                title: '¡Propuesta Aceptada!',
+                description: `¡Felicidades! Tu propuesta para el proyecto "${proposal.projectTitle}" ha sido aceptada.`,
+                read: false,
+                createdAt: serverTimestamp()
+            });
+
+            // 5. Commit all writes together
+            await batch.commit();
+            
+            // 6. Update UI
             setProposals(proposals.map(p => p.id === proposal.id ? { ...p, status: 'aceptada' } : p));
             
             toast({ title: "¡Propuesta Aceptada!", description: `Se ha creado un contrato y una factura para ${proposal.freelancerName}.` });
@@ -101,6 +118,7 @@ export default function ViewProposalsPage() {
              toast({ title: "Error", description: "No se pudo aceptar la propuesta.", variant: "destructive" });
         }
     };
+
 
     if (loading) {
         return (
@@ -167,8 +185,8 @@ export default function ViewProposalsPage() {
                                         </Button>
                                     </div>
                                 ) : (
-                                    <Badge variant={proposal.status === 'aceptada' ? 'secondary' : 'destructive'} className="w-full justify-center text-sm py-2">
-                                        {proposal.status === 'aceptada' ? 'Aceptada' : 'Rechazada'}
+                                    <Badge variant={proposal.status === 'aceptada' ? 'secondary' : 'destructive'} className="w-full justify-center text-sm py-2 capitalize">
+                                        {proposal.status}
                                     </Badge>
                                 )}
                             </div>
