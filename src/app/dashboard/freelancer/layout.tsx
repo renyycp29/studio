@@ -85,6 +85,7 @@ export default function FreelancerDashboardLayout({
                                 <DropdownMenuContent>
                                     <DropdownMenuItem onClick={() => router.push('/dashboard/freelancer/invoices')}>Facturación</DropdownMenuItem>
                                     <DropdownMenuItem onClick={() => router.push('/dashboard/freelancer/reports')}>Reportes</DropdownMenuItem>
+                                    <DropdownMenuItem onClick={() => router.push('/dashboard/freelancer/clients')}>Mis Clientes</DropdownMenuItem>
                                 </DropdownMenuContent>
                             </DropdownMenu>
 
@@ -106,9 +107,6 @@ export default function FreelancerDashboardLayout({
                                 <DropdownMenuSeparator />
                                 <DropdownMenuItem onClick={() => router.push('/dashboard/freelancer/profile')}>
                                     Mi Perfil
-                                </DropdownMenuItem>
-                                 <DropdownMenuItem onClick={() => router.push('/dashboard/freelancer/clients')}>
-                                    Mis Clientes
                                 </DropdownMenuItem>
                                 <DropdownMenuItem onClick={handleLogout} className="text-destructive">
                                 <LogOut className="mr-2 h-4 w-4" />
