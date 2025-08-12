@@ -6,30 +6,57 @@ import { useRouter } from 'next/navigation';
 import { auth, db } from '@/lib/firebase';
 import { doc, getDoc, setDoc } from 'firebase/firestore';
 import { onAuthStateChanged, type User as FirebaseUser } from 'firebase/auth';
+import { useForm, Controller } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import * as z from 'zod';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { Loader2, Plus, Edit } from 'lucide-react';
+import { Loader2, Plus, X, Edit, Save } from 'lucide-react';
+import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
+import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
+import { useToast } from '@/hooks/use-toast';
 
-interface UserProfile {
-  fullName: string;
-  email: string;
-  role?: string;
-  skills?: string[];
-  experience?: string;
-  photoURL?: string;
-  nativeLanguage?: string;
-  otherLanguages?: string[];
-  country?: string;
-  whatsapp?: string;
-}
+const profileSchema = z.object({
+  fullName: z.string().min(1, 'El nombre es requerido.'),
+  email: z.string().email(),
+  role: z.string().optional(),
+  tagline: z.string().optional(),
+  experienceInIT: z.string().optional(),
+  skills: z.array(z.string()).optional(),
+  experience: z.string().optional(),
+  photoURL: z.string().optional(),
+  nativeLanguage: z.string().optional(),
+  otherLanguages: z.array(z.string()).optional(),
+  country: z.string().optional(),
+  gender: z.string().optional(),
+  linkedin: z.string().optional(),
+  github: z.string().optional(),
+  personalPage: z.string().optional(),
+  whatsapp: z.string().optional(),
+});
+
+type ProfileFormData = z.infer<typeof profileSchema>;
 
 export default function FreelancerProfilePage() {
-  const [profile, setProfile] = useState<UserProfile | null>(null);
   const [loading, setLoading] = useState(true);
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const router = useRouter();
   const [user, setUser] = useState<FirebaseUser | null>(null);
+  const { toast } = useToast();
+  
+  const [skillInput, setSkillInput] = useState('');
+  const [languageInput, setLanguageInput] = useState('');
+
+  const form = useForm<ProfileFormData>({
+    resolver: zodResolver(profileSchema),
+    defaultValues: {
+      skills: [],
+      otherLanguages: [],
+    },
+  });
 
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, async (currentUser) => {
@@ -40,9 +67,7 @@ export default function FreelancerProfilePage() {
           const docSnap = await getDoc(docRef);
 
           if (docSnap.exists()) {
-            setProfile(docSnap.data() as UserProfile);
-          } else {
-            console.log("No such document!");
+            form.reset(docSnap.data());
           }
         } catch (error) {
           console.error("Error fetching user profile:", error);
@@ -55,7 +80,64 @@ export default function FreelancerProfilePage() {
     });
 
     return () => unsubscribe();
-  }, [router]);
+  }, [router, form]);
+
+  const handleAddSkill = () => {
+    const newSkill = skillInput.trim();
+    if (newSkill && !form.getValues('skills')?.includes(newSkill)) {
+      form.setValue('skills', [...(form.getValues('skills') || []), newSkill]);
+      setSkillInput('');
+    }
+  };
+
+  const handleRemoveSkill = (skillToRemove: string) => {
+    form.setValue(
+      'skills',
+      form.getValues('skills')?.filter((skill) => skill !== skillToRemove)
+    );
+  };
+  
+  const handleAddLanguage = () => {
+    const newLanguage = languageInput.trim();
+    if (newLanguage && !form.getValues('otherLanguages')?.includes(newLanguage)) {
+      form.setValue('otherLanguages', [...(form.getValues('otherLanguages') || []), newLanguage]);
+      setLanguageInput('');
+    }
+  };
+
+  const handleRemoveLanguage = (langToRemove: string) => {
+    form.setValue(
+      'otherLanguages',
+      form.getValues('otherLanguages')?.filter((lang) => lang !== langToRemove)
+    );
+  };
+
+  const onSubmit = async (data: ProfileFormData) => {
+    setIsSubmitting(true);
+    if (!user) return;
+    try {
+        await setDoc(doc(db, 'users', user.uid), data, { merge: true });
+        toast({
+            title: "¡Perfil Actualizado!",
+            description: "Tu información ha sido guardada correctamente."
+        });
+    } catch(error) {
+        console.error("Error updating profile", error);
+        toast({
+            title: "Error",
+            description: "No se pudo actualizar tu perfil.",
+            variant: "destructive"
+        })
+    } finally {
+        setIsSubmitting(false);
+    }
+
+  };
+  
+  const getInitials = (name: string) => {
+    if (!name) return '';
+    return name.split(' ').map(n => n[0]).join('').toUpperCase();
+  }
 
   if (loading) {
     return (
@@ -65,190 +147,333 @@ export default function FreelancerProfilePage() {
     );
   }
 
-  if (!profile) {
-    return (
-      <div className="text-center">
-        No se pudo cargar el perfil. Por favor, intenta de nuevo.
-      </div>
-    );
-  }
-  
-  const getInitials = (name: string) => {
-    if (!name) return '';
-    return name.split(' ').map(n => n[0]).join('').toUpperCase();
-  }
-
-
   return (
-    <div className="space-y-8">
-      
-      <Card>
-        <CardContent className="p-6">
-             <div className="flex items-center gap-6">
-                <Avatar className="h-24 w-24 border-4 border-background shadow-md">
-                <AvatarImage src={profile.photoURL} alt={profile.fullName} />
-                <AvatarFallback className="text-3xl">{getInitials(profile.fullName)}</AvatarFallback>
-                </Avatar>
-                <div>
-                <h1 className="text-3xl font-bold">{profile.fullName}</h1>
-                <p className="text-muted-foreground text-lg">{profile.role}</p>
-                </div>
-            </div>
-        </CardContent>
-      </Card>
+    <Form {...form}>
+      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
+        <Card>
+          <CardContent className="p-6">
+              <div className="flex items-center gap-6">
+                  <Avatar className="h-24 w-24 border-4 border-background shadow-md">
+                    <AvatarImage src={form.watch('photoURL')} alt={form.watch('fullName')} />
+                    <AvatarFallback className="text-3xl">{getInitials(form.watch('fullName'))}</AvatarFallback>
+                  </Avatar>
+                  <div className="flex-1">
+                    <FormField
+                      control={form.control}
+                      name="fullName"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormControl>
+                            <Input placeholder="Tu nombre completo" {...field} className="text-3xl font-bold border-0 shadow-none p-0 focus-visible:ring-0" />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                     <FormField
+                      control={form.control}
+                      name="tagline"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormControl>
+                            <Input placeholder="Tu titular profesional, ej: Full Stack Developer" {...field} className="text-lg text-muted-foreground border-0 shadow-none p-0 focus-visible:ring-0" />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                  </div>
+              </div>
+          </CardContent>
+        </Card>
 
-      {/* About your profession */}
-      <Card>
-        <CardHeader className="flex flex-row items-center justify-between">
-          <CardTitle>Acerca de tu profesión</CardTitle>
-          <Button variant="ghost" size="icon"><Edit className="h-4 w-4" /></Button>
-        </CardHeader>
-        <CardContent className="space-y-6">
-            <div className="flex justify-between items-center">
-                <span className="text-muted-foreground">Experiencia en IT</span>
-                <span className="font-semibold">1 año</span>
-            </div>
-            <div className="space-y-2">
-                <h4 className="font-semibold text-sm mb-2">Roles</h4>
-                <div className="flex flex-wrap gap-2">
-                    {profile.role && <Badge variant="outline">{profile.role}</Badge>}
-                </div>
-            </div>
-             <div className="flex justify-between items-center">
-                <h4 className="font-semibold text-sm">Expectativa salarial</h4>
-                 <Button variant="link" className="p-0 h-auto">
-                    <Plus className="h-4 w-4 mr-1"/>
-                    Agregar
-                </Button>
-            </div>
-        </CardContent>
-      </Card>
-      
-      {/* Skills */}
-      <Card>
-        <CardHeader className="flex flex-row items-center justify-between">
-          <CardTitle>Habilidades</CardTitle>
-           <Button variant="ghost" size="icon"><Edit className="h-4 w-4" /></Button>
-        </CardHeader>
-        <CardContent>
-           <div className="flex flex-wrap gap-2">
-            {profile.skills?.map(skill => (
-                <Badge key={skill} variant="secondary">{skill}</Badge>
-            ))}
-            </div>
-        </CardContent>
-      </Card>
-
-      {/* Languages */}
-       <Card>
-        <CardHeader className="flex flex-row items-center justify-between">
-          <CardTitle>Idiomas</CardTitle>
-           <Button variant="ghost" size="icon"><Edit className="h-4 w-4" /></Button>
-        </CardHeader>
-        <CardContent>
-           <div className="space-y-4">
-               {profile.nativeLanguage && <p><span className="font-semibold">Nativo:</span> {profile.nativeLanguage}</p>}
-                <div className="flex flex-wrap items-center gap-4">
-                    {profile.otherLanguages?.map(lang => (
-                        <Badge key={lang} variant="outline">{lang}</Badge>
-                    ))}
-                    <Button variant="link" className="p-0 h-auto">
-                        <Plus className="h-4 w-4 mr-1"/>
-                        Agregar
+        {/* About your profession */}
+        <Card>
+          <CardHeader>
+            <CardTitle>Acerca de tu profesión</CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-6">
+              <FormField
+                control={form.control}
+                name="experienceInIT"
+                render={({ field }) => (
+                  <FormItem className="flex justify-between items-center">
+                    <FormLabel>Experiencia en IT</FormLabel>
+                    <FormControl>
+                      <Input placeholder="Ej: 5 años" {...field} className="max-w-xs"/>
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name="role"
+                render={({ field }) => (
+                  <FormItem className="flex justify-between items-center">
+                    <FormLabel>Rol Principal</FormLabel>
+                    <FormControl>
+                      <Input placeholder="Ej: Engineering Manager" {...field} className="max-w-xs"/>
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <div className="flex justify-between items-center">
+                  <h4 className="font-semibold text-sm">Expectativa salarial</h4>
+                  <Button variant="link" className="p-0 h-auto">
+                      <Plus className="h-4 w-4 mr-1"/>
+                      Agregar
+                  </Button>
+              </div>
+          </CardContent>
+        </Card>
+        
+        {/* Skills */}
+        <Card>
+          <CardHeader>
+            <CardTitle>Habilidades</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <FormField
+              control={form.control}
+              name="skills"
+              render={({ field }) => (
+                <FormItem>
+                  <div className="flex gap-2">
+                    <Input
+                      placeholder="Añadir habilidad"
+                      value={skillInput}
+                      onChange={(e) => setSkillInput(e.target.value)}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter') {
+                          e.preventDefault();
+                          handleAddSkill();
+                        }
+                      }}
+                    />
+                    <Button type="button" variant="outline" onClick={handleAddSkill}>
+                      <Plus className="mr-2 h-4 w-4" /> Agregar
                     </Button>
-                </div>
-            </div>
-        </CardContent>
+                  </div>
+                  <div className="mt-4 flex flex-wrap gap-2">
+                    {field.value?.map((skill) => (
+                      <Badge key={skill} variant="secondary">
+                        {skill}
+                        <button
+                          type="button"
+                          className="ml-2"
+                          onClick={() => handleRemoveSkill(skill)}
+                        >
+                          <X className="h-3 w-3" />
+                        </button>
+                      </Badge>
+                    ))}
+                  </div>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+          </CardContent>
+        </Card>
+
+        {/* Languages */}
+        <Card>
+          <CardHeader>
+            <CardTitle>Idiomas</CardTitle>
+          </CardHeader>
+          <CardContent>
+             <FormField
+                control={form.control}
+                name="otherLanguages"
+                render={({ field }) => (
+                <FormItem>
+                    <div className="flex gap-2">
+                    <Input
+                        placeholder="Añadir idioma"
+                        value={languageInput}
+                        onChange={(e) => setLanguageInput(e.target.value)}
+                        onKeyDown={(e) => {
+                        if (e.key === 'Enter') {
+                            e.preventDefault();
+                            handleAddLanguage();
+                        }
+                        }}
+                    />
+                    <Button type="button" variant="outline" onClick={handleAddLanguage}>
+                        <Plus className="mr-2 h-4 w-4" /> Agregar
+                    </Button>
+                    </div>
+                    <div className="mt-4 flex flex-wrap gap-2">
+                    {field.value?.map((lang) => (
+                        <Badge key={lang} variant="outline">
+                        {lang}
+                        <button
+                            type="button"
+                            className="ml-2"
+                            onClick={() => handleRemoveLanguage(lang)}
+                        >
+                            <X className="h-3 w-3" />
+                        </button>
+                        </Badge>
+                    ))}
+                    </div>
+                    <FormMessage />
+                </FormItem>
+                )}
+            />
+          </CardContent>
+        </Card>
+
+        {/* Work Experience */}
+        <Card>
+          <CardHeader>
+            <CardTitle>Experiencia laboral</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <FormField
+              control={form.control}
+              name="experience"
+              render={({ field }) => (
+                <FormItem>
+                  <FormControl>
+                    <Textarea placeholder="Describe tu experiencia laboral aquí..." {...field} className="min-h-[150px]" />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+          </CardContent>
+        </Card>
+        
+        {/* About you */}
+        <Card>
+          <CardHeader>
+            <CardTitle>Acerca de ti</CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-6">
+              <FormField
+                control={form.control}
+                name="fullName"
+                render={({ field }) => (
+                  <FormItem className="flex justify-between items-center">
+                    <FormLabel>Nombre completo</FormLabel>
+                    <p className="text-muted-foreground">{field.value}</p>
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name="country"
+                render={({ field }) => (
+                  <FormItem className="flex justify-between items-center">
+                    <FormLabel>País de residencia</FormLabel>
+                    <FormControl>
+                        <Input placeholder="Ej: Colombia" {...field} className="max-w-xs"/>
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name="gender"
+                render={({ field }) => (
+                  <FormItem className="flex justify-between items-center">
+                    <FormLabel>Género</FormLabel>
+                    <FormControl>
+                        <Input placeholder="Ej: Femenino" {...field} className="max-w-xs"/>
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+          </CardContent>
+        </Card>
+
+      {/* Social Networks */}
+      <Card>
+          <CardHeader>
+              <CardTitle>Redes sociales</CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-6">
+              <FormField
+                control={form.control}
+                name="linkedin"
+                render={({ field }) => (
+                  <FormItem className="flex justify-between items-center">
+                    <FormLabel>Linkedin</FormLabel>
+                    <FormControl>
+                        <Input placeholder="URL de tu perfil de Linkedin" {...field} className="max-w-xs"/>
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name="github"
+                render={({ field }) => (
+                  <FormItem className="flex justify-between items-center">
+                    <FormLabel>Github</FormLabel>
+                    <FormControl>
+                        <Input placeholder="URL de tu perfil de Github" {...field} className="max-w-xs"/>
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name="personalPage"
+                render={({ field }) => (
+                  <FormItem className="flex justify-between items-center">
+                    <FormLabel>Página personal</FormLabel>
+                    <FormControl>
+                        <Input placeholder="URL de tu página personal o portafolio" {...field} className="max-w-xs"/>
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+          </CardContent>
       </Card>
 
-      {/* Work Experience */}
-       <Card>
-        <CardHeader className="flex flex-row items-center justify-between">
-          <CardTitle>Experiencia laboral</CardTitle>
-           <Button variant="link" className="p-0 h-auto">
-                <Plus className="h-4 w-4 mr-1"/>
-                Agregar
-            </Button>
-        </CardHeader>
-        <CardContent>
-          <p className="text-muted-foreground">{profile.experience || 'No has agregado tu experiencia laboral.'}</p>
-        </CardContent>
+      {/* Account */}
+      <Card>
+          <CardHeader>
+              <CardTitle>Cuenta</CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-6">
+              <div className="flex justify-between items-center">
+                  <h4 className="font-semibold text-sm">Email</h4>
+                  <p className="text-muted-foreground">{form.watch('email')}</p>
+              </div>
+              <FormField
+                control={form.control}
+                name="whatsapp"
+                render={({ field }) => (
+                  <FormItem className="flex justify-between items-center">
+                    <FormLabel>Whatsapp</FormLabel>
+                    <FormControl>
+                        <Input placeholder="Tu número con código de país" {...field} className="max-w-xs"/>
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+          </CardContent>
       </Card>
       
-      {/* About you */}
-       <Card>
-        <CardHeader className="flex flex-row items-center justify-between">
-          <CardTitle>Acerca de ti</CardTitle>
-           <Button variant="ghost" size="icon"><Edit className="h-4 w-4" /></Button>
-        </CardHeader>
-        <CardContent className="space-y-6">
-            <div className="flex justify-between items-center">
-                <h4 className="font-semibold text-sm">Nombre completo</h4>
-                <p className="text-muted-foreground">{profile.fullName}</p>
-            </div>
-             <div className="flex justify-between items-center">
-                <h4 className="font-semibold text-sm">País de residencia</h4>
-                <p className="text-muted-foreground">{profile.country}</p>
-            </div>
-             <div className="flex justify-between items-center">
-                <h4 className="font-semibold text-sm">Género</h4>
-                 <Button variant="link" className="p-0 h-auto">
-                    <Plus className="h-4 w-4 mr-1"/>
-                    Agregar
-                </Button>
-            </div>
-        </CardContent>
-      </Card>
-
-    {/* Social Networks */}
-    <Card>
-        <CardHeader className="flex flex-row items-center justify-between">
-            <CardTitle>Redes sociales</CardTitle>
-            <Button variant="ghost" size="icon"><Edit className="h-4 w-4" /></Button>
-        </CardHeader>
-        <CardContent className="space-y-4">
-             <div className="flex justify-between items-center">
-                <h4 className="font-semibold text-sm">Linkedin</h4>
-                 <Button variant="link" className="p-0 h-auto">
-                    <Plus className="h-4 w-4 mr-1"/>
-                    Agregar
-                </Button>
-            </div>
-             <div className="flex justify-between items-center">
-                <h4 className="font-semibold text-sm">Github</h4>
-                 <Button variant="link" className="p-0 h-auto">
-                    <Plus className="h-4 w-4 mr-1"/>
-                    Agregar
-                </Button>
-            </div>
-             <div className="flex justify-between items-center">
-                <h4 className="font-semibold text-sm">Página personal</h4>
-                 <Button variant="link" className="p-0 h-auto">
-                    <Plus className="h-4 w-4 mr-1"/>
-                    Agregar
-                </Button>
-            </div>
-        </CardContent>
-    </Card>
-
-    {/* Account */}
-    <Card>
-        <CardHeader className="flex flex-row items-center justify-between">
-            <CardTitle>Cuenta</CardTitle>
-            <Button variant="ghost" size="icon"><Edit className="h-4 w-4" /></Button>
-        </CardHeader>
-        <CardContent className="space-y-6">
-            <div className="flex justify-between items-center">
-                <h4 className="font-semibold text-sm">Email</h4>
-                <p className="text-muted-foreground">{profile.email}</p>
-            </div>
-            <div className="flex justify-between items-center">
-                <h4 className="font-semibold text-sm">Whatsapp</h4>
-                <p className="text-muted-foreground">{profile.whatsapp || 'No agregado'}</p>
-            </div>
-        </CardContent>
-    </Card>
-
-    </div>
+      <div className="flex justify-end sticky bottom-6">
+        <Button type="submit" size="lg" disabled={isSubmitting}>
+            {isSubmitting ? <Loader2 className="mr-2 h-4 w-4 animate-spin"/> : <Save className="mr-2 h-4 w-4" /> }
+            Guardar Cambios
+        </Button>
+      </div>
+    </form>
+    </Form>
   );
 }
+
+    
