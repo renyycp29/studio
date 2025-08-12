@@ -8,7 +8,7 @@ import { collection, query, where, getDocs, Timestamp } from 'firebase/firestore
 import { onAuthStateChanged } from 'firebase/auth';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
-import { MoreVertical, Briefcase, Loader2 } from 'lucide-react';
+import { MoreVertical, Briefcase, Loader2, FileText } from 'lucide-react';
 import { formatDistanceToNow } from 'date-fns';
 import { es } from 'date-fns/locale';
 import Link from 'next/link';
@@ -105,6 +105,12 @@ export default function ClientProjectsPage() {
                       <p className="text-sm text-muted-foreground mt-1">
                         Publicado: {formatDistanceToNow(project.createdAt.toDate(), { addSuffix: true, locale: es })}
                       </p>
+                      <Button asChild variant="link" className="px-0 h-auto mt-4">
+                          <Link href={`/dashboard/client/projects/${project.id}/proposals`}>
+                            <FileText className="mr-2 h-4 w-4" />
+                            Ver Propuestas
+                          </Link>
+                      </Button>
                     </div>
                     <div className="text-right">
                         <Button variant="ghost" size="icon" className="h-8 w-8">

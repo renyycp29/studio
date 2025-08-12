@@ -1,34 +1,71 @@
 
 'use client';
 
+import { useEffect, useState } from 'react';
+import { useRouter } from 'next/navigation';
+import { onAuthStateChanged, type User } from 'firebase/auth';
+import { collection, query, where, getDocs, Timestamp } from 'firebase/firestore';
+import { auth, db } from '@/lib/firebase';
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { MoreHorizontal } from "lucide-react";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
+import { MoreHorizontal, Loader2 } from "lucide-react";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Badge } from "@/components/ui/badge";
+import { formatDistanceToNow } from 'date-fns';
+import { es } from 'date-fns/locale';
 
-const mockProposals = [
-  { id: 'proj1', title: 'Desarrollo de una tienda online con Shopify', date: 'Hace 2 días', status: 'Enviada' },
-  { id: 'proj2', title: 'Diseño de logo para Startup de Tech', date: 'Hace 5 días', status: 'Revisada' },
-  { id: 'proj3', title: 'Consultoría SEO para E-commerce', date: 'Hace 1 semana', status: 'Aceptada' },
-  { id: 'proj4', title: 'Creación de contenido para redes sociales', date: 'Hace 2 semanas', status: 'Declinada' },
-];
-
-const statusVariant: { [key: string]: "default" | "secondary" | "destructive" | "outline" } = {
-    Enviada: "outline",
-    Revisada: "default",
-    Aceptada: "secondary", // Usaremos secondary para algo positivo como 'aceptada'
-    Declinada: "destructive"
+interface Proposal {
+    id: string;
+    projectTitle: string;
+    status: 'enviada' | 'revisada' | 'aceptada' | 'declinada';
+    createdAt: Timestamp;
 }
 
+const statusVariant: { [key: string]: "default" | "secondary" | "destructive" | "outline" } = {
+    enviada: "outline",
+    revisada: "default",
+    aceptada: "secondary",
+    declinada: "destructive"
+}
 
 export default function FreelancerProposalsPage() {
+    const [proposals, setProposals] = useState<Proposal[]>([]);
+    const [loading, setLoading] = useState(true);
+    const router = useRouter();
+
+    useEffect(() => {
+        const unsubscribe = onAuthStateChanged(auth, async (user: User | null) => {
+            if (user) {
+                try {
+                    const q = query(collection(db, 'proposals'), where('freelancerId', '==', user.uid));
+                    const querySnapshot = await getDocs(q);
+                    const userProposals: Proposal[] = [];
+                    querySnapshot.forEach((doc) => {
+                        userProposals.push({ id: doc.id, ...doc.data() } as Proposal);
+                    });
+                    setProposals(userProposals);
+                } catch (error) {
+                    console.error("Error fetching proposals:", error);
+                } finally {
+                    setLoading(false);
+                }
+            } else {
+                router.push('/login');
+            }
+        });
+
+        return () => unsubscribe();
+    }, [router]);
+
+    if (loading) {
+        return (
+          <div className="flex justify-center items-center h-full">
+            <Loader2 className="h-16 w-16 animate-spin text-primary" />
+          </div>
+        );
+    }
+
   return (
     <div className="space-y-6">
       <div>
@@ -51,11 +88,11 @@ export default function FreelancerProposalsPage() {
                     </TableRow>
                 </TableHeader>
                 <TableBody>
-                    {mockProposals.length > 0 ? (
-                        mockProposals.map(proposal => (
+                    {proposals.length > 0 ? (
+                        proposals.map(proposal => (
                             <TableRow key={proposal.id}>
-                                <TableCell className="font-medium">{proposal.title}</TableCell>
-                                <TableCell>{proposal.date}</TableCell>
+                                <TableCell className="font-medium">{proposal.projectTitle}</TableCell>
+                                <TableCell>{formatDistanceToNow(proposal.createdAt.toDate(), { addSuffix: true, locale: es })}</TableCell>
                                 <TableCell>
                                     <Badge variant={statusVariant[proposal.status] || 'default'}>
                                         {proposal.status}
@@ -71,7 +108,7 @@ export default function FreelancerProposalsPage() {
                                         </DropdownMenuTrigger>
                                         <DropdownMenuContent align="end">
                                             <DropdownMenuItem>Ver Propuesta</DropdownMenuItem>
-                                            <DropdownMenuItem>Retirar Propuesta</DropdownMenuItem>
+                                            {proposal.status === 'enviada' && <DropdownMenuItem>Retirar Propuesta</DropdownMenuItem>}
                                         </DropdownMenuContent>
                                     </DropdownMenu>
                                 </TableCell>

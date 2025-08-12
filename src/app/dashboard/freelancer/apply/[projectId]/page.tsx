@@ -3,7 +3,7 @@
 
 import { useEffect, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
-import { doc, getDoc, Timestamp } from 'firebase/firestore';
+import { doc, getDoc, Timestamp, addDoc, collection, serverTimestamp } from 'firebase/firestore';
 import { db, auth } from '@/lib/firebase';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -32,7 +32,7 @@ interface Project {
 const proposalSchema = z.object({
   coverLetter: z.string().min(50, 'Tu carta de presentación debe tener al menos 50 caracteres.'),
   proposedAmount: z.coerce.number().min(1, 'El monto propuesto debe ser mayor a 0.'),
-  estimatedTimeline: z.string().min(1, 'Debes especificar una estimación de tiempo.'),
+  estimatedTimeline: z.coerce.number().min(1, 'La estimación de tiempo debe ser mayor a 0.'),
   timelineUnit: z.enum(['days', 'weeks', 'months']),
 });
 
@@ -52,7 +52,7 @@ export default function ApplyToProjectPage() {
     defaultValues: {
       coverLetter: '',
       proposedAmount: 0,
-      estimatedTimeline: '',
+      estimatedTimeline: 1,
       timelineUnit: 'days',
     },
   });
@@ -65,7 +65,9 @@ export default function ApplyToProjectPage() {
           const docSnap = await getDoc(docRef);
 
           if (docSnap.exists()) {
-            setProject({ id: docSnap.id, ...docSnap.data() } as Project);
+            const projectData = { id: docSnap.id, ...docSnap.data() } as Project;
+            setProject(projectData);
+            form.setValue('proposedAmount', projectData.budget_amount || 0);
           } else {
             toast({ title: "Error", description: "Proyecto no encontrado.", variant: "destructive" });
             router.push('/dashboard/freelancer');
@@ -79,25 +81,38 @@ export default function ApplyToProjectPage() {
       };
       fetchProject();
     }
-  }, [projectId, router, toast]);
+  }, [projectId, router, toast, form]);
 
   const onSubmit = async (data: ProposalFormData) => {
     setIsSubmitting(true);
     const user = auth.currentUser;
-    if (!user) {
+    if (!user || !project) {
         toast({ title: "Error", description: "Debes iniciar sesión para aplicar.", variant: "destructive" });
         setIsSubmitting(false);
         return;
     }
-    // Lógica para guardar la propuesta en la base de datos (por implementar)
-    console.log({
-        projectId,
-        freelancerId: user.uid,
-        ...data,
-    });
-     toast({ title: "¡Propuesta Enviada!", description: "Tu propuesta ha sido enviada al cliente." });
-     setTimeout(() => router.push('/dashboard/freelancer/proposals'), 1000);
-    setIsSubmitting(false);
+    
+    try {
+        await addDoc(collection(db, 'proposals'), {
+            projectId: project.id,
+            projectTitle: project.title,
+            clientId: project.clientId,
+            freelancerId: user.uid,
+            freelancerName: user.displayName,
+            ...data,
+            status: 'enviada',
+            createdAt: serverTimestamp(),
+        });
+
+        toast({ title: "¡Propuesta Enviada!", description: "Tu propuesta ha sido enviada al cliente." });
+        router.push('/dashboard/freelancer/proposals');
+
+    } catch(error) {
+        console.error("Error sending proposal:", error);
+        toast({ title: "Error", description: "No se pudo enviar tu propuesta.", variant: "destructive" });
+    } finally {
+        setIsSubmitting(false);
+    }
   };
 
   if (loading) {
@@ -158,7 +173,7 @@ export default function ApplyToProjectPage() {
                    <FormControl>
                       <div className="relative">
                         <span className="absolute inset-y-0 left-0 flex items-center pl-3 text-muted-foreground">$</span>
-                        <Input type="number" placeholder={project.budget_amount.toString()} {...field} className="pl-7" />
+                        <Input type="number" placeholder={project.budget_amount.toString()} {...field} className="pl-7" min="1" />
                       </div>
                     </FormControl>
                   <FormMessage />
@@ -173,7 +188,7 @@ export default function ApplyToProjectPage() {
                   <FormLabel>Tiempo Estimado</FormLabel>
                   <div className="flex gap-2">
                     <FormControl>
-                      <Input type="number" placeholder="Ej: 30" {...field} />
+                      <Input type="number" placeholder="Ej: 30" {...field} min="1" />
                     </FormControl>
                     <FormField
                       control={form.control}

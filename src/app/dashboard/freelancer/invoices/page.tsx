@@ -1,23 +1,71 @@
 
 'use client';
 
+import { useEffect, useState } from 'react';
+import { useRouter } from 'next/navigation';
+import { onAuthStateChanged, type User } from 'firebase/auth';
+import { collection, query, where, getDocs, Timestamp } from 'firebase/firestore';
+import { auth, db } from '@/lib/firebase';
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { MoreHorizontal, Plus } from "lucide-react";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
+import { MoreHorizontal, Plus, Loader2 } from "lucide-react";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Badge } from "@/components/ui/badge";
+import { format } from 'date-fns';
 
-const mockInvoices = [
-    // Data de ejemplo, se reemplazará con datos de Firebase
-];
+interface Invoice {
+  id: string;
+  clientName: string;
+  projectTitle: string;
+  amount: number;
+  status: 'pagada' | 'pendiente';
+  createdAt: Timestamp;
+}
+
+const statusVariant: { [key: string]: "default" | "secondary" | "destructive" | "outline" } = {
+    pagada: "secondary",
+    pendiente: "destructive",
+}
 
 export default function FreelancerInvoicesPage() {
+  const [invoices, setInvoices] = useState<Invoice[]>([]);
+  const [loading, setLoading] = useState(true);
+  const router = useRouter();
+
+  useEffect(() => {
+    const unsubscribe = onAuthStateChanged(auth, async (user: User | null) => {
+      if (user) {
+        try {
+          const q = query(collection(db, 'invoices'), where('freelancerId', '==', user.uid));
+          const querySnapshot = await getDocs(q);
+          const userInvoices: Invoice[] = [];
+          querySnapshot.forEach((doc) => {
+            userInvoices.push({ id: doc.id, ...doc.data() } as Invoice);
+          });
+          setInvoices(userInvoices);
+        } catch (error) {
+          console.error("Error fetching invoices:", error);
+        } finally {
+          setLoading(false);
+        }
+      } else {
+        router.push('/login');
+      }
+    });
+
+    return () => unsubscribe();
+  }, [router]);
+
+  if (loading) {
+    return (
+      <div className="flex justify-center items-center h-full">
+        <Loader2 className="h-16 w-16 animate-spin text-primary" />
+      </div>
+    );
+  }
+
+
   return (
     <div className="space-y-6">
       <div className="flex justify-between items-center">
@@ -39,7 +87,7 @@ export default function FreelancerInvoicesPage() {
             <Table>
                 <TableHeader>
                     <TableRow>
-                        <TableHead>Número</TableHead>
+                        <TableHead>Proyecto</TableHead>
                         <TableHead>Cliente</TableHead>
                         <TableHead>Fecha</TableHead>
                         <TableHead>Total</TableHead>
@@ -48,15 +96,15 @@ export default function FreelancerInvoicesPage() {
                     </TableRow>
                 </TableHeader>
                 <TableBody>
-                    {mockInvoices.length > 0 ? (
-                        mockInvoices.map(invoice => (
+                    {invoices.length > 0 ? (
+                        invoices.map(invoice => (
                             <TableRow key={invoice.id}>
-                                <TableCell className="font-medium">#0001</TableCell>
-                                <TableCell>Client Name</TableCell>
-                                <TableCell>15 de Ago, 2024</TableCell>
-                                <TableCell>$1,200.00</TableCell>
+                                <TableCell className="font-medium">{invoice.projectTitle}</TableCell>
+                                <TableCell>{invoice.clientName}</TableCell>
+                                <TableCell>{format(invoice.createdAt.toDate(), 'dd MMM, yyyy')}</TableCell>
+                                <TableCell>${invoice.amount.toLocaleString()}</TableCell>
                                 <TableCell>
-                                    <Badge variant="destructive">Pendiente</Badge>
+                                    <Badge variant={statusVariant[invoice.status] || 'default'}>{invoice.status}</Badge>
                                 </TableCell>
                                 <TableCell>
                                      <DropdownMenu>
@@ -69,7 +117,7 @@ export default function FreelancerInvoicesPage() {
                                         <DropdownMenuContent align="end">
                                             <DropdownMenuItem>Ver</DropdownMenuItem>
                                             <DropdownMenuItem>Descargar PDF</DropdownMenuItem>
-                                            <DropdownMenuItem>Registrar Pago</DropdownMenuItem>
+                                            {invoice.status === 'pendiente' && <DropdownMenuItem>Registrar Pago</DropdownMenuItem>}
                                         </DropdownMenuContent>
                                     </DropdownMenu>
                                 </TableCell>

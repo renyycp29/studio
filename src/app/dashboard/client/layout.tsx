@@ -8,7 +8,7 @@ import { auth } from "@/lib/firebase";
 import { useToast } from "@/hooks/use-toast";
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
-import { Search, Bell, MessageSquare, UserCircle, LogOut, ChevronDown } from 'lucide-react';
+import { Search, Bell, MessageSquare, UserCircle, LogOut, ChevronDown, FileText } from 'lucide-react';
 import { Logo } from '@/components/icons';
 import {
   DropdownMenu,
@@ -92,13 +92,16 @@ export default function ClientDashboardLayout({
                             
                             <DropdownMenu>
                                 <DropdownMenuTrigger asChild>
-                                    <Button variant="ghost" className={`flex items-center gap-1 ${isLinkActive('/dashboard/client/finances') ? 'text-primary' : 'text-muted-foreground'}`}>
-                                        Mis finanzas
+                                    <Button variant="ghost" className={`flex items-center gap-1 ${pathname.startsWith('/dashboard/client/finances') ? 'text-primary' : 'text-muted-foreground'}`}>
+                                        Finanzas
                                         <ChevronDown className="h-4 w-4" />
                                     </Button>
                                 </DropdownMenuTrigger>
                                 <DropdownMenuContent>
-                                    <DropdownMenuItem>Próximamente...</DropdownMenuItem>
+                                    <DropdownMenuItem onClick={() => router.push('/dashboard/client/invoices')}>
+                                        <FileText className="mr-2 h-4 w-4" />
+                                        Facturación
+                                    </DropdownMenuItem>
                                 </DropdownMenuContent>
                             </DropdownMenu>
 
