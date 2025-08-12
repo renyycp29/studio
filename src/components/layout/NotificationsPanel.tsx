@@ -42,7 +42,7 @@ export function NotificationsPanel() {
     try {
       const q = query(
         collection(db, 'notifications'), 
-        where('userId', '==', currentUser.uid),
+        where('userId', '==', currentUser.uid)
       );
       const querySnapshot = await getDocs(q);
       const userNotifications: Notification[] = [];
