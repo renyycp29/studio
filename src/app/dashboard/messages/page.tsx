@@ -60,7 +60,6 @@ function MessagesContent() {
   const [isClearing, setIsClearing] = useState(false);
   const router = useRouter();
   const searchParams = useSearchParams();
-  const messagesEndRef = useRef<HTMLDivElement>(null);
   const conversationIdFromUrl = searchParams.get('conversationId');
   const { toast } = useToast();
 
@@ -131,11 +130,6 @@ function MessagesContent() {
         return () => unsubscribe();
     }
   }, [selectedConversation]);
-
-
-  useEffect(() => {
-    messagesEndRef.current?.scrollIntoView({ behavior: 'auto' });
-  }, [messages]);
 
   const handleSendMessage = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -249,7 +243,7 @@ function MessagesContent() {
                 </ScrollArea>
             </div>
             {/* Chat Window */}
-            <div className="col-span-1 flex flex-col bg-slate-50 min-h-0">
+            <div className="col-span-1 flex flex-col min-h-0">
                 {selectedConversation && user ? (
                 <>
                     <div className="p-4 border-b flex items-center justify-between gap-3 bg-background">
@@ -295,7 +289,7 @@ function MessagesContent() {
                             </AlertDialogContent>
                         </AlertDialog>
                     </div>
-                    <ScrollArea className="flex-1">
+                    <ScrollArea className="flex-1 bg-slate-50">
                     <div className="p-6 space-y-4">
                         {messages.map((msg) => (
                         <div
@@ -320,7 +314,6 @@ function MessagesContent() {
                             </div>
                         </div>
                         ))}
-                        <div ref={messagesEndRef} />
                     </div>
                     </ScrollArea>
                     <div className="p-4 border-t bg-background">
@@ -338,7 +331,7 @@ function MessagesContent() {
                     </div>
                 </>
                 ) : (
-                <div className="flex flex-1 items-center justify-center text-muted-foreground">
+                <div className="flex flex-1 items-center justify-center text-muted-foreground bg-slate-50">
                     <p>{conversations.length > 0 ? "Selecciona una conversación para empezar a chatear." : "No tienes conversaciones."}</p>
                 </div>
                 )}
@@ -355,3 +348,5 @@ export default function MessagesPage() {
     </Suspense>
   );
 }
+
+    
