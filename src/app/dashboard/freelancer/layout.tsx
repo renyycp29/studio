@@ -113,10 +113,12 @@ export default function FreelancerDashboardLayout({
                         </nav>
                     </div>
                      <div className="flex items-center gap-4">
-                        <div className="hidden md:flex flex-col items-end text-sm">
-                            <p className="font-semibold">{userData?.fullName || user?.displayName}</p>
-                            <p className="text-xs text-muted-foreground">{userData?.role}</p>
-                        </div>
+                        {userData && (
+                           <div className="hidden md:flex flex-col items-end text-sm">
+                               <p className="font-semibold">{userData?.fullName || user?.displayName}</p>
+                               <p className="text-xs text-muted-foreground">{userData?.role}</p>
+                           </div>
+                        )}
                          <NotificationsPanel />
                          <ChatPanel />
                         
