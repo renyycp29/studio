@@ -113,6 +113,10 @@ export default function FreelancerDashboardLayout({
                         </nav>
                     </div>
                      <div className="flex items-center gap-4">
+                        <div className="hidden md:flex flex-col items-end text-sm">
+                            <p className="font-semibold">{userData?.fullName || user?.displayName}</p>
+                            <p className="text-xs text-muted-foreground">{userData?.role}</p>
+                        </div>
                          <NotificationsPanel />
                          <ChatPanel />
                         
@@ -123,11 +127,6 @@ export default function FreelancerDashboardLayout({
                                 </Button>
                             </DropdownMenuTrigger>
                             <DropdownMenuContent align="end" className="w-56">
-                                <DropdownMenuLabel>
-                                    <p className="font-semibold">{userData?.fullName || user?.displayName}</p>
-                                    <p className="text-xs text-muted-foreground font-normal">{userData?.role}</p>
-                                </DropdownMenuLabel>
-                                <DropdownMenuSeparator />
                                 <DropdownMenuItem onClick={() => router.push('/dashboard/freelancer/profile')}>
                                     <User className="mr-2 h-4 w-4" />
                                     Mi Perfil
@@ -140,6 +139,7 @@ export default function FreelancerDashboardLayout({
                                     <Bell className="mr-2 h-4 w-4" />
                                     Notificaciones
                                 </DropdownMenuItem>
+                                <DropdownMenuSeparator />
                                 <DropdownMenuItem onClick={handleLogout} className="text-destructive">
                                 <LogOut className="mr-2 h-4 w-4" />
                                 <span>Cerrar Sesión</span>

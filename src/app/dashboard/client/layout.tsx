@@ -127,6 +127,10 @@ export default function ClientDashboardLayout({
                         </nav>
                     </div>
                      <div className="flex items-center gap-4">
+                        <div className="hidden md:flex flex-col items-end text-sm">
+                            <p className="font-semibold">{userData?.fullName || user?.displayName}</p>
+                            <p className="text-xs text-muted-foreground">Cliente</p>
+                        </div>
                         <NotificationsPanel />
                         <ChatPanel />
                         
@@ -137,11 +141,6 @@ export default function ClientDashboardLayout({
                                 </Button>
                             </DropdownMenuTrigger>
                             <DropdownMenuContent align="end" className="w-56">
-                                <DropdownMenuLabel>
-                                    <p className="font-semibold">{userData?.fullName || user?.displayName}</p>
-                                    <p className="text-xs text-muted-foreground font-normal">Cliente</p>
-                                </DropdownMenuLabel>
-                                <DropdownMenuSeparator />
                                 <DropdownMenuItem onClick={() => router.push('/dashboard/client/profile')}>
                                     Mi Perfil
                                 </DropdownMenuItem>
@@ -153,6 +152,7 @@ export default function ClientDashboardLayout({
                                     <Bell className="mr-2 h-4 w-4" />
                                     Notificaciones
                                 </DropdownMenuItem>
+                                <DropdownMenuSeparator />
                                 <DropdownMenuItem onClick={handleLogout} className="text-destructive">
                                 <LogOut className="mr-2 h-4 w-4" />
                                 <span>Cerrar Sesión</span>
