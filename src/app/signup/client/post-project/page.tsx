@@ -2,7 +2,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
 import * as z from 'zod';
@@ -27,7 +27,7 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { Progress } from '@/components/ui/progress';
-import { useState } from 'react';
+import { useState, Suspense } from 'react';
 import { Badge } from '@/components/ui/badge';
 import { useToast } from '@/hooks/use-toast';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
@@ -52,10 +52,13 @@ const formSchema = z.object({
 
 type FormData = z.infer<typeof formSchema>;
 
-export default function ClientPostProjectPage() {
+function PostProjectForm() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const { toast } = useToast();
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const category = searchParams.get('category');
+
   const form = useForm<FormData>({
     resolver: zodResolver(formSchema),
     defaultValues: {
@@ -102,6 +105,7 @@ export default function ClientPostProjectPage() {
     try {
         await addDoc(collection(db, "projects"), {
             ...data,
+            category,
             clientId: user.uid,
             createdAt: serverTimestamp(),
             status: 'open',
@@ -207,7 +211,7 @@ export default function ClientPostProjectPage() {
                   Presiona Enter o haz clic en Agregar para añadir una habilidad.
                 </FormDescription>
                 <div className="mt-2 flex flex-wrap gap-2">
-                  {field.value.map((skill) => (
+                  {form.getValues('skills').map((skill) => (
                     <Badge key={skill} variant="secondary" className="text-base">
                       {skill}
                       <button
@@ -327,4 +331,12 @@ export default function ClientPostProjectPage() {
       </Form>
     </div>
   );
+}
+
+export default function ClientPostProjectPage() {
+  return (
+    <Suspense fallback={<div>Cargando...</div>}>
+      <PostProjectForm />
+    </Suspense>
+  )
 }

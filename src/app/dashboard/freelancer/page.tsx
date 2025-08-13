@@ -26,6 +26,7 @@ interface Project {
   budget_type: 'fixed' | 'hourly';
   budget_amount: number;
   skills: string[];
+  category: string;
   createdAt: Timestamp;
   clientId: string;
   clientName?: string; 
@@ -36,6 +37,17 @@ interface Client {
     uid: string;
     fullName: string;
 }
+
+const categoryMap: { [key: string]: string } = {
+  tech: 'Programación y Tecnología',
+  design: 'Diseño y Multimedia',
+  writing: 'Redacción y Traducción',
+  marketing: 'Marketing Digital y Ventas',
+  admin: 'Soporte Administrativo',
+  legal: 'Legal',
+  finance: 'Finanzas y Negocios',
+  engineering: 'Ingeniería y Arquitectura',
+};
 
 export default function FreelancerDashboardPage() {
   const router = useRouter();
@@ -192,6 +204,8 @@ export default function FreelancerDashboardPage() {
                     <CardTitle>{project.title}</CardTitle>
                     <CardDescription>
                       Publicado por <span className="font-semibold text-primary">{project.clientName}</span> - {formatDistanceToNow(project.createdAt.toDate(), { addSuffix: true, locale: es })}
+                      <br />
+                      Categoría: <span className="font-medium">{categoryMap[project.category] || 'Sin categoría'}</span>
                     </CardDescription>
                   </CardHeader>
                   <CardContent className="space-y-4">
