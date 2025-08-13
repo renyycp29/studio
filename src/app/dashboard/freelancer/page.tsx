@@ -74,7 +74,6 @@ export default function FreelancerDashboardPage() {
       try {
         const projectsQuery = query(
             collection(db, 'projects'), 
-            where('status', '==', 'open'),
             orderBy('createdAt', 'desc')
         );
         const querySnapshot = await getDocs(projectsQuery);
@@ -101,8 +100,10 @@ export default function FreelancerDashboardPage() {
             clientPhotoURL: clientPhotoURL,
           } as Project;
         }));
+        
+        const openProjects = projectsList.filter(p => p.status !== 'deleted');
+        setProjects(openProjects);
 
-        setProjects(projectsList);
       } catch (error) {
         console.error("Error fetching projects:", error);
       } finally {
