@@ -134,7 +134,7 @@ function MessagesContent() {
   }, [selectedConversation]);
   
    useEffect(() => {
-    messagesEndRef.current?.scrollIntoView({ behavior: 'auto' });
+    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [messages]);
 
 
@@ -213,137 +213,135 @@ function MessagesContent() {
   }
 
   return (
-    <Card className="h-full w-full border-0 rounded-none shadow-none flex overflow-hidden">
-        <div className="grid grid-cols-1 md:grid-cols-[300px_1fr] flex-1 min-h-0">
-            {/* Conversations List */}
-            <div className="col-span-1 border-r bg-muted/20 flex flex-col">
-                <ScrollArea className="flex-1">
-                <div className="p-2">
-                    {conversations.map(convo => {
-                    const otherMember = getOtherMemberInfo(convo);
-                    return (
-                        <button
-                        key={convo.id}
-                        onClick={() => handleSelectConversation(convo)}
-                        className={cn(
-                            'flex items-center gap-3 p-3 rounded-lg w-full text-left transition-colors',
-                            selectedConversation?.id === convo.id ? 'bg-accent' : 'hover:bg-accent/50'
-                        )}
-                        >
+    <Card className="h-full w-full border-0 rounded-none shadow-none grid grid-rows-1 md:grid-cols-[300px_1fr] overflow-hidden">
+        {/* Conversations List */}
+        <div className="col-span-1 border-r bg-muted/20 flex flex-col">
+            <ScrollArea className="flex-1">
+            <div className="p-2">
+                {conversations.map(convo => {
+                const otherMember = getOtherMemberInfo(convo);
+                return (
+                    <button
+                    key={convo.id}
+                    onClick={() => handleSelectConversation(convo)}
+                    className={cn(
+                        'flex items-center gap-3 p-3 rounded-lg w-full text-left transition-colors',
+                        selectedConversation?.id === convo.id ? 'bg-accent' : 'hover:bg-accent/50'
+                    )}
+                    >
+                    <Avatar className="h-10 w-10">
+                        <AvatarImage src={otherMember.photoURL} alt={otherMember.name} />
+                        <AvatarFallback>{getInitials(otherMember.name)}</AvatarFallback>
+                    </Avatar>
+                    <div className="flex-1 overflow-hidden">
+                        <p className="font-semibold truncate">{otherMember.name}</p>
+                        <p className="text-xs text-muted-foreground truncate">{convo.lastMessage}</p>
+                    </div>
+                    {convo.lastMessageAt && (
+                        <p className="text-xs text-muted-foreground whitespace-nowrap">
+                        {formatDistanceToNow(convo.lastMessageAt.toDate(), { addSuffix: true, locale: es })}
+                        </p>
+                    )}
+                    </button>
+                );
+                })}
+            </div>
+            </ScrollArea>
+        </div>
+        {/* Chat Window */}
+        <div className="col-span-1 flex flex-col min-h-0">
+            {selectedConversation && user ? (
+            <>
+                <div className="p-4 border-b flex items-center justify-between gap-3 bg-background">
+                    <div className="flex items-center gap-3">
                         <Avatar className="h-10 w-10">
-                            <AvatarImage src={otherMember.photoURL} alt={otherMember.name} />
-                            <AvatarFallback>{getInitials(otherMember.name)}</AvatarFallback>
+                            <AvatarImage src={getOtherMemberInfo(selectedConversation).photoURL} />
+                            <AvatarFallback>{getInitials(getOtherMemberInfo(selectedConversation).name)}</AvatarFallback>
                         </Avatar>
-                        <div className="flex-1 overflow-hidden">
-                            <p className="font-semibold truncate">{otherMember.name}</p>
-                            <p className="text-xs text-muted-foreground truncate">{convo.lastMessage}</p>
+                        <div>
+                            <p className="font-bold">{getOtherMemberInfo(selectedConversation).name}</p>
                         </div>
-                        {convo.lastMessageAt && (
-                            <p className="text-xs text-muted-foreground whitespace-nowrap">
-                            {formatDistanceToNow(convo.lastMessageAt.toDate(), { addSuffix: true, locale: es })}
-                            </p>
-                        )}
-                        </button>
-                    );
-                    })}
+                    </div>
+                    <AlertDialog>
+                        <DropdownMenu>
+                            <DropdownMenuTrigger asChild>
+                            <Button variant="ghost" size="icon">
+                                <MoreVertical className="h-5 w-5" />
+                            </Button>
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent>
+                            <AlertDialogTrigger asChild>
+                                <DropdownMenuItem className="text-destructive">
+                                    <Trash2 className="mr-2 h-4 w-4" />
+                                    Limpiar conversación
+                                </DropdownMenuItem>
+                            </AlertDialogTrigger>
+                            </DropdownMenuContent>
+                        </DropdownMenu>
+                        <AlertDialogContent>
+                            <AlertDialogHeader>
+                            <AlertDialogTitle>¿Estás seguro?</AlertDialogTitle>
+                            <AlertDialogDescription>
+                                Esta acción eliminará permanentemente todos los mensajes de esta conversación. No se puede deshacer.
+                            </AlertDialogDescription>
+                            </AlertDialogHeader>
+                            <AlertDialogFooter>
+                            <AlertDialogCancel>Cancelar</AlertDialogCancel>
+                            <AlertDialogAction onClick={handleClearChat} disabled={isClearing}>
+                                {isClearing && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                                Continuar
+                            </AlertDialogAction>
+                            </AlertDialogFooter>
+                        </AlertDialogContent>
+                    </AlertDialog>
+                </div>
+                <ScrollArea className="flex-1 bg-slate-50">
+                <div className="p-6 space-y-4">
+                    {messages.map((msg) => (
+                    <div
+                        key={msg.id}
+                        className={cn('flex items-end gap-2', {
+                        'justify-end': msg.senderId === user.uid,
+                        })}
+                    >
+                        {msg.senderId !== user.uid &&
+                        <Avatar className="h-8 w-8">
+                            <AvatarImage src={getOtherMemberInfo(selectedConversation).photoURL} />
+                            <AvatarFallback>{getInitials(getOtherMemberInfo(selectedConversation).name)}</AvatarFallback>
+                        </Avatar>
+                        }
+                        <div
+                        className={cn('rounded-lg p-3 max-w-xs lg:max-w-md shadow-sm', {
+                            'bg-primary text-primary-foreground': msg.senderId === user.uid,
+                            'bg-background': msg.senderId !== user.uid,
+                        })}
+                        >
+                        <p className="text-sm">{msg.text}</p>
+                        </div>
+                    </div>
+                    ))}
+                        <div ref={messagesEndRef} />
                 </div>
                 </ScrollArea>
-            </div>
-            {/* Chat Window */}
-            <div className="col-span-1 flex flex-col min-h-0">
-                {selectedConversation && user ? (
-                <>
-                    <div className="p-4 border-b flex items-center justify-between gap-3 bg-background">
-                        <div className="flex items-center gap-3">
-                            <Avatar className="h-10 w-10">
-                                <AvatarImage src={getOtherMemberInfo(selectedConversation).photoURL} />
-                                <AvatarFallback>{getInitials(getOtherMemberInfo(selectedConversation).name)}</AvatarFallback>
-                            </Avatar>
-                            <div>
-                                <p className="font-bold">{getOtherMemberInfo(selectedConversation).name}</p>
-                            </div>
-                        </div>
-                        <AlertDialog>
-                            <DropdownMenu>
-                                <DropdownMenuTrigger asChild>
-                                <Button variant="ghost" size="icon">
-                                    <MoreVertical className="h-5 w-5" />
-                                </Button>
-                                </DropdownMenuTrigger>
-                                <DropdownMenuContent>
-                                <AlertDialogTrigger asChild>
-                                    <DropdownMenuItem className="text-destructive">
-                                        <Trash2 className="mr-2 h-4 w-4" />
-                                        Limpiar conversación
-                                    </DropdownMenuItem>
-                                </AlertDialogTrigger>
-                                </DropdownMenuContent>
-                            </DropdownMenu>
-                            <AlertDialogContent>
-                                <AlertDialogHeader>
-                                <AlertDialogTitle>¿Estás seguro?</AlertDialogTitle>
-                                <AlertDialogDescription>
-                                    Esta acción eliminará permanentemente todos los mensajes de esta conversación. No se puede deshacer.
-                                </AlertDialogDescription>
-                                </AlertDialogHeader>
-                                <AlertDialogFooter>
-                                <AlertDialogCancel>Cancelar</AlertDialogCancel>
-                                <AlertDialogAction onClick={handleClearChat} disabled={isClearing}>
-                                    {isClearing && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                                    Continuar
-                                </AlertDialogAction>
-                                </AlertDialogFooter>
-                            </AlertDialogContent>
-                        </AlertDialog>
-                    </div>
-                    <ScrollArea className="flex-1 bg-slate-50">
-                    <div className="p-6 space-y-4">
-                        {messages.map((msg) => (
-                        <div
-                            key={msg.id}
-                            className={cn('flex items-end gap-2', {
-                            'justify-end': msg.senderId === user.uid,
-                            })}
-                        >
-                            {msg.senderId !== user.uid &&
-                            <Avatar className="h-8 w-8">
-                                <AvatarImage src={getOtherMemberInfo(selectedConversation).photoURL} />
-                                <AvatarFallback>{getInitials(getOtherMemberInfo(selectedConversation).name)}</AvatarFallback>
-                            </Avatar>
-                            }
-                            <div
-                            className={cn('rounded-lg p-3 max-w-xs lg:max-w-md shadow-sm', {
-                                'bg-primary text-primary-foreground': msg.senderId === user.uid,
-                                'bg-background': msg.senderId !== user.uid,
-                            })}
-                            >
-                            <p className="text-sm">{msg.text}</p>
-                            </div>
-                        </div>
-                        ))}
-                         <div ref={messagesEndRef} />
-                    </div>
-                    </ScrollArea>
-                    <div className="p-4 border-t bg-background">
-                    <form onSubmit={handleSendMessage} className="relative">
-                        <Input
-                        placeholder="Escribe un mensaje..."
-                        className="pr-12"
-                        value={newMessage}
-                        onChange={(e) => setNewMessage(e.target.value)}
-                        />
-                        <Button type="submit" size="icon" className="absolute right-1 top-1/2 -translate-y-1/2 h-8 w-8">
-                        <Send className="h-4 w-4" />
-                        </Button>
-                    </form>
-                    </div>
-                </>
-                ) : (
-                <div className="flex flex-1 items-center justify-center text-muted-foreground bg-slate-50">
-                    <p>{conversations.length > 0 ? "Selecciona una conversación para empezar a chatear." : "No tienes conversaciones."}</p>
+                <div className="p-4 border-t bg-background">
+                <form onSubmit={handleSendMessage} className="relative">
+                    <Input
+                    placeholder="Escribe un mensaje..."
+                    className="pr-12"
+                    value={newMessage}
+                    onChange={(e) => setNewMessage(e.target.value)}
+                    />
+                    <Button type="submit" size="icon" className="absolute right-1 top-1/2 -translate-y-1/2 h-8 w-8">
+                    <Send className="h-4 w-4" />
+                    </Button>
+                </form>
                 </div>
-                )}
+            </>
+            ) : (
+            <div className="flex flex-1 items-center justify-center text-muted-foreground bg-slate-50">
+                <p>{conversations.length > 0 ? "Selecciona una conversación para empezar a chatear." : "No tienes conversaciones."}</p>
             </div>
+            )}
         </div>
     </Card>
   );
