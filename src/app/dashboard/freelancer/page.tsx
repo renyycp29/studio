@@ -31,6 +31,7 @@ interface Project {
   clientId: string;
   clientName?: string; 
   clientPhotoURL?: string;
+  status: 'open' | 'in-progress' | 'completed' | 'deleted';
 }
 
 interface Client {
@@ -71,7 +72,11 @@ export default function FreelancerDashboardPage() {
   useEffect(() => {
     const fetchProjects = async () => {
       try {
-        const projectsQuery = query(collection(db, 'projects'), orderBy('createdAt', 'desc'));
+        const projectsQuery = query(
+            collection(db, 'projects'), 
+            where('status', '==', 'open'),
+            orderBy('createdAt', 'desc')
+        );
         const querySnapshot = await getDocs(projectsQuery);
         
         const projectsList = await Promise.all(querySnapshot.docs.map(async (projectDoc) => {
