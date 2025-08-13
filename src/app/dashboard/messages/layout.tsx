@@ -19,7 +19,7 @@ function DashboardHeader() {
                 <ArrowLeft className="h-4 w-4" />
             </Button>
             <div>
-                <h1 className="text-2xl font-bold">Mensajes</h1>
+                <h1 className="text-xl font-bold">Mensajes</h1>
                 <p className="text-muted-foreground text-sm">Comunícate directamente con clientes y freelancers.</p>
             </div>
         </div>
@@ -60,11 +60,13 @@ export default function MessagesLayout({
   const LayoutComponent = userRole === 'client' ? ClientDashboardLayout : FreelancerDashboardLayout;
 
   return (
-    <LayoutComponent>
-        <DashboardHeader />
-        <div className="flex-1 overflow-hidden flex flex-col">
-             {children}
-        </div>
-    </LayoutComponent>
+    <div className="h-screen">
+        <LayoutComponent>
+            <DashboardHeader />
+            <div className="flex-1 overflow-hidden flex flex-col">
+                {children}
+            </div>
+        </LayoutComponent>
+    </div>
   );
 }
