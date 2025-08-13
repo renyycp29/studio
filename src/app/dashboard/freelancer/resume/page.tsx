@@ -163,21 +163,30 @@ export default function ResumePage() {
                         <h3 className="text-xl font-bold uppercase tracking-wider text-gray-700">Redes</h3>
                         <div className="space-y-4 text-sm text-gray-600">
                             {profile.linkedin && (
-                                <div className="flex items-center gap-3">
-                                <Linkedin className="h-4 w-4 text-primary"/>
-                                <a href={profile.linkedin} target="_blank" rel="noopener noreferrer" className="hover:underline break-all">LinkedIn</a>
+                                <div>
+                                    <div className="flex items-center gap-3">
+                                        <Linkedin className="h-4 w-4 text-primary"/>
+                                        <span className="font-semibold">LinkedIn</span>
+                                    </div>
+                                    <a href={profile.linkedin} target="_blank" rel="noopener noreferrer" className="hover:underline break-all text-xs pl-7">{profile.linkedin}</a>
                                 </div>
                             )}
                              {profile.github && (
-                                <div className="flex items-center gap-3">
-                                <Github className="h-4 w-4 text-primary"/>
-                                <a href={profile.github} target="_blank" rel="noopener noreferrer" className="hover:underline break-all">GitHub</a>
+                                <div>
+                                    <div className="flex items-center gap-3">
+                                        <Github className="h-4 w-4 text-primary"/>
+                                        <span className="font-semibold">GitHub</span>
+                                    </div>
+                                    <a href={profile.github} target="_blank" rel="noopener noreferrer" className="hover:underline break-all text-xs pl-7">{profile.github}</a>
                                 </div>
                             )}
                              {profile.personalPage && (
-                                <div className="flex items-center gap-3">
-                                <ExternalLink className="h-4 w-4 text-primary"/>
-                                <a href={profile.personalPage} target="_blank" rel="noopener noreferrer" className="hover:underline break-all">Página Web</a>
+                                <div>
+                                    <div className="flex items-center gap-3">
+                                        <ExternalLink className="h-4 w-4 text-primary"/>
+                                        <span className="font-semibold">Página Web</span>
+                                    </div>
+                                    <a href={profile.personalPage} target="_blank" rel="noopener noreferrer" className="hover:underline break-all text-xs pl-7">{profile.personalPage}</a>
                                 </div>
                             )}
                         </div>
