@@ -14,12 +14,12 @@ import { Button } from '@/components/ui/button';
 function DashboardHeader() {
     const router = useRouter();
     return (
-        <div className="flex items-center gap-4 mb-4">
-            <Button variant="outline" size="icon" onClick={() => router.back()}>
+        <div className="flex items-center gap-4 p-4 border-b">
+            <Button variant="outline" size="icon" onClick={() => router.back()} className="flex-shrink-0">
                 <ArrowLeft className="h-4 w-4" />
             </Button>
             <div>
-                <h1 className="text-xl font-bold">Mensajes</h1>
+                <h1 className="text-lg font-bold">Mensajes</h1>
                 <p className="text-muted-foreground text-sm">Comunícate directamente con clientes y freelancers.</p>
             </div>
         </div>
@@ -60,13 +60,13 @@ export default function MessagesLayout({
   const LayoutComponent = userRole === 'client' ? ClientDashboardLayout : FreelancerDashboardLayout;
 
   return (
-    <div className="h-screen">
-        <LayoutComponent>
-            <DashboardHeader />
-            <div className="flex-1 overflow-hidden flex flex-col">
-                {children}
-            </div>
-        </LayoutComponent>
-    </div>
+    <LayoutComponent>
+       <div className="flex flex-col h-full flex-1">
+          <DashboardHeader />
+          <div className="flex-1 overflow-hidden">
+            {children}
+          </div>
+       </div>
+    </LayoutComponent>
   );
 }
