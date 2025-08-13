@@ -41,6 +41,7 @@ import { addDoc, collection, serverTimestamp } from 'firebase/firestore';
 
 const formSchema = z.object({
   title: z.string().min(10, 'El título debe tener al menos 10 caracteres.'),
+  category: z.string().min(1, 'Debes seleccionar una categoría.'),
   description: z.string().min(30, 'La descripción debe tener al menos 30 caracteres.'),
   skills: z.array(z.string()).min(1, 'Debes agregar al menos una habilidad.'),
   budget_type: z.enum(['fixed', 'hourly']),
@@ -52,17 +53,29 @@ const formSchema = z.object({
 
 type FormData = z.infer<typeof formSchema>;
 
+const categories = [
+  { id: 'tech', name: 'Programación y Tecnología' },
+  { id: 'design', name: 'Diseño y Multimedia' },
+  { id: 'writing', name: 'Redacción y Traducción' },
+  { id: 'marketing', name: 'Marketing Digital y Ventas' },
+  { id: 'admin', name: 'Soporte Administrativo' },
+  { id: 'legal', name: 'Legal' },
+  { id: 'finance', name: 'Finanzas y Negocios' },
+  { id: 'engineering', name: 'Ingeniería y Arquitectura' },
+];
+
 function PostProjectForm() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const { toast } = useToast();
   const router = useRouter();
   const searchParams = useSearchParams();
-  const category = searchParams.get('category');
+  const initialCategory = searchParams.get('category');
 
   const form = useForm<FormData>({
     resolver: zodResolver(formSchema),
     defaultValues: {
       title: '',
+      category: initialCategory || '',
       description: '',
       skills: [],
       budget_type: 'fixed',
@@ -105,7 +118,6 @@ function PostProjectForm() {
     try {
         await addDoc(collection(db, "projects"), {
             ...data,
-            category,
             clientId: user.uid,
             createdAt: serverTimestamp(),
             status: 'open',
@@ -132,7 +144,7 @@ function PostProjectForm() {
     <div className="container mx-auto max-w-4xl py-12">
       <div className="mb-8">
         <Link
-          href={`/signup/client/category?category=${category || ''}`}
+          href={`/signup/client/category`}
           className="inline-flex items-center text-sm font-medium text-primary hover:underline"
         >
           <ArrowLeft className="mr-2 h-4 w-4" />
@@ -162,6 +174,29 @@ function PostProjectForm() {
                 <FormControl>
                   <Input placeholder="Ej: Desarrollo de una tienda online con Shopify" {...field} />
                 </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+
+          <FormField
+            control={form.control}
+            name="category"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel className="text-xl font-bold">Categoría del proyecto</FormLabel>
+                 <Select onValueChange={field.onChange} defaultValue={field.value} value={field.value}>
+                  <FormControl>
+                    <SelectTrigger>
+                      <SelectValue placeholder="Selecciona una categoría para tu proyecto" />
+                    </SelectTrigger>
+                  </FormControl>
+                  <SelectContent>
+                    {categories.map((cat) => (
+                      <SelectItem key={cat.id} value={cat.id}>{cat.name}</SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
                 <FormMessage />
               </FormItem>
             )}
