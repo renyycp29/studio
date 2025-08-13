@@ -8,7 +8,7 @@ import { auth } from "@/lib/firebase";
 import { useToast } from "@/hooks/use-toast";
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
-import { Search, Bell, MessageSquare, UserCircle, LogOut, ChevronDown, FileText } from 'lucide-react';
+import { Search, Bell, MessageSquare, UserCircle, LogOut, ChevronDown, FileText, BarChart2 } from 'lucide-react';
 import { Logo } from '@/components/icons';
 import {
   DropdownMenu,
@@ -92,7 +92,7 @@ export default function ClientDashboardLayout({
                             
                             <DropdownMenu>
                                 <DropdownMenuTrigger asChild>
-                                    <Button variant="ghost" className={`flex items-center gap-1 ${pathname.startsWith('/dashboard/client/finances') ? 'text-primary' : 'text-muted-foreground'}`}>
+                                    <Button variant="ghost" className={`flex items-center gap-1 ${pathname.startsWith('/dashboard/client/invoices') || pathname.startsWith('/dashboard/client/reports') ? 'text-primary' : 'text-muted-foreground'}`}>
                                         Finanzas
                                         <ChevronDown className="h-4 w-4" />
                                     </Button>
@@ -101,6 +101,10 @@ export default function ClientDashboardLayout({
                                     <DropdownMenuItem onClick={() => router.push('/dashboard/client/invoices')}>
                                         <FileText className="mr-2 h-4 w-4" />
                                         Facturación
+                                    </DropdownMenuItem>
+                                     <DropdownMenuItem onClick={() => router.push('/dashboard/client/reports')}>
+                                        <BarChart2 className="mr-2 h-4 w-4" />
+                                        Reportes
                                     </DropdownMenuItem>
                                 </DropdownMenuContent>
                             </DropdownMenu>
@@ -154,5 +158,3 @@ export default function ClientDashboardLayout({
     </div>
   );
 }
-
-    

@@ -3,8 +3,8 @@
 
 import { useEffect, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
-import { collection, query, where, getDocs, doc, updateDoc, addDoc, serverTimestamp, Timestamp, writeBatch } from 'firebase/firestore';
-import { db } from '@/lib/firebase';
+import { collection, query, where, getDocs, doc, updateDoc, getDoc, serverTimestamp, writeBatch } from 'firebase/firestore';
+import { db, auth } from '@/lib/firebase';
 import { Loader2, ArrowLeft, Check, X as XIcon, User } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -12,6 +12,7 @@ import Link from 'next/link';
 import { useToast } from '@/hooks/use-toast';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
+import type { User as FirebaseUser } from 'firebase/auth';
 
 interface Proposal {
     id: string;
@@ -35,10 +36,18 @@ const timelineUnitMap = {
 export default function ViewProposalsPage() {
     const [proposals, setProposals] = useState<Proposal[]>([]);
     const [loading, setLoading] = useState(true);
+    const [user, setUser] = useState<FirebaseUser | null>(null);
     const params = useParams();
     const router = useRouter();
     const { toast } = useToast();
     const projectId = params.projectId as string;
+
+    useEffect(() => {
+        const unsubscribe = auth.onAuthStateChanged((currentUser) => {
+            setUser(currentUser);
+        });
+        return () => unsubscribe();
+    }, []);
 
     useEffect(() => {
         if (projectId) {
@@ -63,6 +72,10 @@ export default function ViewProposalsPage() {
     }, [projectId, toast]);
     
     const handleAcceptProposal = async (proposal: Proposal) => {
+        if (!user) {
+            toast({ title: "Error", description: "Debes iniciar sesión para aceptar una propuesta.", variant: "destructive" });
+            return;
+        }
         const batch = writeBatch(db);
 
         try {
@@ -81,6 +94,7 @@ export default function ViewProposalsPage() {
             const invoiceRef = doc(collection(db, 'invoices'));
             batch.set(invoiceRef, {
                 clientId: proposal.clientId,
+                clientName: user.displayName,
                 freelancerId: proposal.freelancerId,
                 freelancerName: proposal.freelancerName,
                 projectId: projectId,
@@ -94,8 +108,12 @@ export default function ViewProposalsPage() {
             // 3. Update proposal status
             const proposalRef = doc(db, 'proposals', proposal.id);
             batch.update(proposalRef, { status: 'aceptada' });
+            
+            // 4. Update the project status to indicate it has an accepted proposal
+            const projectRef = doc(db, 'projects', projectId);
+            batch.update(projectRef, { status: 'in-progress' });
 
-            // 4. Create notification for the freelancer
+            // 5. Create notification for the freelancer
             const notificationRef = doc(collection(db, 'notifications'));
             batch.set(notificationRef, {
                 userId: proposal.freelancerId,
@@ -105,10 +123,10 @@ export default function ViewProposalsPage() {
                 createdAt: serverTimestamp()
             });
 
-            // 5. Commit all writes together
+            // 6. Commit all writes together
             await batch.commit();
             
-            // 6. Update UI
+            // 7. Update UI
             setProposals(proposals.map(p => p.id === proposal.id ? { ...p, status: 'aceptada' } : p));
             
             toast({ title: "¡Propuesta Aceptada!", description: `Se ha creado un contrato y una factura para ${proposal.freelancerName}.` });

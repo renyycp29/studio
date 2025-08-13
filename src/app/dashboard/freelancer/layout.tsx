@@ -8,7 +8,7 @@ import { auth } from "@/lib/firebase";
 import { useToast } from "@/hooks/use-toast";
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
-import { Search, Bell, MessageSquare, UserCircle, LogOut, ChevronDown, User, Users } from 'lucide-react';
+import { Search, Bell, MessageSquare, UserCircle, LogOut, ChevronDown, User, Users, FileText, BarChart2 } from 'lucide-react';
 import { Logo } from '@/components/icons';
 import {
   DropdownMenu,
@@ -77,14 +77,20 @@ export default function FreelancerDashboardLayout({
                             
                             <DropdownMenu>
                                 <DropdownMenuTrigger asChild>
-                                    <Button variant="ghost" className={`flex items-center gap-1 ${pathname.startsWith('/dashboard/freelancer/finances') ? 'text-primary' : 'text-muted-foreground'}`}>
+                                    <Button variant="ghost" className={`flex items-center gap-1 ${pathname.startsWith('/dashboard/freelancer/invoices') || pathname.startsWith('/dashboard/freelancer/reports') ? 'text-primary' : 'text-muted-foreground'}`}>
                                         Mis finanzas
                                         <ChevronDown className="h-4 w-4" />
                                     </Button>
                                 </DropdownMenuTrigger>
                                 <DropdownMenuContent>
-                                    <DropdownMenuItem onClick={() => router.push('/dashboard/freelancer/invoices')}>Facturación</DropdownMenuItem>
-                                    <DropdownMenuItem onClick={() => router.push('/dashboard/freelancer/reports')}>Reportes</DropdownMenuItem>
+                                    <DropdownMenuItem onClick={() => router.push('/dashboard/freelancer/invoices')}>
+                                       <FileText className="mr-2 h-4 w-4" />
+                                       Facturación
+                                    </DropdownMenuItem>
+                                    <DropdownMenuItem onClick={() => router.push('/dashboard/freelancer/reports')}>
+                                        <BarChart2 className="mr-2 h-4 w-4" />
+                                        Reportes
+                                    </DropdownMenuItem>
                                     <DropdownMenuItem onClick={() => router.push('/dashboard/freelancer/clients')}>
                                         <Users className="mr-2 h-4 w-4" />
                                         Mis Clientes
@@ -142,5 +148,3 @@ export default function FreelancerDashboardLayout({
     </div>
   );
 }
-
-    
