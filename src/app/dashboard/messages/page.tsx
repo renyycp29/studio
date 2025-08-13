@@ -115,7 +115,7 @@ function MessagesContent() {
 
 
   useEffect(() => {
-    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' });
+    messagesEndRef.current?.scrollIntoView({ behavior: 'auto', block: 'end' });
   }, [messages]);
 
   const handleSendMessage = async (e: React.FormEvent) => {
@@ -168,10 +168,10 @@ function MessagesContent() {
 
   return (
     <Card className="flex-1 w-full flex overflow-hidden">
-      <CardContent className="p-0 h-full flex-1 flex">
-        <div className="grid grid-cols-1 md:grid-cols-3 h-full flex-1">
+      <CardContent className="p-0 flex-1 flex">
+        <div className="grid grid-cols-1 md:grid-cols-[300px_1fr] h-full flex-1">
           {/* Conversations List */}
-          <div className="col-span-1 border-r bg-muted/20 flex flex-col">
+          <div className="col-span-1 border-r bg-muted/20 flex flex-col h-full">
             <div className="p-4 border-b">
               <h2 className="text-xl font-bold">Conversaciones</h2>
             </div>
@@ -208,7 +208,7 @@ function MessagesContent() {
             </ScrollArea>
           </div>
           {/* Chat Window */}
-          <div className="col-span-2 flex flex-col h-full">
+          <div className="col-span-1 flex flex-col h-full bg-slate-50">
             {selectedConversation && user ? (
               <>
                 <div className="p-4 border-b flex items-center gap-3 bg-background">
@@ -220,7 +220,7 @@ function MessagesContent() {
                     <p className="font-bold">{getOtherMemberInfo(selectedConversation).name}</p>
                   </div>
                 </div>
-                <ScrollArea className="flex-1 bg-slate-50">
+                <ScrollArea className="flex-1">
                   <div className="p-6 space-y-4">
                     {messages.map((msg) => (
                       <div

@@ -14,13 +14,13 @@ import { Button } from '@/components/ui/button';
 function DashboardHeader() {
     const router = useRouter();
     return (
-        <div className="flex items-center gap-4 mb-8">
+        <div className="flex items-center gap-4 mb-4">
             <Button variant="outline" size="icon" onClick={() => router.back()}>
                 <ArrowLeft className="h-4 w-4" />
             </Button>
             <div>
-                <h1 className="text-3xl font-bold">Mensajes</h1>
-                <p className="text-muted-foreground">Comunícate directamente con clientes y freelancers.</p>
+                <h1 className="text-2xl font-bold">Mensajes</h1>
+                <p className="text-muted-foreground text-sm">Comunícate directamente con clientes y freelancers.</p>
             </div>
         </div>
     )
