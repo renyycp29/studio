@@ -25,6 +25,7 @@ import { ChatPanel } from '@/components/layout/ChatPanel';
 interface UserData {
     role?: string;
     fullName?: string;
+    tagline?: string;
 }
 
 export default function FreelancerDashboardLayout({
@@ -116,7 +117,7 @@ export default function FreelancerDashboardLayout({
                         {userData && (
                            <div className="hidden md:flex flex-col items-end text-sm">
                                <p className="font-semibold">{userData?.fullName || user?.displayName}</p>
-                               <p className="text-xs text-muted-foreground">{userData?.role}</p>
+                               <p className="text-xs text-muted-foreground">{userData?.tagline}</p>
                            </div>
                         )}
                          <NotificationsPanel />
