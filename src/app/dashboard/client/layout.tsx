@@ -9,7 +9,7 @@ import { doc, getDoc } from 'firebase/firestore';
 import { useToast } from "@/hooks/use-toast";
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
-import { Bell, MessageSquare, UserCircle, LogOut, ChevronDown, FileText, BarChart2 } from 'lucide-react';
+import { Bell, MessageSquare, UserCircle, LogOut, ChevronDown, FileText, BarChart2, Trash2 } from 'lucide-react';
 import { Logo } from '@/components/icons';
 import {
   DropdownMenu,
@@ -104,6 +104,10 @@ export default function ClientDashboardLayout({
                             </DropdownMenu>
 
                             <Link href="/dashboard/client/projects" className={`px-3 py-2 rounded-md ${isLinkActive('/dashboard/client/projects') ? 'text-primary bg-accent' : 'text-muted-foreground hover:text-primary hover:bg-accent'}`}>Mis proyectos</Link>
+                            <Link href="/dashboard/client/projects/deleted" className={`px-3 py-2 rounded-md flex items-center gap-2 ${isLinkActive('/dashboard/client/projects/deleted') ? 'text-primary bg-accent' : 'text-muted-foreground hover:text-primary hover:bg-accent'}`}>
+                                <Trash2 className="h-4 w-4"/>
+                                Eliminados
+                            </Link>
                             
                             <DropdownMenu>
                                 <DropdownMenuTrigger asChild>

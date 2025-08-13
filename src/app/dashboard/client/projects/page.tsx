@@ -4,7 +4,7 @@
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { auth, db } from '@/lib/firebase';
-import { collection, query, where, getDocs, Timestamp, doc, deleteDoc, writeBatch } from 'firebase/firestore';
+import { collection, query, where, getDocs, Timestamp, doc, deleteDoc, writeBatch, updateDoc } from 'firebase/firestore';
 import { onAuthStateChanged, type User } from 'firebase/auth';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -38,6 +38,7 @@ interface Project {
   budget_amount: number;
   category: string;
   createdAt: Timestamp;
+  status: 'open' | 'in-progress' | 'completed' | 'deleted';
 }
 
 const categoryMap: { [key: string]: string } = {
@@ -73,11 +74,15 @@ export default function ClientProjectsPage() {
 
   const fetchProjects = async (currentUser: User) => {
     try {
-        const q = query(collection(db, 'projects'), where('clientId', '==', currentUser.uid));
+        const q = query(
+          collection(db, 'projects'), 
+          where('clientId', '==', currentUser.uid),
+          where('status', '!=', 'deleted')
+        );
         const querySnapshot = await getDocs(q);
         const userProjects: Project[] = [];
         querySnapshot.forEach((doc) => {
-        userProjects.push({ id: doc.id, ...doc.data() } as Project);
+          userProjects.push({ id: doc.id, ...doc.data() } as Project);
         });
         setProjects(userProjects);
     } catch (error) {
@@ -89,25 +94,16 @@ export default function ClientProjectsPage() {
 
   const handleDeleteProject = async (projectId: string) => {
     try {
-      // First, delete all proposals associated with the project
-      const proposalsQuery = query(collection(db, 'proposals'), where('projectId', '==', projectId));
-      const proposalsSnapshot = await getDocs(proposalsQuery);
-      const batch = writeBatch(db);
-      proposalsSnapshot.forEach(doc => {
-        batch.delete(doc.ref);
-      });
-      await batch.commit();
-
-      // Then, delete the project itself
-      await deleteDoc(doc(db, 'projects', projectId));
+      const projectRef = doc(db, 'projects', projectId);
+      await updateDoc(projectRef, { status: 'deleted' });
       
       setProjects(projects.filter(p => p.id !== projectId));
       toast({
-        title: "Proyecto eliminado",
-        description: "El proyecto y todas sus propuestas han sido eliminados.",
+        title: "Proyecto movido a la papelera",
+        description: "Puedes restaurarlo desde la sección 'Eliminados'.",
       });
     } catch(error) {
-      console.error("Error deleting project:", error);
+      console.error("Error soft deleting project:", error);
       toast({
         title: "Error",
         description: "No se pudo eliminar el proyecto.",
@@ -209,7 +205,7 @@ export default function ClientProjectsPage() {
                           <AlertDialogHeader>
                           <AlertDialogTitle>¿Estás seguro de que quieres eliminar este proyecto?</AlertDialogTitle>
                           <AlertDialogDescription>
-                              Esta acción no se puede deshacer. Se eliminará el proyecto y todas las propuestas asociadas permanentemente.
+                              Esta acción no se puede deshacer. El proyecto se moverá a la papelera.
                           </AlertDialogDescription>
                           </AlertDialogHeader>
                           <AlertDialogFooter>
