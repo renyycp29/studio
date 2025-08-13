@@ -115,7 +115,7 @@ function MessagesContent() {
 
 
   useEffect(() => {
-    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' });
   }, [messages]);
 
   const handleSendMessage = async (e: React.FormEvent) => {
@@ -167,9 +167,9 @@ function MessagesContent() {
   }
 
   return (
-    <Card className="flex-1 w-full">
-    <CardContent className="p-0 h-full">
-        <div className="grid grid-cols-1 md:grid-cols-3 h-full">
+    <Card className="flex-1 w-full flex flex-col">
+    <CardContent className="p-0 h-full flex-1 flex">
+        <div className="grid grid-cols-1 md:grid-cols-3 h-full flex-1">
             {/* Conversations List */}
             <div className="col-span-1 border-r bg-muted/20 flex flex-col">
                 <div className="p-4 border-b">
