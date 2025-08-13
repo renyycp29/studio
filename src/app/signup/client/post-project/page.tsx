@@ -129,10 +129,10 @@ function PostProjectForm() {
   };
 
   return (
-    <div className="container mx-auto max-w-4xl">
+    <div className="container mx-auto max-w-4xl py-12">
       <div className="mb-8">
         <Link
-          href="/signup/client/category"
+          href={`/signup/client/category?category=${category || ''}`}
           className="inline-flex items-center text-sm font-medium text-primary hover:underline"
         >
           <ArrowLeft className="mr-2 h-4 w-4" />
@@ -335,7 +335,7 @@ function PostProjectForm() {
 
 export default function ClientPostProjectPage() {
   return (
-    <Suspense fallback={<div>Cargando...</div>}>
+    <Suspense fallback={<div className="flex h-full items-center justify-center"><Loader2 className="h-16 w-16 animate-spin text-primary"/></div>}>
       <PostProjectForm />
     </Suspense>
   )
