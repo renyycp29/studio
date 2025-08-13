@@ -62,6 +62,8 @@ function MessagesContent() {
   const searchParams = useSearchParams();
   const conversationIdFromUrl = searchParams.get('conversationId');
   const { toast } = useToast();
+  const messagesEndRef = useRef<HTMLDivElement>(null);
+
 
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
@@ -130,6 +132,11 @@ function MessagesContent() {
         return () => unsubscribe();
     }
   }, [selectedConversation]);
+  
+   useEffect(() => {
+    messagesEndRef.current?.scrollIntoView({ behavior: 'auto' });
+  }, [messages]);
+
 
   const handleSendMessage = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -314,6 +321,7 @@ function MessagesContent() {
                             </div>
                         </div>
                         ))}
+                         <div ref={messagesEndRef} />
                     </div>
                     </ScrollArea>
                     <div className="p-4 border-t bg-background">
@@ -348,5 +356,3 @@ export default function MessagesPage() {
     </Suspense>
   );
 }
-
-    
