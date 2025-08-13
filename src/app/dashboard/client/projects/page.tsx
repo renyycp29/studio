@@ -77,7 +77,7 @@ export default function ClientProjectsPage() {
         const q = query(
           collection(db, 'projects'), 
           where('clientId', '==', currentUser.uid),
-          where('status', '!=', 'deleted')
+          where('status', 'in', ['open', 'in-progress', 'completed'])
         );
         const querySnapshot = await getDocs(q);
         const userProjects: Project[] = [];

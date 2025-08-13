@@ -29,7 +29,7 @@
         },
         {
           "fieldPath": "status",
-          "order": "ASCENDING"
+          "arrayConfig": "CONTAINS"
         }
       ]
     }
