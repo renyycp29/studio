@@ -9,7 +9,7 @@ import { doc, getDoc } from 'firebase/firestore';
 import { useToast } from "@/hooks/use-toast";
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
-import { Search, Bell, MessageSquare, UserCircle, LogOut, ChevronDown, FileText, BarChart2 } from 'lucide-react';
+import { Bell, MessageSquare, UserCircle, LogOut, ChevronDown, FileText, BarChart2 } from 'lucide-react';
 import { Logo } from '@/components/icons';
 import {
   DropdownMenu,

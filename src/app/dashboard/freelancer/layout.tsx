@@ -125,7 +125,7 @@ export default function FreelancerDashboardLayout({
                             <DropdownMenuContent align="end" className="w-56">
                                 <DropdownMenuLabel>
                                     <p className="font-semibold">{userData?.fullName || user?.displayName}</p>
-                                    <p className="text-xs text-muted-foreground font-normal capitalize">{userData?.role || 'Freelancer'}</p>
+                                    <p className="text-xs text-muted-foreground font-normal">{userData?.role}</p>
                                 </DropdownMenuLabel>
                                 <DropdownMenuSeparator />
                                 <DropdownMenuItem onClick={() => router.push('/dashboard/freelancer/profile')}>
