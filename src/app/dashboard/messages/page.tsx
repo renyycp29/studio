@@ -3,7 +3,7 @@
 
 import { useState, useEffect, useRef, Suspense } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { collection, query, where, onSnapshot, orderBy, addDoc, serverTimestamp, doc, updateDoc, getDocs, writeBatch, deleteDoc } from 'firebase/firestore';
+import { collection, query, where, onSnapshot, orderBy, addDoc, serverTimestamp, doc, updateDoc, getDocs, writeBatch } from 'firebase/firestore';
 import { onAuthStateChanged, type User } from 'firebase/auth';
 import { auth, db } from '@/lib/firebase';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -30,7 +30,6 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
-  AlertDialogTrigger,
 } from '@/components/ui/alert-dialog';
 import { useToast } from '@/hooks/use-toast';
 
@@ -62,7 +61,7 @@ function MessagesContent() {
   const searchParams = useSearchParams();
   const conversationIdFromUrl = searchParams.get('conversationId');
   const { toast } = useToast();
-  const messagesEndRef = useRef<HTMLDivElement>(null);
+  const messagesContainerRef = useRef<HTMLDivElement>(null);
 
 
   useEffect(() => {
@@ -134,7 +133,9 @@ function MessagesContent() {
   }, [selectedConversation]);
   
    useEffect(() => {
-    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+    if (messagesContainerRef.current) {
+        messagesContainerRef.current.scrollTop = messagesContainerRef.current.scrollHeight;
+    }
   }, [messages]);
 
 
@@ -252,6 +253,7 @@ function MessagesContent() {
         <div className="col-span-1 flex flex-col min-h-0">
             {selectedConversation && user ? (
             <>
+                {/* Header del chat */}
                 <div className="p-4 border-b flex items-center justify-between gap-3 bg-background">
                     <div className="flex items-center gap-3">
                         <Avatar className="h-10 w-10">
@@ -262,7 +264,7 @@ function MessagesContent() {
                             <p className="font-bold">{getOtherMemberInfo(selectedConversation).name}</p>
                         </div>
                     </div>
-                    <AlertDialog>
+                     <AlertDialog>
                         <DropdownMenu>
                             <DropdownMenuTrigger asChild>
                             <Button variant="ghost" size="icon">
@@ -270,15 +272,15 @@ function MessagesContent() {
                             </Button>
                             </DropdownMenuTrigger>
                             <DropdownMenuContent>
-                            <AlertDialogTrigger asChild>
+                             <AlertDialogTrigger asChild>
                                 <DropdownMenuItem className="text-destructive">
                                     <Trash2 className="mr-2 h-4 w-4" />
                                     Limpiar conversación
                                 </DropdownMenuItem>
-                            </AlertDialogTrigger>
+                             </AlertDialogTrigger>
                             </DropdownMenuContent>
                         </DropdownMenu>
-                        <AlertDialogContent>
+                         <AlertDialogContent>
                             <AlertDialogHeader>
                             <AlertDialogTitle>¿Estás seguro?</AlertDialogTitle>
                             <AlertDialogDescription>
@@ -295,8 +297,8 @@ function MessagesContent() {
                         </AlertDialogContent>
                     </AlertDialog>
                 </div>
-                <ScrollArea className="flex-1 bg-slate-50">
-                <div className="p-6 space-y-4">
+                {/* Mensajes con scroll */}
+                <div ref={messagesContainerRef} className="flex-1 overflow-y-auto p-6 space-y-4 bg-slate-50">
                     {messages.map((msg) => (
                     <div
                         key={msg.id}
@@ -320,9 +322,8 @@ function MessagesContent() {
                         </div>
                     </div>
                     ))}
-                        <div ref={messagesEndRef} />
                 </div>
-                </ScrollArea>
+                {/* Input */}
                 <div className="p-4 border-t bg-background">
                 <form onSubmit={handleSendMessage} className="relative">
                     <Input
