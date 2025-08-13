@@ -112,7 +112,6 @@ export default function ClientDashboardLayout({
                         </nav>
                     </div>
                      <div className="flex items-center gap-4">
-                        <Button variant="ghost" size="icon" className="text-muted-foreground"><Search className="h-5 w-5"/></Button>
                         <NotificationsPanel />
                         <ChatPanel />
                         
