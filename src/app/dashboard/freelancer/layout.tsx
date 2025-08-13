@@ -4,11 +4,12 @@
 import { useState, useEffect } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import { onAuthStateChanged, signOut, type User as FirebaseUser } from "firebase/auth";
-import { auth } from "@/lib/firebase";
+import { auth, db } from "@/lib/firebase";
+import { doc, getDoc } from 'firebase/firestore';
 import { useToast } from "@/hooks/use-toast";
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
-import { Search, Bell, MessageSquare, UserCircle, LogOut, ChevronDown, User, Users, FileText, BarChart2 } from 'lucide-react';
+import { Bell, MessageSquare, UserCircle, LogOut, ChevronDown, User, Users, FileText, BarChart2 } from 'lucide-react';
 import { Logo } from '@/components/icons';
 import {
   DropdownMenu,
@@ -21,6 +22,11 @@ import {
 import { NotificationsPanel } from '@/components/layout/NotificationsPanel';
 import { ChatPanel } from '@/components/layout/ChatPanel';
 
+interface UserData {
+    role?: string;
+    fullName?: string;
+}
+
 export default function FreelancerDashboardLayout({
   children,
 }: {
@@ -30,11 +36,17 @@ export default function FreelancerDashboardLayout({
   const router = useRouter();
   const { toast } = useToast();
   const [user, setUser] = useState<FirebaseUser | null>(null);
+  const [userData, setUserData] = useState<UserData | null>(null);
 
   useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
+    const unsubscribe = onAuthStateChanged(auth, async (currentUser) => {
       if(currentUser) {
         setUser(currentUser);
+        const userDocRef = doc(db, 'users', currentUser.uid);
+        const userDoc = await getDoc(userDocRef);
+        if (userDoc.exists()) {
+            setUserData(userDoc.data() as UserData);
+        }
       } else {
         router.push('/login');
       }
@@ -111,7 +123,10 @@ export default function FreelancerDashboardLayout({
                                 </Button>
                             </DropdownMenuTrigger>
                             <DropdownMenuContent align="end" className="w-56">
-                                <DropdownMenuLabel>{user?.displayName || user?.email}</DropdownMenuLabel>
+                                <DropdownMenuLabel>
+                                    <p className="font-semibold">{userData?.fullName || user?.displayName}</p>
+                                    <p className="text-xs text-muted-foreground font-normal capitalize">{userData?.role || 'Freelancer'}</p>
+                                </DropdownMenuLabel>
                                 <DropdownMenuSeparator />
                                 <DropdownMenuItem onClick={() => router.push('/dashboard/freelancer/profile')}>
                                     <User className="mr-2 h-4 w-4" />
