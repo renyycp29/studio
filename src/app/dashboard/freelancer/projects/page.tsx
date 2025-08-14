@@ -9,7 +9,7 @@ import { auth, db } from '@/lib/firebase';
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { MoreHorizontal, Loader2, CheckCircle } from "lucide-react";
+import { MoreHorizontal, Loader2, CheckCircle, XCircle } from "lucide-react";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -24,7 +24,7 @@ interface Contract {
   projectTitle: string;
   clientName: string;
   agreedAmount: number;
-  status: 'active' | 'completed' | 'cancelled';
+  status: 'active' | 'completed' | 'cancelled' | 'pending-client-approval' | 'in-dispute';
   clientId: string;
   projectId: string;
   createdAt: Timestamp;
@@ -34,12 +34,16 @@ const statusVariant: { [key: string]: "default" | "secondary" | "destructive" | 
     active: "default",
     completed: "secondary",
     cancelled: "destructive",
+    'pending-client-approval': 'outline',
+    'in-dispute': 'destructive'
 }
 
 const statusText: { [key: string]: string } = {
     active: "Activo",
     completed: "Completado",
     cancelled: "Cancelado",
+    'pending-client-approval': 'Pendiente de aprobación',
+    'in-dispute': 'En disputa',
 }
 
 export default function FreelancerProjectsPage() {
@@ -79,36 +83,30 @@ export default function FreelancerProjectsPage() {
     return () => unsubscribe();
   }, [router, toast]);
   
-  const handleMarkAsCompleted = async (contract: Contract) => {
+  const handleUpdateStatus = async (contract: Contract, newStatus: Contract['status'], notificationTitle: string, notificationDescription: string) => {
     const batch = writeBatch(db);
     
     try {
-        // 1. Update contract status
         const contractRef = doc(db, 'contracts', contract.id);
-        batch.update(contractRef, { status: 'completed' });
+        batch.update(contractRef, { status: newStatus });
 
-        // 2. Update project status
-        const projectRef = doc(db, 'projects', contract.projectId);
-        batch.update(projectRef, { status: 'completed' });
-
-        // 3. Create notification for the client
         const notificationRef = doc(collection(db, 'notifications'));
         batch.set(notificationRef, {
             userId: contract.clientId,
-            title: '¡Proyecto completado!',
-            description: `El freelancer ha marcado el proyecto "${contract.projectTitle}" como completado. Por favor, revisa el trabajo y libera el pago.`,
+            title: notificationTitle,
+            description: notificationDescription,
             read: false,
             createdAt: serverTimestamp()
         });
 
         await batch.commit();
 
-        setContracts(contracts.map(c => c.id === contract.id ? { ...c, status: 'completed' } : c));
-        toast({ title: "Proyecto completado", description: "El cliente ha sido notificado para que revise el trabajo." });
+        setContracts(contracts.map(c => c.id === contract.id ? { ...c, status: newStatus } : c));
+        toast({ title: "Estado del proyecto actualizado", description: "El cliente ha sido notificado." });
 
     } catch(error) {
-        console.error("Error marking project as completed:", error);
-        toast({ title: "Error", description: "No se pudo marcar el proyecto como completado.", variant: "destructive" });
+        console.error("Error updating project status:", error);
+        toast({ title: "Error", description: "No se pudo actualizar el estado del proyecto.", variant: "destructive" });
     }
   }
 
@@ -165,10 +163,16 @@ export default function FreelancerProjectsPage() {
                                         <DropdownMenuContent align="end">
                                             <DropdownMenuItem>Ver Detalles</DropdownMenuItem>
                                             {contract.status === 'active' && (
-                                                <DropdownMenuItem onClick={() => handleMarkAsCompleted(contract)}>
+                                                <>
+                                                <DropdownMenuItem onClick={() => handleUpdateStatus(contract, 'pending-client-approval', 'Proyecto completado', `El freelancer ha marcado el proyecto "${contract.projectTitle}" como completado.`)}>
                                                     <CheckCircle className="mr-2 h-4 w-4"/>
                                                     Marcar como completado
                                                 </DropdownMenuItem>
+                                                <DropdownMenuItem className="text-destructive" onClick={() => handleUpdateStatus(contract, 'cancelled', 'Proyecto cancelado', `El freelancer ha cancelado el proyecto "${contract.projectTitle}".`)}>
+                                                    <XCircle className="mr-2 h-4 w-4"/>
+                                                    Cancelar proyecto
+                                                </DropdownMenuItem>
+                                                </>
                                             )}
                                         </DropdownMenuContent>
                                     </DropdownMenu>

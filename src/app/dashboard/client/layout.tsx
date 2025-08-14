@@ -9,7 +9,7 @@ import { doc, getDoc } from 'firebase/firestore';
 import { useToast } from "@/hooks/use-toast";
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
-import { Bell, MessageSquare, UserCircle, LogOut, ChevronDown, FileText, BarChart2, Trash2 } from 'lucide-react';
+import { Bell, MessageSquare, UserCircle, LogOut, ChevronDown, FileText, BarChart2, Trash2, Briefcase } from 'lucide-react';
 import { Logo } from '@/components/icons';
 import {
   DropdownMenu,
@@ -74,7 +74,7 @@ export default function ClientDashboardLayout({
     }
   };
   
-  const isLinkActive = (href: string) => pathname === href;
+  const isLinkActive = (href: string) => pathname.includes(href);
 
   return (
     <div className="flex flex-col min-h-screen">
@@ -103,11 +103,29 @@ export default function ClientDashboardLayout({
                                 </DropdownMenuContent>
                             </DropdownMenu>
 
-                            <Link href="/dashboard/client/projects" className={`px-3 py-2 rounded-md ${isLinkActive('/dashboard/client/projects') ? 'text-primary bg-accent' : 'text-muted-foreground hover:text-primary hover:bg-accent'}`}>Mis proyectos</Link>
-                            <Link href="/dashboard/client/projects/deleted" className={`px-3 py-2 rounded-md flex items-center gap-2 ${isLinkActive('/dashboard/client/projects/deleted') ? 'text-primary bg-accent' : 'text-muted-foreground hover:text-primary hover:bg-accent'}`}>
-                                <Trash2 className="h-4 w-4"/>
-                                Eliminados
-                            </Link>
+                             <DropdownMenu>
+                                <DropdownMenuTrigger asChild>
+                                    <Button variant="ghost" className={`flex items-center gap-1 ${isLinkActive('/dashboard/client/projects') || isLinkActive('/dashboard/client/contracts') ? 'text-primary' : 'text-muted-foreground'}`}>
+                                        Mis proyectos
+                                        <ChevronDown className="h-4 w-4" />
+                                    </Button>
+                                </DropdownMenuTrigger>
+                                <DropdownMenuContent>
+                                    <DropdownMenuItem onClick={() => router.push('/dashboard/client/projects')}>
+                                        <Briefcase className="mr-2 h-4 w-4" />
+                                        Proyectos Publicados
+                                    </DropdownMenuItem>
+                                     <DropdownMenuItem onClick={() => router.push('/dashboard/client/contracts')}>
+                                        <FileText className="mr-2 h-4 w-4" />
+                                        Contratos
+                                    </DropdownMenuItem>
+                                     <DropdownMenuItem onClick={() => router.push('/dashboard/client/projects/deleted')}>
+                                        <Trash2 className="mr-2 h-4 w-4" />
+                                        Eliminados
+                                    </DropdownMenuItem>
+                                </DropdownMenuContent>
+                            </DropdownMenu>
+
                             
                             <DropdownMenu>
                                 <DropdownMenuTrigger asChild>
