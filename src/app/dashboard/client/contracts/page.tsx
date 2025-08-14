@@ -12,6 +12,7 @@ import { Loader2, Check, X, AlertTriangle } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { useToast } from '@/hooks/use-toast';
 import { format } from 'date-fns';
+import { es } from 'date-fns/locale';
 
 interface Contract {
   id: string;
@@ -161,39 +162,48 @@ export default function ClientContractsPage() {
         {contracts.length > 0 ? (
           contracts.map((contract) => (
             <Card key={contract.id}>
-              <CardContent className="p-6 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
-                <div className="flex-1">
-                  <h2 className="font-bold text-lg">{contract.projectTitle}</h2>
-                  <p className="text-sm text-muted-foreground">
-                    Freelancer: {contract.freelancerName}
-                  </p>
-                  <p className="text-sm text-muted-foreground mt-1">
-                    Monto acordado: <span className="font-semibold text-primary">${contract.agreedAmount.toLocaleString()}</span>
-                  </p>
-                   <p className="text-sm text-muted-foreground mt-1">
-                    Fecha de inicio: {format(contract.createdAt.toDate(), 'dd MMM, yyyy')}
-                  </p>
-                   {contract.deliveryDate && (
-                    <p className="text-sm text-muted-foreground mt-1">
-                      Fecha de fin: {format(contract.deliveryDate.toDate(), 'dd MMM, yyyy')}
+              <CardHeader className="flex flex-row justify-between items-start">
+                  <div>
+                    <CardTitle className="text-lg">{contract.projectTitle}</CardTitle>
+                     <p className="text-sm text-muted-foreground">
+                        ID del Contrato: <span className="font-mono text-xs">{contract.id}</span>
                     </p>
-                   )}
-                </div>
-                <div className="flex flex-col md:flex-row items-stretch md:items-center gap-4 w-full md:w-auto">
-                    <Badge variant={statusVariant[contract.status]} className="capitalize justify-center h-9">{statusText[contract.status]}</Badge>
-                    {contract.status === 'pending-client-approval' && (
-                        <div className="flex gap-2">
-                             <Button onClick={() => handleApprove(contract)} className="w-full">
-                                <Check className="mr-2 h-4 w-4"/>
-                                Aprobar y Liberar Pago
-                            </Button>
-                            <Button onClick={() => handleDispute(contract)} variant="destructive" className="w-full">
-                                <X className="mr-2 h-4 w-4"/>
-                                Reportar Problema
-                            </Button>
-                        </div>
+                  </div>
+                  <Badge variant={statusVariant[contract.status]} className="capitalize">{statusText[contract.status]}</Badge>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                 <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-sm border-t border-b py-4">
+                    <div>
+                        <h4 className="font-semibold">Freelancer</h4>
+                        <p className="text-muted-foreground">{contract.freelancerName}</p>
+                    </div>
+                     <div>
+                        <h4 className="font-semibold">Monto Acordado</h4>
+                        <p className="text-muted-foreground">${contract.agreedAmount.toLocaleString()}</p>
+                    </div>
+                     <div>
+                        <h4 className="font-semibold">Fecha de Inicio</h4>
+                        <p className="text-muted-foreground">{format(contract.createdAt.toDate(), 'dd MMM, yyyy', { locale: es })}</p>
+                    </div>
+                    {contract.deliveryDate && (
+                      <div>
+                          <h4 className="font-semibold">Fecha de Fin</h4>
+                          <p className="text-muted-foreground">{format(contract.deliveryDate.toDate(), 'dd MMM, yyyy', { locale: es })}</p>
+                      </div>
                     )}
-                </div>
+                 </div>
+                 {contract.status === 'pending-client-approval' && (
+                    <div className="flex flex-wrap gap-2 justify-end">
+                         <Button onClick={() => handleApprove(contract)} size="sm">
+                            <Check className="mr-2 h-4 w-4"/>
+                            Aprobar y Liberar Pago
+                        </Button>
+                        <Button onClick={() => handleDispute(contract)} variant="destructive" size="sm">
+                            <X className="mr-2 h-4 w-4"/>
+                            Reportar Problema
+                        </Button>
+                    </div>
+                 )}
               </CardContent>
             </Card>
           ))
