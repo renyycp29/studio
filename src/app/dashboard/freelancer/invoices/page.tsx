@@ -9,7 +9,7 @@ import { auth, db } from '@/lib/firebase';
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { Eye, Download, Loader2, Send } from "lucide-react";
+import { Eye, Loader2 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { format } from 'date-fns';
 import Link from 'next/link';
@@ -60,22 +60,6 @@ export default function FreelancerInvoicesPage() {
     return () => unsubscribe();
   }, [router, toast]);
   
-  const handleDownload = async (invoiceId: string) => {
-      const html2pdf = (await import('html2pdf.js')).default;
-      // This is a simplified download, a better approach would be to navigate to the detail page and download from there
-      // to ensure all styles are loaded. For now, we just create a dummy element.
-      const element = document.createElement('div');
-      element.innerHTML = `<h1>Factura ${invoiceId}</h1>`;
-      const opt = {
-          margin: 1,
-          filename: `factura-${invoiceId}.pdf`,
-          image: { type: 'jpeg', quality: 0.98 },
-          html2canvas: { scale: 2 },
-          jsPDF: { unit: 'in', format: 'letter', orientation: 'portrait' }
-      };
-      html2pdf().from(element).set(opt).save();
-      toast({ title: "Descarga Iniciada", description: "Tu factura se está descargando." });
-  }
 
   if (loading) {
     return (
@@ -122,14 +106,11 @@ export default function FreelancerInvoicesPage() {
                                 <TableCell>
                                     <Badge variant={statusVariant[invoice.status] || 'default'} className="capitalize">{invoice.status}</Badge>
                                 </TableCell>
-                                <TableCell className="text-right flex gap-2 justify-end">
+                                <TableCell className="text-right">
                                      <Button asChild variant="outline" size="sm">
                                         <Link href={`/dashboard/freelancer/invoices/${invoice.id}`}>
                                             <Eye className="mr-2 h-4 w-4" /> Ver Detalle
                                         </Link>
-                                    </Button>
-                                     <Button variant="outline" size="sm" onClick={() => handleDownload(invoice.id)}>
-                                        <Download className="mr-2 h-4 w-4" /> Descargar
                                     </Button>
                                 </TableCell>
                             </TableRow>

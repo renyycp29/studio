@@ -15,6 +15,19 @@ import { es } from 'date-fns/locale';
 import { Logo } from '@/components/icons';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { onAuthStateChanged, type User } from 'firebase/auth';
+import { sendInvoiceEmail } from '@/ai/flows/send-invoice-email';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from '@/components/ui/alert-dialog';
+
 
 interface Invoice {
   id: string;
@@ -32,6 +45,7 @@ interface Invoice {
 interface UserProfile {
     email: string;
     nit?: string;
+    fullName?: string;
 }
 
 export default function InvoiceDetailPage() {
@@ -39,6 +53,7 @@ export default function InvoiceDetailPage() {
     const [client, setClient] = useState<UserProfile | null>(null);
     const [freelancer, setFreelancer] = useState<UserProfile | null>(null);
     const [loading, setLoading] = useState(true);
+    const [isSending, setIsSending] = useState(false);
     const params = useParams();
     const router = useRouter();
     const { toast } = useToast();
@@ -101,6 +116,27 @@ export default function InvoiceDetailPage() {
         html2pdf().from(element).set(opt).save();
     };
 
+    const handleSendEmail = async () => {
+      if (!invoice || !client || !freelancer) return;
+      setIsSending(true);
+      try {
+        await sendInvoiceEmail({
+          invoiceId: invoice.id,
+          clientEmail: client.email,
+          freelancerName: freelancer.fullName || 'un freelancer',
+          invoiceAmount: invoice.amount,
+          projectTitle: invoice.projectTitle,
+        });
+        toast({ title: "Éxito", description: "La factura ha sido enviada por correo electrónico al cliente." });
+      } catch (error) {
+        console.error("Error sending email:", error);
+        toast({ title: "Error", description: "No se pudo enviar la factura por correo.", variant: "destructive" });
+      } finally {
+        setIsSending(false);
+      }
+    };
+
+
     if (loading) {
         return (
           <div className="flex justify-center items-center h-screen bg-muted">
@@ -130,10 +166,29 @@ export default function InvoiceDetailPage() {
                             <Download className="mr-2 h-4 w-4" />
                             Descargar PDF
                         </Button>
-                        <Button variant="outline">
-                            <Mail className="mr-2 h-4 w-4" />
-                            Enviar por Correo
-                        </Button>
+                         <AlertDialog>
+                          <AlertDialogTrigger asChild>
+                            <Button variant="outline">
+                                <Mail className="mr-2 h-4 w-4" />
+                                Enviar por Correo
+                            </Button>
+                          </AlertDialogTrigger>
+                           <AlertDialogContent>
+                            <AlertDialogHeader>
+                              <AlertDialogTitle>¿Confirmar envío de factura?</AlertDialogTitle>
+                              <AlertDialogDescription>
+                                Se enviará una notificación por correo electrónico a <span className="font-bold">{client?.email}</span> para notificarle sobre esta factura.
+                              </AlertDialogDescription>
+                            </AlertDialogHeader>
+                            <AlertDialogFooter>
+                              <AlertDialogCancel>Cancelar</AlertDialogCancel>
+                              <AlertDialogAction onClick={handleSendEmail} disabled={isSending}>
+                                {isSending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                                Enviar Correo
+                              </AlertDialogAction>
+                            </AlertDialogFooter>
+                          </AlertDialogContent>
+                        </AlertDialog>
                     </div>
                 </div>
 

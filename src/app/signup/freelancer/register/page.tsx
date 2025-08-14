@@ -69,12 +69,20 @@ export default function FreelancerRegisterPage() {
     const userDocRef = doc(db, 'users', user.uid);
     const userDoc = await getDoc(userDocRef);
 
-    if (!userDoc.exists()) {
+    if (userDoc.exists()) {
+        const userData = userDoc.data();
+        if (userData.role === 'freelancer') {
+            toast({ title: "Inicio de sesión exitoso" });
+            router.push('/dashboard/freelancer');
+        } else {
+            toast({ title: "Error", description: "Ya existe una cuenta de cliente con este email.", variant: "destructive" });
+        }
+    } else {
         await updateProfile(user, {
             displayName: data.fullName || user.displayName,
         });
 
-        await setDoc(doc(db, 'users', user.uid), {
+        await setDoc(userDocRef, {
             uid: user.uid,
             fullName: data.fullName || user.displayName,
             email: user.email,
@@ -87,15 +95,6 @@ export default function FreelancerRegisterPage() {
             description: "Tu cuenta de freelancer ha sido creada. Ahora completa tu perfil.",
         });
         router.push(`/signup/freelancer/profile?category=${category || ''}`);
-
-    } else {
-        const userData = userDoc.data();
-         if (userData.role === 'freelancer') {
-            toast({ title: "Inicio de sesión exitoso" });
-            router.push('/dashboard/freelancer');
-        } else {
-            toast({ title: "Error", description: "Ya existe una cuenta de cliente con este email.", variant: "destructive" });
-        }
     }
   };
 
@@ -126,6 +125,7 @@ export default function FreelancerRegisterPage() {
 
   const handleGoogleSignIn = async () => {
     const provider = new GoogleAuthProvider();
+    setIsSubmitting(true);
     try {
       const result = await signInWithPopup(auth, provider);
       await handleSuccessfulRegistration(result.user, { fullName: result.user.displayName, country: ''});
@@ -136,6 +136,8 @@ export default function FreelancerRegisterPage() {
         description: "Hubo un problema al intentar iniciar sesión con Google.",
         variant: "destructive",
       });
+    } finally {
+        setIsSubmitting(false);
     }
   };
 

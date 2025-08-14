@@ -9,7 +9,7 @@ import { auth, db } from '@/lib/firebase';
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { Loader2, Eye, Download, Send, DollarSign } from "lucide-react";
+import { Loader2, Eye, DollarSign } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { format } from 'date-fns';
 import Link from 'next/link';
@@ -108,11 +108,8 @@ export default function ClientInvoicesPage() {
                                             <Eye className="mr-2 h-4 w-4" /> Ver Detalle
                                         </Link>
                                     </Button>
-                                    <Button variant="outline" size="sm">
-                                        <Download className="mr-2 h-4 w-4" /> Descargar
-                                    </Button>
                                     {invoice.status === 'pendiente' && (
-                                        <Button size="sm">
+                                        <Button size="sm" disabled>
                                             <DollarSign className="mr-2 h-4 w-4" /> Realizar Pago
                                         </Button>
                                     )}

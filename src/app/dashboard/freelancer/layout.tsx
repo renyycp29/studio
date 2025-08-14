@@ -85,6 +85,7 @@ export default function FreelancerDashboardLayout({
                            <span className="sr-only">EasyWork</span>
                        </Link>
                         <nav className="hidden md:flex items-center gap-1 text-sm font-medium">
+                            <Link href="/dashboard/freelancer" className={`px-3 py-2 rounded-md ${isLinkActive('/dashboard/freelancer') ? 'text-primary bg-accent' : 'text-muted-foreground hover:text-primary hover:bg-accent'}`}>Oportunidades</Link>
                             <Link href="/dashboard/freelancer/proposals" className={`px-3 py-2 rounded-md ${isLinkActive('/dashboard/freelancer/proposals') ? 'text-primary bg-accent' : 'text-muted-foreground hover:text-primary hover:bg-accent'}`}>Propuestas</Link>
                             
                             <DropdownMenu>
@@ -161,10 +162,6 @@ export default function FreelancerDashboardLayout({
                         </DropdownMenu>
 
                      </div>
-                </div>
-                 <div className="flex items-center gap-8 text-sm pt-2 pb-4">
-                    <Link href="#" className="text-primary font-semibold">Como Freelancer</Link>
-                    <Button variant="default" size="sm" onClick={() => router.push('/dashboard/freelancer')}>Ver oportunidades</Button>
                 </div>
             </div>
         </header>
