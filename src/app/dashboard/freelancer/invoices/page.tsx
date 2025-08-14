@@ -9,10 +9,11 @@ import { auth, db } from '@/lib/firebase';
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { MoreHorizontal, Plus, Loader2 } from "lucide-react";
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { Eye, Download, Loader2 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { format } from 'date-fns';
+import Link from 'next/link';
+import { useToast } from '@/hooks/use-toast';
 
 interface Invoice {
   id: string;
@@ -32,6 +33,7 @@ export default function FreelancerInvoicesPage() {
   const [invoices, setInvoices] = useState<Invoice[]>([]);
   const [loading, setLoading] = useState(true);
   const router = useRouter();
+  const { toast } = useToast();
 
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, async (user: User | null) => {
@@ -46,6 +48,7 @@ export default function FreelancerInvoicesPage() {
           setInvoices(userInvoices);
         } catch (error) {
           console.error("Error fetching invoices:", error);
+          toast({ title: "Error", description: "No se pudieron cargar las facturas.", variant: "destructive" });
         } finally {
           setLoading(false);
         }
@@ -55,7 +58,7 @@ export default function FreelancerInvoicesPage() {
     });
 
     return () => unsubscribe();
-  }, [router]);
+  }, [router, toast]);
 
   if (loading) {
     return (
@@ -71,12 +74,8 @@ export default function FreelancerInvoicesPage() {
       <div className="flex justify-between items-center">
         <div>
             <h1 className="text-3xl font-bold">Facturación</h1>
-            <p className="text-muted-foreground">Crea y gestiona tus facturas.</p>
+            <p className="text-muted-foreground">Revisa el historial de tus facturas y cobros.</p>
         </div>
-        <Button>
-            <Plus className="mr-2 h-4 w-4" />
-            Generar Factura
-        </Button>
       </div>
       
       <Card>
@@ -92,7 +91,7 @@ export default function FreelancerInvoicesPage() {
                         <TableHead>Fecha</TableHead>
                         <TableHead>Total</TableHead>
                         <TableHead>Estado</TableHead>
-                        <TableHead><span className="sr-only">Acciones</span></TableHead>
+                        <TableHead className="text-right">Acciones</TableHead>
                     </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -104,22 +103,14 @@ export default function FreelancerInvoicesPage() {
                                 <TableCell>{format(invoice.createdAt.toDate(), 'dd MMM, yyyy')}</TableCell>
                                 <TableCell>${invoice.amount.toLocaleString()}</TableCell>
                                 <TableCell>
-                                    <Badge variant={statusVariant[invoice.status] || 'default'}>{invoice.status}</Badge>
+                                    <Badge variant={statusVariant[invoice.status] || 'default'} className="capitalize">{invoice.status}</Badge>
                                 </TableCell>
-                                <TableCell>
-                                     <DropdownMenu>
-                                        <DropdownMenuTrigger asChild>
-                                        <Button aria-haspopup="true" size="icon" variant="ghost">
-                                            <MoreHorizontal className="h-4 w-4" />
-                                            <span className="sr-only">Toggle menu</span>
-                                        </Button>
-                                        </DropdownMenuTrigger>
-                                        <DropdownMenuContent align="end">
-                                            <DropdownMenuItem>Ver</DropdownMenuItem>
-                                            <DropdownMenuItem>Descargar PDF</DropdownMenuItem>
-                                            {invoice.status === 'pendiente' && <DropdownMenuItem>Registrar Pago</DropdownMenuItem>}
-                                        </DropdownMenuContent>
-                                    </DropdownMenu>
+                                <TableCell className="text-right">
+                                     <Button asChild variant="outline" size="sm">
+                                        <Link href={`/dashboard/freelancer/invoices/${invoice.id}`}>
+                                            <Eye className="mr-2 h-4 w-4" /> Ver
+                                        </Link>
+                                    </Button>
                                 </TableCell>
                             </TableRow>
                         ))
