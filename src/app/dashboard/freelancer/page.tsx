@@ -6,7 +6,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { useRouter } from "next/navigation";
 import { Loader2, MessageSquare } from "lucide-react";
-import { collection, getDocs, query, orderBy, Timestamp, doc, getDoc, serverTimestamp, addDoc, where, updateDoc } from "firebase/firestore";
+import { collection, getDocs, query, Timestamp, doc, getDoc, serverTimestamp, addDoc, where, updateDoc } from "firebase/firestore";
 import { db, auth } from "@/lib/firebase";
 import { useEffect, useState, useCallback } from "react";
 import { formatDistanceToNow } from "date-fns";
@@ -104,7 +104,7 @@ export default function FreelancerDashboardPage() {
 
   const fetchProjectData = useCallback(async (projectsQuery: any) => {
     const querySnapshot = await getDocs(projectsQuery);
-    return Promise.all(querySnapshot.docs.map(async (projectDoc) => {
+    const projectsList = await Promise.all(querySnapshot.docs.map(async (projectDoc) => {
         const projectData = projectDoc.data() as Omit<Project, 'id' | 'clientName'>;
         let clientName = 'Cliente Anónimo';
         let clientPhotoURL = '';
@@ -125,6 +125,8 @@ export default function FreelancerDashboardPage() {
             clientPhotoURL,
         } as Project;
     }));
+    // Sort projects by creation date client-side
+    return projectsList.sort((a, b) => b.createdAt.toDate().getTime() - a.createdAt.toDate().getTime());
   }, []);
 
   useEffect(() => {
@@ -135,8 +137,7 @@ export default function FreelancerDashboardPage() {
             try {
                 const allProjectsQuery = query(
                     collection(db, 'projects'), 
-                    where('status', '==', 'open'),
-                    orderBy('createdAt', 'desc')
+                    where('status', '==', 'open')
                 );
                 const projectsList = await fetchProjectData(allProjectsQuery);
                 setProjects(projectsList);
