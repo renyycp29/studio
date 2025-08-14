@@ -7,9 +7,9 @@
  */
 
 import { ai } from '@/ai/genkit';
-import { z } from 'genkit';
+import { z } from 'zod';
 
-export const SendInvoiceEmailInputSchema = z.object({
+const SendInvoiceEmailInputSchema = z.object({
   invoiceId: z.string().describe('The ID of the invoice.'),
   clientEmail: z.string().email().describe('The email address of the client to send the invoice to.'),
   freelancerName: z.string().describe('The name of the freelancer sending the invoice.'),
@@ -33,8 +33,7 @@ async function sendEmail(to: string, subject: string, htmlBody: string) {
     return { success: true };
 }
 
-
-export const sendInvoiceEmail = ai.defineFlow(
+const sendInvoiceEmailFlow = ai.defineFlow(
   {
     name: 'sendInvoiceEmailFlow',
     inputSchema: SendInvoiceEmailInputSchema,
@@ -58,3 +57,8 @@ export const sendInvoiceEmail = ai.defineFlow(
     return { success: result.success };
   }
 );
+
+
+export async function sendInvoiceEmail(input: SendInvoiceEmailInput): Promise<{ success: boolean; }> {
+  return sendInvoiceEmailFlow(input);
+}
