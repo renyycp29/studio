@@ -29,25 +29,25 @@ export function Footer() {
         <div>
           <h3 className="font-headline font-semibold">Para Clientes</h3>
           <ul className="mt-4 space-y-2 text-sm">
-            <li><Link href="#" className="text-muted-foreground hover:text-primary">Cómo contratar</Link></li>
-            <li><Link href="#" className="text-muted-foreground hover:text-primary">Publicar un proyecto</Link></li>
-            <li><Link href="#" className="text-muted-foreground hover:text-primary">Buscar freelancers</Link></li>
+            <li><span className="text-muted-foreground">Cómo contratar</span></li>
+            <li><span className="text-muted-foreground">Publicar un proyecto</span></li>
+            <li><span className="text-muted-foreground">Buscar freelancers</span></li>
           </ul>
         </div>
         <div>
           <h3 className="font-headline font-semibold">Para Freelancers</h3>
           <ul className="mt-4 space-y-2 text-sm">
-            <li><Link href="#" className="text-muted-foreground hover:text-primary">Cómo encontrar trabajo</Link></li>
-            <li><Link href="#" className="text-muted-foreground hover:text-primary">Crear perfil</Link></li>
-            <li><Link href="#" className="text-muted-foreground hover:text-primary">Explorar proyectos</Link></li>
+            <li><span className="text-muted-foreground">Cómo encontrar trabajo</span></li>
+            <li><span className="text-muted-foreground">Crear perfil</span></li>
+            <li><span className="text-muted-foreground">Explorar proyectos</span></li>
           </ul>
         </div>
         <div>
           <h3 className="font-headline font-semibold">Compañía</h3>
           <ul className="mt-4 space-y-2 text-sm">
-            <li><Link href="#" className="text-muted-foreground hover:text-primary">Sobre nosotros</Link></li>
-            <li><Link href="#" className="text-muted-foreground hover:text-primary">Blog</Link></li>
-            <li><Link href="#" className="text-muted-foreground hover:text-primary">Contacto</Link></li>
+            <li><span className="text-muted-foreground">Sobre nosotros</span></li>
+            <li><span className="text-muted-foreground">Blog</span></li>
+            <li><span className="text-muted-foreground">Contacto</span></li>
           </ul>
         </div>
       </div>
