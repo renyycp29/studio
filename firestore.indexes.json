@@ -33,16 +33,16 @@
         }
       ]
     },
-    {
+     {
       "collectionGroup": "projects",
       "queryScope": "COLLECTION",
       "fields": [
         {
-          "fieldPath": "status",
+          "fieldPath": "category",
           "order": "ASCENDING"
         },
         {
-          "fieldPath": "category",
+          "fieldPath": "status",
           "order": "ASCENDING"
         },
         {

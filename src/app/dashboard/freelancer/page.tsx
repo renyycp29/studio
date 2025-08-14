@@ -2,14 +2,13 @@
 'use client';
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { useRouter } from "next/navigation";
 import { Loader2, MessageSquare } from "lucide-react";
 import { collection, getDocs, query, orderBy, Timestamp, doc, getDoc, serverTimestamp, addDoc, where, updateDoc } from "firebase/firestore";
 import { db, auth } from "@/lib/firebase";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useCallback } from "react";
 import { formatDistanceToNow } from "date-fns";
 import { es } from "date-fns/locale";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
@@ -34,11 +33,6 @@ interface Project {
   status: 'open' | 'in-progress' | 'completed' | 'deleted';
 }
 
-interface Client {
-    uid: string;
-    fullName: string;
-}
-
 const categoryMap: { [key: string]: string } = {
   tech: 'Programación y Tecnología',
   design: 'Diseño y Multimedia',
@@ -49,6 +43,52 @@ const categoryMap: { [key: string]: string } = {
   finance: 'Finanzas y Negocios',
   engineering: 'Ingeniería y Arquitectura',
 };
+
+const ProjectCard = ({ project, onContact }: { project: Project, onContact: (project: Project) => void }) => {
+    const budgetTypeMap = {
+        fixed: "Precio fijo",
+        hourly: "Por hora"
+    };
+
+    return (
+        <Card key={project.id}>
+            <CardHeader>
+                <CardTitle>{project.title}</CardTitle>
+                <CardDescription>
+                    Publicado por <span className="font-semibold text-primary">{project.clientName}</span> - {formatDistanceToNow(project.createdAt.toDate(), { addSuffix: true, locale: es })}
+                    <br />
+                    Categoría: <span className="font-medium">{categoryMap[project.category] || 'Sin categoría'}</span>
+                </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-4">
+                <p className="text-muted-foreground line-clamp-2">{project.description}</p>
+                <div className="flex flex-wrap gap-2">
+                    {project.skills.map(skill => (
+                    <Badge key={skill} variant="secondary">{skill}</Badge>
+                    ))}
+                </div>
+                <div className="flex justify-between items-end">
+                    <div>
+                    <p className="text-sm font-semibold">Presupuesto</p>
+                    <p className="text-lg font-bold text-green-600">${project.budget_amount.toLocaleString()} <span className="text-sm font-normal text-muted-foreground">({budgetTypeMap[project.budget_type]})</span></p>
+                    </div>
+                    <div className="flex gap-2">
+                        <Button variant="outline" onClick={() => onContact(project)}>
+                            <MessageSquare className="mr-2 h-4 w-4" />
+                            Contactar
+                        </Button>
+                        <Button asChild>
+                            <Link href={`/dashboard/freelancer/apply/${project.id}`}>
+                            Aplicar ahora
+                            </Link>
+                        </Button>
+                    </div>
+                </div>
+            </CardContent>
+        </Card>
+    )
+};
+
 
 export default function FreelancerDashboardPage() {
   const router = useRouter();
@@ -62,62 +102,58 @@ export default function FreelancerDashboardPage() {
   const [messageContent, setMessageContent] = useState('');
 
 
-  useEffect(() => {
-    const unsubscribe = auth.onAuthStateChanged((currentUser) => {
-        setUser(currentUser);
-    });
-    return () => unsubscribe();
-  }, []);
+  const fetchProjectData = useCallback(async (projectsQuery: any) => {
+    const querySnapshot = await getDocs(projectsQuery);
+    return Promise.all(querySnapshot.docs.map(async (projectDoc) => {
+        const projectData = projectDoc.data() as Omit<Project, 'id' | 'clientName'>;
+        let clientName = 'Cliente Anónimo';
+        let clientPhotoURL = '';
 
-  useEffect(() => {
-    const fetchProjects = async () => {
-      try {
-        const projectsQuery = query(
-            collection(db, 'projects'), 
-            where('status', '==', 'open'),
-            orderBy('createdAt', 'desc')
-        );
-        const querySnapshot = await getDocs(projectsQuery);
-        
-        const projectsList = await Promise.all(querySnapshot.docs.map(async (projectDoc) => {
-          const projectData = projectDoc.data() as Omit<Project, 'id' | 'clientName'>;
-          let clientName = 'Cliente Anónimo';
-          let clientPhotoURL = '';
-
-          if (projectData.clientId) {
+        if (projectData.clientId) {
             const clientDocRef = doc(db, 'users', projectData.clientId);
             const clientDocSnap = await getDoc(clientDocRef);
             if (clientDocSnap.exists()) {
-              const clientData = clientDocSnap.data();
-              clientName = clientData.fullName || 'Cliente Anónimo';
-              clientPhotoURL = clientData.photoURL || '';
+                const clientData = clientDocSnap.data();
+                clientName = clientData.fullName || 'Cliente Anónimo';
+                clientPhotoURL = clientData.photoURL || '';
             }
-          }
-
-          return {
+        }
+        return {
             id: projectDoc.id,
             ...projectData,
-            clientName: clientName,
-            clientPhotoURL: clientPhotoURL,
-          } as Project;
-        }));
-        
-        setProjects(projectsList);
-
-      } catch (error) {
-        console.error("Error fetching projects:", error);
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    fetchProjects();
+            clientName,
+            clientPhotoURL,
+        } as Project;
+    }));
   }, []);
 
-  const budgetTypeMap = {
-    fixed: "Precio fijo",
-    hourly: "Por hora"
-  };
+  useEffect(() => {
+    const unsubscribe = auth.onAuthStateChanged(async (currentUser) => {
+        setUser(currentUser);
+        if (currentUser) {
+            setLoading(true);
+            try {
+                const allProjectsQuery = query(
+                    collection(db, 'projects'), 
+                    where('status', '==', 'open'),
+                    orderBy('createdAt', 'desc')
+                );
+                const projectsList = await fetchProjectData(allProjectsQuery);
+                setProjects(projectsList);
+
+            } catch (error) {
+                console.error("Error fetching projects:", error);
+                toast({ title: "Error", description: "No se pudieron cargar los proyectos.", variant: "destructive" });
+            } finally {
+                setLoading(false);
+            }
+        } else {
+            setLoading(false);
+            router.push('/login');
+        }
+    });
+    return () => unsubscribe();
+  }, [fetchProjectData, toast, router]);
   
   const handleOpenChat = (project: Project) => {
     setSelectedClient(project);
@@ -184,62 +220,14 @@ export default function FreelancerDashboardPage() {
     <>
       <div className="space-y-6">
         <h1 className="text-3xl font-bold">Oportunidades laborales</h1>
-
-        <Tabs defaultValue="explore">
-          <TabsList>
-            <TabsTrigger value="for-you">Para ti</TabsTrigger>
-            <TabsTrigger value="explore">Explorar</TabsTrigger>
-          </TabsList>
-          <TabsContent value="for-you">
-            <Card>
-              <CardContent className="p-12 text-center">
-                <h2 className="mt-4 text-xl font-semibold">Próximamente</h2>
-                <p className="mt-2 text-muted-foreground">Estamos trabajando en un sistema de recomendaciones personalizado.</p>
-              </CardContent>
-            </Card>
-          </TabsContent>
-          <TabsContent value="explore" className="space-y-4">
+         <div className="space-y-4">
             {loading ? (
               <div className="flex justify-center items-center py-20">
                 <Loader2 className="h-16 w-16 animate-spin text-primary" />
               </div>
             ) : projects.length > 0 ? (
               projects.map((project) => (
-                <Card key={project.id}>
-                  <CardHeader>
-                    <CardTitle>{project.title}</CardTitle>
-                    <CardDescription>
-                      Publicado por <span className="font-semibold text-primary">{project.clientName}</span> - {formatDistanceToNow(project.createdAt.toDate(), { addSuffix: true, locale: es })}
-                      <br />
-                      Categoría: <span className="font-medium">{categoryMap[project.category] || 'Sin categoría'}</span>
-                    </CardDescription>
-                  </CardHeader>
-                  <CardContent className="space-y-4">
-                    <p className="text-muted-foreground line-clamp-2">{project.description}</p>
-                    <div className="flex flex-wrap gap-2">
-                      {project.skills.map(skill => (
-                        <Badge key={skill} variant="secondary">{skill}</Badge>
-                      ))}
-                    </div>
-                    <div className="flex justify-between items-end">
-                      <div>
-                        <p className="text-sm font-semibold">Presupuesto</p>
-                        <p className="text-lg font-bold text-green-600">${project.budget_amount.toLocaleString()} <span className="text-sm font-normal text-muted-foreground">({budgetTypeMap[project.budget_type]})</span></p>
-                      </div>
-                      <div className="flex gap-2">
-                          <Button variant="outline" onClick={() => handleOpenChat(project)}>
-                              <MessageSquare className="mr-2 h-4 w-4" />
-                              Contactar
-                          </Button>
-                           <Button asChild>
-                              <Link href={`/dashboard/freelancer/apply/${project.id}`}>
-                                Aplicar ahora
-                              </Link>
-                          </Button>
-                      </div>
-                    </div>
-                  </CardContent>
-                </Card>
+                 <ProjectCard key={project.id} project={project} onContact={handleOpenChat} />
               ))
             ) : (
               <Card>
@@ -249,8 +237,7 @@ export default function FreelancerDashboardPage() {
                 </CardContent>
               </Card>
             )}
-          </TabsContent>
-        </Tabs>
+          </div>
       </div>
 
       <Dialog open={isChatModalOpen} onOpenChange={setIsChatModalOpen}>
