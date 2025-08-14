@@ -102,60 +102,58 @@ export default function FreelancerDashboardPage() {
   const [messageContent, setMessageContent] = useState('');
 
 
-  const fetchProjectData = useCallback(async (projectsQuery: any) => {
-    const querySnapshot = await getDocs(projectsQuery);
-    const projectsList = await Promise.all(querySnapshot.docs.map(async (projectDoc) => {
-        const projectData = projectDoc.data() as Omit<Project, 'id' | 'clientName'>;
-        let clientName = 'Cliente Anónimo';
-        let clientPhotoURL = '';
+  const fetchProjectData = useCallback(async () => {
+    try {
+        const projectsQuery = query(
+            collection(db, 'projects'), 
+            orderBy('createdAt', 'desc')
+        );
+        const querySnapshot = await getDocs(projectsQuery);
+        const projectsList = await Promise.all(querySnapshot.docs
+            .filter(doc => doc.data().status === 'open') // Client-side filter
+            .map(async (projectDoc) => {
+                const projectData = projectDoc.data() as Omit<Project, 'id' | 'clientName'>;
+                let clientName = 'Cliente Anónimo';
+                let clientPhotoURL = '';
 
-        if (projectData.clientId) {
-            const clientDocRef = doc(db, 'users', projectData.clientId);
-            const clientDocSnap = await getDoc(clientDocRef);
-            if (clientDocSnap.exists()) {
-                const clientData = clientDocSnap.data();
-                clientName = clientData.fullName || 'Cliente Anónimo';
-                clientPhotoURL = clientData.photoURL || '';
-            }
-        }
-        return {
-            id: projectDoc.id,
-            ...projectData,
-            clientName,
-            clientPhotoURL,
-        } as Project;
-    }));
-    // Sort projects by creation date client-side
-    return projectsList.sort((a, b) => b.createdAt.toDate().getTime() - a.createdAt.toDate().getTime());
-  }, []);
+                if (projectData.clientId) {
+                    const clientDocRef = doc(db, 'users', projectData.clientId);
+                    const clientDocSnap = await getDoc(clientDocRef);
+                    if (clientDocSnap.exists()) {
+                        const clientData = clientDocSnap.data();
+                        clientName = clientData.fullName || 'Cliente Anónimo';
+                        clientPhotoURL = clientData.photoURL || '';
+                    }
+                }
+                return {
+                    id: projectDoc.id,
+                    ...projectData,
+                    clientName,
+                    clientPhotoURL,
+                } as Project;
+            }));
+        setProjects(projectsList);
+    } catch (error) {
+        console.error("Error fetching projects:", error);
+        toast({ title: "Error", description: "No se pudieron cargar los proyectos.", variant: "destructive" });
+    } finally {
+        setLoading(false);
+    }
+  }, [toast]);
 
   useEffect(() => {
     const unsubscribe = auth.onAuthStateChanged(async (currentUser) => {
         setUser(currentUser);
         if (currentUser) {
             setLoading(true);
-            try {
-                const allProjectsQuery = query(
-                    collection(db, 'projects'), 
-                    where('status', '==', 'open'),
-                    orderBy('createdAt', 'desc')
-                );
-                const projectsList = await fetchProjectData(allProjectsQuery);
-                setProjects(projectsList);
-
-            } catch (error) {
-                console.error("Error fetching projects:", error);
-                toast({ title: "Error", description: "No se pudieron cargar los proyectos.", variant: "destructive" });
-            } finally {
-                setLoading(false);
-            }
+            fetchProjectData();
         } else {
             setLoading(false);
             router.push('/login');
         }
     });
     return () => unsubscribe();
-  }, [fetchProjectData, toast, router]);
+  }, [fetchProjectData, router]);
   
   const handleOpenChat = (project: Project) => {
     setSelectedClient(project);
@@ -267,5 +265,3 @@ export default function FreelancerDashboardPage() {
     </>
   );
 }
-
-    

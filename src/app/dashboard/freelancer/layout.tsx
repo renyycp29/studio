@@ -26,7 +26,19 @@ interface UserData {
     role?: string;
     fullName?: string;
     tagline?: string;
+    category?: string;
 }
+
+const categoryMap: { [key: string]: string } = {
+  tech: 'Programación y Tecnología',
+  design: 'Diseño y Multimedia',
+  writing: 'Redacción y Traducción',
+  marketing: 'Marketing Digital y Ventas',
+  admin: 'Soporte Administrativo',
+  legal: 'Legal',
+  finance: 'Finanzas y Negocios',
+  engineering: 'Ingeniería y Arquitectura',
+};
 
 export default function FreelancerDashboardLayout({
   children,
@@ -128,7 +140,7 @@ export default function FreelancerDashboardLayout({
                         {userData && (
                            <div className="hidden md:flex flex-col items-end text-sm">
                                <p className="font-semibold">{userData?.fullName || user?.displayName}</p>
-                               <p className="text-xs text-muted-foreground">{userData?.tagline}</p>
+                               <p className="text-xs text-primary">{categoryMap[userData.category as keyof typeof categoryMap] || userData.tagline}</p>
                            </div>
                         )}
                          <NotificationsPanel />
