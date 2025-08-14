@@ -279,13 +279,6 @@ export default function FreelancerProfilePage() {
                   </FormItem>
                 )}
               />
-              <div className="flex justify-between items-center">
-                  <h4 className="font-semibold text-sm">Expectativa salarial</h4>
-                  <Button variant="link" className="p-0 h-auto">
-                      <Plus className="h-4 w-4 mr-1"/>
-                      Agregar
-                  </Button>
-              </div>
           </CardContent>
         </Card>
         
