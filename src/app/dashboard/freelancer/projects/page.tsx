@@ -55,11 +55,7 @@ export default function FreelancerProjectsPage() {
         const querySnapshot = await getDocs(q);
         const userContracts: Contract[] = [];
         querySnapshot.forEach((doc) => {
-            const data = doc.data();
-            userContracts.push({ 
-                id: doc.id,
-                ...data,
-            } as Contract);
+            userContracts.push({ id: doc.id, ...doc.data() } as Contract);
         });
         userContracts.sort((a, b) => b.createdAt.toDate().getTime() - a.createdAt.toDate().getTime());
         setContracts(userContracts);
