@@ -15,7 +15,6 @@ import { es } from 'date-fns/locale';
 import { Logo } from '@/components/icons';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { onAuthStateChanged, type User } from 'firebase/auth';
-import html2pdf from 'html2pdf.js';
 
 interface Invoice {
   id: string;
@@ -89,7 +88,8 @@ export default function InvoiceDetailPage() {
         }
     }, [invoiceId, router, toast]);
     
-    const handleDownloadPdf = () => {
+    const handleDownloadPdf = async () => {
+        const html2pdf = (await import('html2pdf.js')).default;
         const element = document.getElementById('invoice-content');
         const opt = {
           margin: 0.5,
