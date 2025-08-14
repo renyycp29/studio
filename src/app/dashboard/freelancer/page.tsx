@@ -102,15 +102,10 @@ export default function FreelancerDashboardPage() {
   const [messageContent, setMessageContent] = useState('');
 
 
-  const fetchProjectData = useCallback(async () => {
-    const projectsQuery = query(
-        collection(db, 'projects'), 
-        where('status', '==', 'open'),
-        orderBy('createdAt', 'desc')
-    );
+  const fetchProjectData = useCallback(async (projectsQuery: any) => {
     const querySnapshot = await getDocs(projectsQuery);
     const projectsList = await Promise.all(querySnapshot.docs.map(async (projectDoc) => {
-        const projectData = projectDoc.data() as Omit<Project, 'id' | 'clientName' | 'clientPhotoURL'>;
+        const projectData = projectDoc.data() as Omit<Project, 'id' | 'clientName'>;
         let clientName = 'Cliente Anónimo';
         let clientPhotoURL = '';
 
@@ -130,7 +125,8 @@ export default function FreelancerDashboardPage() {
             clientPhotoURL,
         } as Project;
     }));
-    return projectsList;
+    // Sort projects by creation date client-side
+    return projectsList.sort((a, b) => b.createdAt.toDate().getTime() - a.createdAt.toDate().getTime());
   }, []);
 
   useEffect(() => {
@@ -139,7 +135,12 @@ export default function FreelancerDashboardPage() {
         if (currentUser) {
             setLoading(true);
             try {
-                const projectsList = await fetchProjectData();
+                const allProjectsQuery = query(
+                    collection(db, 'projects'), 
+                    where('status', '==', 'open'),
+                    orderBy('createdAt', 'desc')
+                );
+                const projectsList = await fetchProjectData(allProjectsQuery);
                 setProjects(projectsList);
 
             } catch (error) {
@@ -266,3 +267,5 @@ export default function FreelancerDashboardPage() {
     </>
   );
 }
+
+    
