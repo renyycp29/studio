@@ -9,10 +9,10 @@ import { auth, db } from '@/lib/firebase';
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { MoreHorizontal, Loader2, FileText } from "lucide-react";
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { Loader2, Eye, Download, Send, DollarSign } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { format } from 'date-fns';
+import Link from 'next/link';
 
 interface Invoice {
   id: string;
@@ -88,7 +88,7 @@ export default function ClientInvoicesPage() {
                         <TableHead>Fecha</TableHead>
                         <TableHead>Total</TableHead>
                         <TableHead>Estado</TableHead>
-                        <TableHead><span className="sr-only">Acciones</span></TableHead>
+                        <TableHead className="text-right">Acciones</TableHead>
                     </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -100,22 +100,22 @@ export default function ClientInvoicesPage() {
                                 <TableCell>{format(invoice.createdAt.toDate(), 'dd MMM, yyyy')}</TableCell>
                                 <TableCell>${invoice.amount.toLocaleString()}</TableCell>
                                 <TableCell>
-                                    <Badge variant={statusVariant[invoice.status] || 'default'}>{invoice.status}</Badge>
+                                    <Badge variant={statusVariant[invoice.status] || 'default'} className="capitalize">{invoice.status}</Badge>
                                 </TableCell>
-                                <TableCell>
-                                     <DropdownMenu>
-                                        <DropdownMenuTrigger asChild>
-                                        <Button aria-haspopup="true" size="icon" variant="ghost">
-                                            <MoreHorizontal className="h-4 w-4" />
-                                            <span className="sr-only">Toggle menu</span>
+                                <TableCell className="text-right flex gap-2 justify-end">
+                                     <Button asChild variant="outline" size="sm">
+                                        <Link href={`/dashboard/client/invoices/${invoice.id}`}>
+                                            <Eye className="mr-2 h-4 w-4" /> Ver Detalle
+                                        </Link>
+                                    </Button>
+                                    <Button variant="outline" size="sm">
+                                        <Download className="mr-2 h-4 w-4" /> Descargar
+                                    </Button>
+                                    {invoice.status === 'pendiente' && (
+                                        <Button size="sm">
+                                            <DollarSign className="mr-2 h-4 w-4" /> Realizar Pago
                                         </Button>
-                                        </DropdownMenuTrigger>
-                                        <DropdownMenuContent align="end">
-                                            <DropdownMenuItem>Ver Detalle</DropdownMenuItem>
-                                            <DropdownMenuItem>Descargar PDF</DropdownMenuItem>
-                                            {invoice.status === 'pendiente' && <DropdownMenuItem>Realizar Pago</DropdownMenuItem>}
-                                        </DropdownMenuContent>
-                                    </DropdownMenu>
+                                    )}
                                 </TableCell>
                             </TableRow>
                         ))

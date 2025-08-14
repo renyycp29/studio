@@ -9,7 +9,7 @@ import { auth, db } from '@/lib/firebase';
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { Eye, Download, Loader2 } from "lucide-react";
+import { Eye, Download, Loader2, Send } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { format } from 'date-fns';
 import Link from 'next/link';
@@ -105,11 +105,17 @@ export default function FreelancerInvoicesPage() {
                                 <TableCell>
                                     <Badge variant={statusVariant[invoice.status] || 'default'} className="capitalize">{invoice.status}</Badge>
                                 </TableCell>
-                                <TableCell className="text-right">
+                                <TableCell className="text-right flex gap-2 justify-end">
                                      <Button asChild variant="outline" size="sm">
                                         <Link href={`/dashboard/freelancer/invoices/${invoice.id}`}>
-                                            <Eye className="mr-2 h-4 w-4" /> Ver
+                                            <Eye className="mr-2 h-4 w-4" /> Ver Detalle
                                         </Link>
+                                    </Button>
+                                     <Button variant="outline" size="sm">
+                                        <Download className="mr-2 h-4 w-4" /> Descargar
+                                    </Button>
+                                     <Button variant="outline" size="sm">
+                                        <Send className="mr-2 h-4 w-4" /> Enviar
                                     </Button>
                                 </TableCell>
                             </TableRow>
