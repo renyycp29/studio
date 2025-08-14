@@ -113,7 +113,7 @@ export default function ClientContractsPage() {
           
           await batch.commit();
           fetchContracts(auth.currentUser!); // Refetch contracts
-          toast({ title: "Proyecto Aprobado", description: "El pago ha sido liberado al freelancer." });
+          toast({ title: "Proyecto Aprobado", description: "El pago ha sido liberado al freelancer.", variant: 'success' });
 
       } catch (error) {
           console.error("Error approving project", error);
