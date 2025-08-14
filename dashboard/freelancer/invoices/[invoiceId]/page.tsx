@@ -32,6 +32,7 @@ interface Invoice {
 
 interface UserProfile {
     email: string;
+    nit?: string;
     // Add other fields as needed, e.g., address, phone, NIT
 }
 
@@ -155,12 +156,14 @@ export default function InvoiceDetailPage() {
                             <div>
                                 <h2 className="font-semibold text-muted-foreground mb-2">FACTURAR A</h2>
                                 <p className="font-bold text-lg">{invoice.clientName}</p>
+                                {client?.nit && <p className="text-sm text-muted-foreground">NIT: {client.nit}</p>}
                                 <p className="text-sm text-muted-foreground">{client?.email}</p>
                                 {/* Add more client details here if available */}
                             </div>
                              <div className="text-right">
                                 <h2 className="font-semibold text-muted-foreground mb-2">DE</h2>
                                 <p className="font-bold text-lg">{invoice.freelancerName}</p>
+                                {freelancer?.nit && <p className="text-sm text-muted-foreground">NIT: {freelancer.nit}</p>}
                                 <p className="text-sm text-muted-foreground">{freelancer?.email}</p>
                             </div>
                         </div>

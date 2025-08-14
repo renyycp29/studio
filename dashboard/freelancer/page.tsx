@@ -104,7 +104,7 @@ export default function FreelancerDashboardPage() {
 
   const fetchProjectData = useCallback(async (projectsQuery: any) => {
     const querySnapshot = await getDocs(projectsQuery);
-    return Promise.all(querySnapshot.docs.map(async (projectDoc) => {
+    const projectsList = await Promise.all(querySnapshot.docs.map(async (projectDoc) => {
         const projectData = projectDoc.data() as Omit<Project, 'id' | 'clientName'>;
         let clientName = 'Cliente Anónimo';
         let clientPhotoURL = '';
@@ -125,6 +125,8 @@ export default function FreelancerDashboardPage() {
             clientPhotoURL,
         } as Project;
     }));
+    // Sort projects by creation date client-side
+    return projectsList.sort((a, b) => b.createdAt.toDate().getTime() - a.createdAt.toDate().getTime());
   }, []);
 
   useEffect(() => {

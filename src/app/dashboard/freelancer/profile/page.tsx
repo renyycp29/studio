@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useEffect, useState } from 'react';
@@ -48,6 +49,7 @@ const profileSchema = z.object({
   nativeLanguage: z.string().optional(),
   otherLanguages: z.array(z.string()).optional(),
   country: z.string().optional(),
+  nit: z.string().optional(),
   gender: z.string().optional(),
   linkedin: z.string().optional(),
   github: z.string().optional(),
@@ -81,6 +83,7 @@ export default function FreelancerProfilePage() {
       nativeLanguage: '',
       otherLanguages: [],
       country: '',
+      nit: '',
       gender: '',
       linkedin: '',
       github: '',
@@ -412,6 +415,19 @@ export default function FreelancerProfilePage() {
                   <FormItem className="flex justify-between items-center">
                     <FormLabel>Nombre completo</FormLabel>
                     <Input className="max-w-xs" {...field} readOnly />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name="nit"
+                render={({ field }) => (
+                  <FormItem className="flex justify-between items-center">
+                    <FormLabel>NIT / Documento</FormLabel>
+                    <FormControl>
+                        <Input placeholder="Tu NIT o documento" {...field} value={field.value ?? ''} className="max-w-xs"/>
+                    </FormControl>
+                    <FormMessage />
                   </FormItem>
                 )}
               />

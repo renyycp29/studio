@@ -28,6 +28,7 @@ const profileSchema = z.object({
   email: z.string().email('Email inválido.'),
   country: z.string().min(1, 'Debes seleccionar un país.'),
   phoneNumber: z.string().optional(),
+  nit: z.string().optional(),
   currentPassword: z.string().optional(),
   newPassword: z.string().optional(),
   confirmPassword: z.string().optional(),
@@ -67,6 +68,7 @@ export default function ClientProfilePage() {
       email: '',
       country: '',
       phoneNumber: '',
+      nit: '',
       currentPassword: '',
       newPassword: '',
       confirmPassword: '',
@@ -88,6 +90,7 @@ export default function ClientProfilePage() {
               email: userData.email || currentUser.email || '',
               country: userData.country || '',
               phoneNumber: userData.phoneNumber || '',
+              nit: userData.nit || '',
             });
           }
         } catch (error) {
@@ -141,6 +144,7 @@ export default function ClientProfilePage() {
         email: data.email,
         country: data.country,
         phoneNumber: data.phoneNumber || '',
+        nit: data.nit || '',
       };
       
       const docRef = doc(db, 'users', user.uid);
@@ -218,6 +222,19 @@ export default function ClientProfilePage() {
                        El email funciona como tu identificador de inicio de sesión. Si necesitas cambiarlo, por favor, contacta con soporte.
                     </FormDescription>
                      <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name="nit"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>NIT / Documento de Identidad (Opcional)</FormLabel>
+                    <FormControl>
+                      <Input placeholder="Tu NIT o documento" {...field} value={field.value ?? ''}/>
+                    </FormControl>
+                    <FormMessage />
                   </FormItem>
                 )}
               />
