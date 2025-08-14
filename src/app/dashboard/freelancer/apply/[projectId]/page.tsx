@@ -154,6 +154,10 @@ export default function ApplyToProjectPage() {
     return null;
   }
 
+  const amountLabel = project.budget_type === 'hourly' 
+    ? "Tarifa Propuesta (USD por hora)" 
+    : "Monto Propuesto (Fijo)";
+
   return (
     <div className="container mx-auto max-w-4xl py-12">
       <div className="mb-8">
@@ -196,7 +200,7 @@ export default function ApplyToProjectPage() {
               name="proposedAmount"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Monto Propuesto (USD)</FormLabel>
+                  <FormLabel>{amountLabel}</FormLabel>
                    <FormControl>
                       <div className="relative">
                         <span className="absolute inset-y-0 left-0 flex items-center pl-3 text-muted-foreground">$</span>
