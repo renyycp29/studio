@@ -6,7 +6,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { useRouter } from "next/navigation";
 import { Loader2, MessageSquare } from "lucide-react";
-import { collection, getDocs, query, Timestamp, doc, getDoc, serverTimestamp, addDoc, where, updateDoc } from "firebase/firestore";
+import { collection, getDocs, query, orderBy, Timestamp, doc, getDoc, serverTimestamp, addDoc, where, updateDoc } from "firebase/firestore";
 import { db, auth } from "@/lib/firebase";
 import { useEffect, useState, useCallback } from "react";
 import { formatDistanceToNow } from "date-fns";
@@ -137,7 +137,8 @@ export default function FreelancerDashboardPage() {
             try {
                 const allProjectsQuery = query(
                     collection(db, 'projects'), 
-                    where('status', '==', 'open')
+                    where('status', '==', 'open'),
+                    orderBy('createdAt', 'desc')
                 );
                 const projectsList = await fetchProjectData(allProjectsQuery);
                 setProjects(projectsList);
