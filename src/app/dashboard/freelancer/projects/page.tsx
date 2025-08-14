@@ -8,17 +8,11 @@ import { collection, query, where, getDocs, Timestamp, doc, updateDoc, writeBatc
 import { auth, db } from '@/lib/firebase';
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { MoreHorizontal, Loader2, CheckCircle, XCircle } from "lucide-react";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
+import { Loader2, CheckCircle, XCircle, AlertTriangle } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { useToast } from '@/hooks/use-toast';
 import { format } from 'date-fns';
+import { es } from 'date-fns/locale';
 
 interface Contract {
   id: string;
@@ -116,6 +110,19 @@ export default function FreelancerProjectsPage() {
     }
   }
 
+  const handleNotifyDelay = async (contract: Contract) => {
+     const notificationRef = doc(collection(db, 'notifications'));
+     await serverTimestamp();
+     await setDoc(notificationRef, {
+        userId: contract.clientId,
+        title: 'Posible retraso en el proyecto',
+        description: `El freelancer de "${contract.projectTitle}" ha notificado que el proyecto podría tomar más tiempo de lo esperado. Por favor, contacta para más detalles.`,
+        read: false,
+        createdAt: serverTimestamp()
+     });
+     toast({ title: "Cliente notificado", description: "Se ha enviado una notificación de retraso al cliente." });
+  }
+
   if (loading) {
     return (
       <div className="flex justify-center items-center h-full">
@@ -126,77 +133,78 @@ export default function FreelancerProjectsPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex justify-between items-center">
-        <div>
-            <h1 className="text-3xl font-bold">Mis Proyectos</h1>
-            <p className="text-muted-foreground">Aquí puedes ver y gestionar tus proyectos activos y pasados.</p>
-        </div>
+      <div>
+          <h1 className="text-3xl font-bold">Mis Proyectos</h1>
+          <p className="text-muted-foreground">Aquí puedes ver y gestionar tus proyectos activos y pasados.</p>
       </div>
       
-      <Card>
-        <CardHeader>
-            <CardTitle>Todos los proyectos</CardTitle>
-        </CardHeader>
-        <CardContent>
-            <Table>
-                <TableHeader>
-                    <TableRow>
-                        <TableHead>Título</TableHead>
-                        <TableHead>Cliente</TableHead>
-                        <TableHead>Monto</TableHead>
-                        <TableHead>Estado</TableHead>
-                        <TableHead><span className="sr-only">Acciones</span></TableHead>
-                    </TableRow>
-                </TableHeader>
-                <TableBody>
-                    {contracts.length > 0 ? (
-                        contracts.map((contract: Contract) => (
-                            <TableRow key={contract.id}>
-                                <TableCell className="font-medium">{contract.projectTitle}</TableCell>
-                                <TableCell>{contract.clientName}</TableCell>
-                                <TableCell>${contract.agreedAmount.toLocaleString()}</TableCell>
-                                <TableCell>
-                                    <Badge variant={statusVariant[contract.status]} className="capitalize">{statusText[contract.status]}</Badge>
-                                </TableCell>
-                                <TableCell>
-                                     <DropdownMenu>
-                                        <DropdownMenuTrigger asChild>
-                                        <Button aria-haspopup="true" size="icon" variant="ghost">
-                                            <MoreHorizontal className="h-4 w-4" />
-                                            <span className="sr-only">Toggle menu</span>
-                                        </Button>
-                                        </DropdownMenuTrigger>
-                                        <DropdownMenuContent align="end">
-                                            <DropdownMenuItem>Ver Detalles</DropdownMenuItem>
-                                            {contract.status === 'active' && (
-                                                <>
-                                                <DropdownMenuItem onClick={() => handleUpdateStatus(contract, 'pending-client-approval', 'Proyecto completado', `El freelancer ha marcado el proyecto "${contract.projectTitle}" como completado.`)}>
-                                                    <CheckCircle className="mr-2 h-4 w-4"/>
-                                                    Marcar como completado
-                                                </DropdownMenuItem>
-                                                <DropdownMenuItem className="text-destructive" onClick={() => handleUpdateStatus(contract, 'cancelled', 'Proyecto cancelado', `El freelancer ha cancelado el proyecto "${contract.projectTitle}".`)}>
-                                                    <XCircle className="mr-2 h-4 w-4"/>
-                                                    Cancelar proyecto
-                                                </DropdownMenuItem>
-                                                </>
-                                            )}
-                                        </DropdownMenuContent>
-                                    </DropdownMenu>
-                                </TableCell>
-                            </TableRow>
-                        ))
-                    ) : (
-                         <TableRow>
-                            <TableCell colSpan={5} className="h-24 text-center">
-                                No tienes ningún proyecto activo.
-                            </TableCell>
-                        </TableRow>
-                    )}
-                </TableBody>
-            </Table>
-        </CardContent>
-      </Card>
-
+       <div className="space-y-4">
+        {contracts.length > 0 ? (
+          contracts.map((contract) => (
+            <Card key={contract.id}>
+              <CardHeader className="flex flex-row justify-between items-start">
+                  <div>
+                    <CardTitle className="text-lg">{contract.projectTitle}</CardTitle>
+                     <p className="text-sm text-muted-foreground">
+                        ID del Contrato: <span className="font-mono text-xs">{contract.id}</span>
+                    </p>
+                  </div>
+                  <Badge variant={statusVariant[contract.status]} className="capitalize">{statusText[contract.status]}</Badge>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                 <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-sm border-t border-b py-4">
+                    <div>
+                        <h4 className="font-semibold">Cliente</h4>
+                        <p className="text-muted-foreground">{contract.clientName}</p>
+                    </div>
+                     <div>
+                        <h4 className="font-semibold">Monto Acordado</h4>
+                        <p className="text-muted-foreground">${contract.agreedAmount.toLocaleString()}</p>
+                    </div>
+                     <div>
+                        <h4 className="font-semibold">Fecha de Inicio</h4>
+                        <p className="text-muted-foreground">{format(contract.createdAt.toDate(), 'dd MMM, yyyy')}</p>
+                    </div>
+                 </div>
+                 {contract.status === 'active' && (
+                    <div className="flex flex-wrap gap-2 justify-end">
+                        <Button 
+                            variant="outline" 
+                            size="sm"
+                            onClick={() => handleNotifyDelay(contract)}
+                        >
+                            <AlertTriangle className="mr-2 h-4 w-4"/>
+                            Notificar Retraso
+                        </Button>
+                         <Button 
+                            variant="destructive" 
+                            size="sm"
+                            onClick={() => handleUpdateStatus(contract, 'cancelled', 'Proyecto cancelado', `El freelancer ha cancelado el proyecto "${contract.projectTitle}".`)}
+                         >
+                            <XCircle className="mr-2 h-4 w-4"/>
+                            Cancelar Proyecto
+                        </Button>
+                        <Button 
+                            size="sm"
+                            onClick={() => handleUpdateStatus(contract, 'pending-client-approval', 'Proyecto completado', `El freelancer ha marcado el proyecto "${contract.projectTitle}" como completado.`)}
+                        >
+                            <CheckCircle className="mr-2 h-4 w-4"/>
+                            Marcar como Completado
+                        </Button>
+                    </div>
+                 )}
+              </CardContent>
+            </Card>
+          ))
+        ) : (
+          <Card>
+            <CardContent className="p-12 text-center">
+              <h2 className="mt-4 text-xl font-semibold">No tienes ningún proyecto activo</h2>
+              <p className="mt-2 text-muted-foreground">Cuando un cliente acepte tu propuesta, tu proyecto aparecerá aquí.</p>
+            </CardContent>
+          </Card>
+        )}
+      </div>
     </div>
   );
 }
