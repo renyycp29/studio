@@ -7,7 +7,7 @@ import { Card } from '@/components/ui/card';
 
 export default function SignupPage() {
   return (
-    <div className="container mx-auto max-w-4xl">
+    <div className="container mx-auto max-w-4xl py-12">
       <div className="mb-8">
         <Link href="/" className="inline-flex items-center text-sm font-medium text-primary hover:underline">
           <ArrowLeft className="mr-2 h-4 w-4" />
