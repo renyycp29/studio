@@ -149,7 +149,11 @@ export default function FreelancerPersonalInfoPage() {
         title: "¡Perfil completado!",
         description: "Tu perfil está listo. ¡Bienvenido a EasyWork!",
       });
+      
       router.push('/dashboard/freelancer');
+      // Force a reload to ensure auth state is up-to-date for the layout
+      setTimeout(() => window.location.reload(), 500);
+
     } catch (error) {
       console.error("Error updating profile: ", error);
       toast({
@@ -299,7 +303,7 @@ export default function FreelancerPersonalInfoPage() {
                   </Button>
                 </div>
                  <FormDescription>
-                  Presiona Enter o haz clic en Agregar para añadir un idioma.
+                  Presiona Enter o haz clic en Agregar para añadir una habilidad.
                 </FormDescription>
                 <div className="mt-2 flex flex-wrap gap-2">
                   {field.value?.map((lang) => (
@@ -326,7 +330,7 @@ export default function FreelancerPersonalInfoPage() {
             </Button>
             <Button type="submit" size="lg" disabled={isSubmitting}>
               {isSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-              {isSubmitting ? 'Guardando...' : 'Guardar'}
+              {isSubmitting ? 'Guardando...' : 'Guardar y Finalizar'}
             </Button>
           </div>
         </form>

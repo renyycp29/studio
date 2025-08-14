@@ -271,13 +271,13 @@ export default function FreelancerRegisterPage() {
           </div>
         </div>
       </div>
-      <div className="hidden md:block">
+      <div className="hidden md:block relative">
         <Image src="https://placehold.co/800x1200.png" alt="Freelancer working" width={800} height={1200} className="h-full w-full object-cover" data-ai-hint="smiling woman computer" />
-         <div className="absolute top-1/4 left-3/4 -translate-x-1/2 -translate-y-1/2 text-white p-8">
+         <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 text-white p-8 text-center w-full">
             <h2 className="text-5xl font-bold">EasyWork.</h2>
             <p className="text-3xl mt-4">Tu trabajo.</p>
             <p className="text-3xl">Tu lugar.</p>
-            <p className="text-3xl">Tu eliges.</p>
+            <p className="text-3xl">Tú eliges.</p>
         </div>
       </div>
     </div>
