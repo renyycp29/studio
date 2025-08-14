@@ -139,39 +139,39 @@ export default function FreelancerProjectsPage() {
             <Card key={contract.id}>
               <CardHeader className="flex flex-row justify-between items-start">
                   <div>
-                    <CardTitle className="text-lg">{contract.projectTitle}</CardTitle>
+                    <CardTitle className="text-xl font-bold">{contract.projectTitle}</CardTitle>
                      <p className="text-sm text-muted-foreground">
                         ID del Contrato: <span className="font-mono text-xs">{contract.id}</span>
                     </p>
                   </div>
-                  <Badge variant={statusVariant[contract.status]} className="capitalize">{statusText[contract.status]}</Badge>
+                  <Badge variant={statusVariant[contract.status]} className="capitalize text-base px-4 py-1">{statusText[contract.status]}</Badge>
               </CardHeader>
               <CardContent className="space-y-4">
                  <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-sm border-t border-b py-4">
                     <div>
-                        <h4 className="font-semibold">Cliente</h4>
-                        <p className="text-muted-foreground">{contract.clientName}</p>
+                        <h4 className="font-semibold text-muted-foreground">Cliente</h4>
+                        <p className="text-lg">{contract.clientName}</p>
                     </div>
                      <div>
-                        <h4 className="font-semibold">Monto Acordado</h4>
-                        <p className="text-muted-foreground">${contract.agreedAmount.toLocaleString()}</p>
+                        <h4 className="font-semibold text-muted-foreground">Monto Acordado</h4>
+                        <p className="text-lg font-bold text-primary">${contract.agreedAmount.toLocaleString()}</p>
                     </div>
                      <div>
-                        <h4 className="font-semibold">Fecha de Inicio</h4>
-                        <p className="text-muted-foreground">{format(contract.createdAt.toDate(), 'dd MMM, yyyy', { locale: es })}</p>
+                        <h4 className="font-semibold text-muted-foreground">Fecha de Inicio</h4>
+                        <p className="text-lg">{format(contract.createdAt.toDate(), 'dd MMM, yyyy', { locale: es })}</p>
                     </div>
                     {contract.deliveryDate && (
                       <div>
-                          <h4 className="font-semibold">Fecha de Fin</h4>
-                          <p className="text-muted-foreground">{format(contract.deliveryDate.toDate(), 'dd MMM, yyyy', { locale: es })}</p>
+                          <h4 className="font-semibold text-muted-foreground">Fecha de Fin</h4>
+                          <p className="text-lg">{format(contract.deliveryDate.toDate(), 'dd MMM, yyyy', { locale: es })}</p>
                       </div>
                     )}
                  </div>
                  {contract.status === 'active' && (
-                    <div className="flex flex-wrap gap-2 justify-end">
+                    <div className="flex flex-wrap gap-2 justify-end pt-4">
                         <Button 
                             variant="outline" 
-                            size="sm"
+                            size="lg"
                             onClick={() => handleNotifyDelay(contract)}
                         >
                             <AlertTriangle className="mr-2 h-4 w-4"/>
@@ -179,14 +179,14 @@ export default function FreelancerProjectsPage() {
                         </Button>
                          <Button 
                             variant="destructive" 
-                            size="sm"
+                            size="lg"
                             onClick={() => handleUpdateStatus(contract, 'cancelled', 'Proyecto cancelado', `El freelancer ha cancelado el proyecto "${contract.projectTitle}".`)}
                          >
                             <XCircle className="mr-2 h-4 w-4"/>
                             Cancelar Proyecto
                         </Button>
                         <Button 
-                            size="sm"
+                            size="lg"
                             onClick={() => handleUpdateStatus(contract, 'pending-client-approval', 'Proyecto completado', `El freelancer ha marcado el proyecto "${contract.projectTitle}" como completado.`)}
                         >
                             <CheckCircle className="mr-2 h-4 w-4"/>
