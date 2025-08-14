@@ -47,17 +47,6 @@ export default function ClientContractsPage() {
   const router = useRouter();
   const { toast } = useToast();
 
-  useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, async (user: User | null) => {
-      if (user) {
-        fetchContracts(user);
-      } else {
-        router.push('/login');
-      }
-    });
-    return () => unsubscribe();
-  }, [router]);
-
   const fetchContracts = async (user: User) => {
     setLoading(true);
     try {
@@ -74,6 +63,18 @@ export default function ClientContractsPage() {
         setLoading(false);
     }
   };
+
+  useEffect(() => {
+    const unsubscribe = onAuthStateChanged(auth, async (user: User | null) => {
+      if (user) {
+        fetchContracts(user);
+      } else {
+        router.push('/login');
+      }
+    });
+    return () => unsubscribe();
+  }, [router]);
+
   
   const handleApprove = async (contract: Contract) => {
       const batch = writeBatch(db);

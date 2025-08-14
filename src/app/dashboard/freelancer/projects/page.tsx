@@ -18,6 +18,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Badge } from "@/components/ui/badge";
 import { useToast } from '@/hooks/use-toast';
+import { format } from 'date-fns';
 
 interface Contract {
   id: string;
@@ -59,7 +60,12 @@ export default function FreelancerProjectsPage() {
         const querySnapshot = await getDocs(q);
         const userContracts: Contract[] = [];
         querySnapshot.forEach((doc) => {
-            userContracts.push({ id: doc.id, ...doc.data() } as Contract);
+            const data = doc.data();
+            userContracts.push({ 
+                id: doc.id,
+                ...data,
+                clientName: data.clientName || 'Cliente Anónimo' // Fallback
+            } as Contract);
         });
         userContracts.sort((a, b) => b.createdAt.toDate().getTime() - a.createdAt.toDate().getTime());
         setContracts(userContracts);
@@ -194,4 +200,3 @@ export default function FreelancerProjectsPage() {
     </div>
   );
 }
-

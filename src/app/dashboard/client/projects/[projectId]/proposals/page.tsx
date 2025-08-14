@@ -83,8 +83,11 @@ export default function ViewProposalsPage() {
             const contractRef = doc(collection(db, 'contracts'));
             batch.set(contractRef, {
                 projectId: projectId,
+                projectTitle: proposal.projectTitle,
                 clientId: proposal.clientId,
+                clientName: user.displayName,
                 freelancerId: proposal.freelancerId,
+                freelancerName: proposal.freelancerName,
                 agreedAmount: proposal.proposedAmount,
                 status: 'active',
                 createdAt: serverTimestamp(),
