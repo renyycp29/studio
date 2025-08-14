@@ -9,7 +9,7 @@ import { auth, db } from '@/lib/firebase';
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { Eye, Download, Plus, Loader2 } from "lucide-react";
+import { Eye, Download, Loader2 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { format } from 'date-fns';
 import Link from 'next/link';
@@ -74,12 +74,8 @@ export default function FreelancerInvoicesPage() {
       <div className="flex justify-between items-center">
         <div>
             <h1 className="text-3xl font-bold">Facturación</h1>
-            <p className="text-muted-foreground">Crea y gestiona tus facturas.</p>
+            <p className="text-muted-foreground">Revisa el historial de tus facturas y cobros.</p>
         </div>
-        <Button>
-            <Plus className="mr-2 h-4 w-4" />
-            Generar Factura
-        </Button>
       </div>
       
       <Card>
