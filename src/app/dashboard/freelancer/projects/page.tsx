@@ -162,12 +162,12 @@ export default function FreelancerProjectsPage() {
                     </div>
                      <div>
                         <h4 className="font-semibold">Fecha de Inicio</h4>
-                        <p className="text-muted-foreground">{format(contract.createdAt.toDate(), 'dd MMM, yyyy')}</p>
+                        <p className="text-muted-foreground">{format(contract.createdAt.toDate(), 'dd MMM, yyyy', { locale: es })}</p>
                     </div>
                     {contract.deliveryDate && (
                       <div>
                           <h4 className="font-semibold">Fecha de Fin</h4>
-                          <p className="text-muted-foreground">{format(contract.deliveryDate.toDate(), 'dd MMM, yyyy')}</p>
+                          <p className="text-muted-foreground">{format(contract.deliveryDate.toDate(), 'dd MMM, yyyy', { locale: es })}</p>
                       </div>
                     )}
                  </div>
