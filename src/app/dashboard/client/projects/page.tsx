@@ -129,31 +129,7 @@ export default function ClientProjectsPage() {
   return (
     <>
         <h1 className="text-3xl font-bold mb-8">Mis proyectos</h1>
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
-          <div className="md:col-span-1">
-            <Card>
-                <CardContent className="p-6 space-y-4">
-                    <div className="space-y-2">
-                        <label className="text-sm font-medium">Estado</label>
-                         <div className="w-full h-10 border rounded-md bg-gray-100"></div>
-                    </div>
-                     <div className="space-y-2">
-                        <label className="text-sm font-medium">Mensajes</label>
-                        <div className="flex gap-2">
-                            <Button variant="outline" className="flex-1">Todos</Button>
-                            <Button variant="ghost" className="flex-1">Sin leer</Button>
-                        </div>
-                    </div>
-                     <div className="space-y-2">
-                        <Button variant="ghost" className="w-full justify-start text-left">En conversación</Button>
-                     </div>
-                     <div className="space-y-2">
-                        <Button variant="ghost" className="w-full justify-start text-left">Contiene entregables</Button>
-                     </div>
-                </CardContent>
-            </Card>
-          </div>
-          <div className="md:col-span-3 space-y-6">
+        <div className="space-y-6">
             {projects.length > 0 ? (
               projects.map((project) => (
                 <Card key={project.id}>
@@ -205,7 +181,7 @@ export default function ClientProjectsPage() {
                           <AlertDialogHeader>
                           <AlertDialogTitle>¿Estás seguro de que quieres eliminar este proyecto?</AlertDialogTitle>
                           <AlertDialogDescription>
-                              Esta acción no se puede deshacer. El proyecto se moverá a la papelera.
+                              Esta acción moverá el proyecto a la papelera.
                           </AlertDialogDescription>
                           </AlertDialogHeader>
                           <AlertDialogFooter>
@@ -232,7 +208,6 @@ export default function ClientProjectsPage() {
               </Card>
             )}
           </div>
-        </div>
     </>
   );
 }
