@@ -118,10 +118,6 @@ export default function FreelancerDashboardLayout({
                                         <BarChart2 className="mr-2 h-4 w-4" />
                                         Reportes
                                     </DropdownMenuItem>
-                                    <DropdownMenuItem onClick={() => router.push('/dashboard/freelancer/clients')}>
-                                        <Users className="mr-2 h-4 w-4" />
-                                        Mis Clientes
-                                    </DropdownMenuItem>
                                 </DropdownMenuContent>
                             </DropdownMenu>
 
