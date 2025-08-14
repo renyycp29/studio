@@ -110,7 +110,11 @@ export default function InvoiceDetailPage() {
     }
 
     if (!invoice) {
-        return <p>Factura no encontrada.</p>;
+        return (
+             <div className="flex justify-center items-center h-screen bg-muted">
+                <p>Factura no encontrada.</p>
+            </div>
+        );
     }
 
     return (
@@ -137,9 +141,9 @@ export default function InvoiceDetailPage() {
                             </div>
                             <div className="text-right">
                                 <h1 className="text-3xl font-bold text-primary">FACTURA</h1>
-                                <p className="text-muted-foreground"># {invoice.id}</p>
+                                <p className="text-muted-foreground"># {invoice.id.substring(0,8)}</p>
                                 {invoice.status === 'pagada' && (
-                                    <p className="font-bold text-green-600 mt-2">PAGADA</p>
+                                    <p className="font-bold text-green-600 mt-2 text-xl">PAGADA</p>
                                 )}
                             </div>
                         </div>
