@@ -7,12 +7,6 @@ import { Twitter, Github, Linkedin } from "lucide-react";
 import { useEffect, useState } from "react";
 
 export function Footer() {
-  const [year, setYear] = useState<number | null>(null);
-
-  useEffect(() => {
-    // This code runs only on the client, preventing hydration mismatch
-    setYear(new Date().getFullYear());
-  }, []);
 
   return (
     <footer className="w-full border-t bg-background">
@@ -53,7 +47,7 @@ export function Footer() {
       </div>
       <div className="container mx-auto flex flex-col items-center justify-between border-t px-4 py-6 sm:flex-row">
         <p className="text-sm text-muted-foreground">
-          {year && `© ${year} EasyWork. Todos los derechos reservados.`}
+          © 2024 EasyWork. Todos los derechos reservados.
         </p>
         <div className="mt-4 flex space-x-4 sm:mt-0">
           <Link href="#" className="text-muted-foreground hover:text-primary"><Twitter size={20} /></Link>
