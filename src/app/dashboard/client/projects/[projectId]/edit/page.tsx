@@ -36,6 +36,7 @@ import { format } from 'date-fns';
 import { es } from 'date-fns/locale';
 import { auth, db } from '@/lib/firebase';
 import { doc, getDoc, updateDoc, Timestamp } from 'firebase/firestore';
+import { Checkbox } from '@/components/ui/checkbox';
 
 
 const formSchema = z.object({
@@ -44,7 +45,16 @@ const formSchema = z.object({
   skills: z.array(z.string()).min(1, 'Debes agregar al menos una habilidad.'),
   budget_type: z.enum(['fixed', 'hourly']),
   budget_amount: z.coerce.number().min(1, 'El presupuesto debe ser mayor a 0.'),
+  no_delivery_date: z.boolean().default(true),
   delivery_date: z.date().optional(),
+}).refine(data => {
+    if (!data.no_delivery_date) {
+        return !!data.delivery_date;
+    }
+    return true;
+}, {
+    message: "Debes seleccionar una fecha de entrega si la opción no está marcada.",
+    path: ["delivery_date"],
 });
 
 type FormData = z.infer<typeof formSchema>;
@@ -65,8 +75,11 @@ function EditProjectForm() {
       skills: [],
       budget_type: 'fixed',
       budget_amount: 0,
+      no_delivery_date: true,
     },
   });
+  
+  const noDeliveryDate = form.watch('no_delivery_date');
 
   useEffect(() => {
     if (!projectId) return;
@@ -79,6 +92,7 @@ function EditProjectForm() {
                 form.reset({
                     ...projectData,
                     delivery_date: projectData.delivery_date ? (projectData.delivery_date as Timestamp).toDate() : undefined,
+                    no_delivery_date: !projectData.delivery_date
                 });
             } else {
                  toast({ title: "Error", description: "Proyecto no encontrado.", variant: "destructive" });
@@ -128,9 +142,13 @@ function EditProjectForm() {
 
     try {
         const projectRef = doc(db, 'projects', projectId);
-        await updateDoc(projectRef, {
-            ...data,
-        });
+        const dataToUpdate: any = { ...data };
+        if (data.no_delivery_date) {
+            dataToUpdate.delivery_date = null;
+        }
+        delete dataToUpdate.no_delivery_date;
+
+        await updateDoc(projectRef, dataToUpdate);
         
         toast({
             title: "¡Proyecto actualizado!",
@@ -301,60 +319,73 @@ function EditProjectForm() {
                 </FormItem>
               )}
             />
-             <FormField
-                control={form.control}
-                name="delivery_date"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel className="text-xl font-bold">Fecha de entrega</FormLabel>
-                     <Popover>
-                      <PopoverTrigger asChild>
+            
+            <div className="space-y-4">
+                <FormLabel className="text-xl font-bold">Fecha de entrega</FormLabel>
+                <FormField
+                    control={form.control}
+                    name="no_delivery_date"
+                    render={({ field }) => (
+                    <FormItem className="flex flex-row items-start space-x-3 space-y-0 rounded-md border p-4">
                         <FormControl>
-                          <Button
-                            variant={"outline"}
-                            className={cn(
-                              "w-full pl-3 text-left font-normal",
-                              !field.value && "text-muted-foreground"
-                            )}
-                          >
-                            {field.value ? (
-                              format(field.value, "PPP", { locale: es })
-                            ) : (
-                              <span>Selecciona una fecha</span>
-                            )}
-                            <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
-                             {field.value && (
-                              <X
-                                className="ml-2 h-4 w-4 opacity-50 hover:opacity-100"
-                                onClick={(e) => {
-                                  e.stopPropagation();
-                                  field.onChange(undefined);
-                                }}
-                              />
-                            )}
-                          </Button>
-                        </FormControl>
-                      </PopoverTrigger>
-                      <PopoverContent className="w-auto p-0" align="start">
-                        <Calendar
-                          locale={es}
-                          mode="single"
-                          selected={field.value}
-                          onSelect={field.onChange}
-                          disabled={(date) =>
-                            date < new Date(new Date().setHours(0,0,0,0))
-                          }
-                          initialFocus
+                        <Checkbox
+                            checked={field.value}
+                            onCheckedChange={field.onChange}
                         />
-                      </PopoverContent>
-                    </Popover>
-                    <FormDescription>
-                      Opcional. Fecha máxima para la finalización del proyecto.
-                    </FormDescription>
-                    <FormMessage />
-                  </FormItem>
+                        </FormControl>
+                        <div className="space-y-1 leading-none">
+                        <FormLabel>
+                            No tengo una fecha de entrega específica
+                        </FormLabel>
+                        </div>
+                    </FormItem>
+                    )}
+                />
+                {!noDeliveryDate && (
+                    <FormField
+                        control={form.control}
+                        name="delivery_date"
+                        render={({ field }) => (
+                        <FormItem>
+                            <Popover>
+                            <PopoverTrigger asChild>
+                                <FormControl>
+                                <Button
+                                    variant={"outline"}
+                                    className={cn(
+                                    "w-full justify-start text-left font-normal",
+                                    !field.value && "text-muted-foreground"
+                                    )}
+                                >
+                                    <CalendarIcon className="mr-2 h-4 w-4" />
+                                    {field.value ? (
+                                    format(field.value, "PPP", { locale: es })
+                                    ) : (
+                                    <span>Selecciona una fecha</span>
+                                    )}
+                                </Button>
+                                </FormControl>
+                            </PopoverTrigger>
+                            <PopoverContent className="w-auto p-0" align="start">
+                                <Calendar
+                                locale={es}
+                                mode="single"
+                                selected={field.value}
+                                onSelect={field.onChange}
+                                disabled={(date) =>
+                                    date < new Date(new Date().setHours(0,0,0,0))
+                                }
+                                initialFocus
+                                />
+                            </PopoverContent>
+                            </Popover>
+                            <FormMessage />
+                        </FormItem>
+                        )}
+                    />
                 )}
-              />
+            </div>
+
           </div>
           
           <div className="flex justify-end">
