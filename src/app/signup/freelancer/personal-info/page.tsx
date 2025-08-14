@@ -130,12 +130,12 @@ export default function FreelancerPersonalInfoPage() {
 
     try {
       
-      const photoURL = data.photoURL || user.photoURL;
+      const photoURL = data.photoURL || user.photoURL || '';
 
       const profileData = {
         whatsapp: `${data.countryCode}${data.whatsapp}`,
         nativeLanguage: data.nativeLanguage,
-        otherLanguages: data.otherLanguages,
+        otherLanguages: data.otherLanguages || [],
         photoURL: photoURL,
       };
 
@@ -326,7 +326,7 @@ export default function FreelancerPersonalInfoPage() {
             </Button>
             <Button type="submit" size="lg" disabled={isSubmitting}>
               {isSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-              {isSubmitting ? 'Finalizando...' : 'Finalizar'}
+              {isSubmitting ? 'Guardando...' : 'Guardar'}
             </Button>
           </div>
         </form>
