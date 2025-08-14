@@ -2,7 +2,6 @@
 'use client';
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { useRouter } from "next/navigation";
@@ -94,8 +93,7 @@ const ProjectCard = ({ project, onContact }: { project: Project, onContact: (pro
 export default function FreelancerDashboardPage() {
   const router = useRouter();
   const { toast } = useToast();
-  const [allProjects, setAllProjects] = useState<Project[]>([]);
-  const [recommendedProjects, setRecommendedProjects] = useState<Project[]>([]);
+  const [projects, setProjects] = useState<Project[]>([]);
   const [loading, setLoading] = useState(true);
   const [user, setUser] = useState<User | null>(null);
   
@@ -135,32 +133,14 @@ export default function FreelancerDashboardPage() {
         if (currentUser) {
             setLoading(true);
             try {
-                // Fetch all projects for 'Explore' tab
                 const allProjectsQuery = query(
                     collection(db, 'projects'), 
                     where('status', '==', 'open'),
                     orderBy('createdAt', 'desc')
                 );
                 const projectsList = await fetchProjectData(allProjectsQuery);
-                setAllProjects(projectsList);
+                setProjects(projectsList);
 
-                // Fetch user category for 'For You' tab
-                const userDocRef = doc(db, 'users', currentUser.uid);
-                const userDocSnap = await getDoc(userDocRef);
-
-                if (userDocSnap.exists()) {
-                    const userData = userDocSnap.data();
-                    if (userData.category) {
-                        const recommendedQuery = query(
-                            collection(db, 'projects'), 
-                            where('status', '==', 'open'),
-                            where('category', '==', userData.category),
-                            orderBy('createdAt', 'desc')
-                        );
-                        const recommendedList = await fetchProjectData(recommendedQuery);
-                        setRecommendedProjects(recommendedList);
-                    }
-                }
             } catch (error) {
                 console.error("Error fetching projects:", error);
                 toast({ title: "Error", description: "No se pudieron cargar los proyectos.", variant: "destructive" });
@@ -169,10 +149,11 @@ export default function FreelancerDashboardPage() {
             }
         } else {
             setLoading(false);
+            router.push('/login');
         }
     });
     return () => unsubscribe();
-  }, [fetchProjectData, toast]);
+  }, [fetchProjectData, toast, router]);
   
   const handleOpenChat = (project: Project) => {
     setSelectedClient(project);
@@ -239,37 +220,13 @@ export default function FreelancerDashboardPage() {
     <>
       <div className="space-y-6">
         <h1 className="text-3xl font-bold">Oportunidades laborales</h1>
-
-        <Tabs defaultValue="for-you">
-          <TabsList>
-            <TabsTrigger value="for-you">Para ti</TabsTrigger>
-            <TabsTrigger value="explore">Explorar</TabsTrigger>
-          </TabsList>
-          <TabsContent value="for-you" className="space-y-4">
-             {loading ? (
-              <div className="flex justify-center items-center py-20">
-                <Loader2 className="h-16 w-16 animate-spin text-primary" />
-              </div>
-            ) : recommendedProjects.length > 0 ? (
-                recommendedProjects.map((project) => (
-                    <ProjectCard key={project.id} project={project} onContact={handleOpenChat} />
-                ))
-            ) : (
-                <Card>
-                    <CardContent className="p-12 text-center">
-                    <h2 className="mt-4 text-xl font-semibold">No hay proyectos para ti</h2>
-                    <p className="mt-2 text-muted-foreground">No hemos encontrado proyectos en tu categoría principal. ¡Revisa la sección Explorar!</p>
-                    </CardContent>
-                </Card>
-            )}
-          </TabsContent>
-          <TabsContent value="explore" className="space-y-4">
+         <div className="space-y-4">
             {loading ? (
               <div className="flex justify-center items-center py-20">
                 <Loader2 className="h-16 w-16 animate-spin text-primary" />
               </div>
-            ) : allProjects.length > 0 ? (
-              allProjects.map((project) => (
+            ) : projects.length > 0 ? (
+              projects.map((project) => (
                  <ProjectCard key={project.id} project={project} onContact={handleOpenChat} />
               ))
             ) : (
@@ -280,8 +237,7 @@ export default function FreelancerDashboardPage() {
                 </CardContent>
               </Card>
             )}
-          </TabsContent>
-        </Tabs>
+          </div>
       </div>
 
       <Dialog open={isChatModalOpen} onOpenChange={setIsChatModalOpen}>
