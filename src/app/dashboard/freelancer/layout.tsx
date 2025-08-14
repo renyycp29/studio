@@ -9,7 +9,7 @@ import { doc, getDoc } from 'firebase/firestore';
 import { useToast } from "@/hooks/use-toast";
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
-import { Bell, MessageSquare, UserCircle, LogOut, ChevronDown, User, Users, FileText, BarChart2 } from 'lucide-react';
+import { Bell, MessageSquare, UserCircle, LogOut, ChevronDown, User, Users, FileText, BarChart2, Briefcase } from 'lucide-react';
 import { Logo } from '@/components/icons';
 import {
   DropdownMenu,
@@ -86,8 +86,22 @@ export default function FreelancerDashboardLayout({
                        </Link>
                         <nav className="hidden md:flex items-center gap-1 text-sm font-medium">
                             <Link href="/dashboard/freelancer/proposals" className={`px-3 py-2 rounded-md ${isLinkActive('/dashboard/freelancer/proposals') ? 'text-primary bg-accent' : 'text-muted-foreground hover:text-primary hover:bg-accent'}`}>Propuestas</Link>
-                            <Link href="/dashboard/freelancer/projects" className={`px-3 py-2 rounded-md ${isLinkActive('/dashboard/freelancer/projects') ? 'text-primary bg-accent' : 'text-muted-foreground hover:text-primary hover:bg-accent'}`}>Mis proyectos</Link>
                             
+                            <DropdownMenu>
+                                <DropdownMenuTrigger asChild>
+                                    <Button variant="ghost" className={`flex items-center gap-1 ${pathname.startsWith('/dashboard/freelancer/projects') ? 'text-primary' : 'text-muted-foreground'}`}>
+                                        Mis proyectos
+                                        <ChevronDown className="h-4 w-4" />
+                                    </Button>
+                                </DropdownMenuTrigger>
+                                <DropdownMenuContent>
+                                    <DropdownMenuItem onClick={() => router.push('/dashboard/freelancer/projects')}>
+                                       <Briefcase className="mr-2 h-4 w-4" />
+                                       Proyectos Activos
+                                    </DropdownMenuItem>
+                                </DropdownMenuContent>
+                            </DropdownMenu>
+
                             <DropdownMenu>
                                 <DropdownMenuTrigger asChild>
                                     <Button variant="ghost" className={`flex items-center gap-1 ${pathname.startsWith('/dashboard/freelancer/invoices') || pathname.startsWith('/dashboard/freelancer/reports') ? 'text-primary' : 'text-muted-foreground'}`}>
