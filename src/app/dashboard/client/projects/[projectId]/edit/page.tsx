@@ -44,9 +44,7 @@ const formSchema = z.object({
   skills: z.array(z.string()).min(1, 'Debes agregar al menos una habilidad.'),
   budget_type: z.enum(['fixed', 'hourly']),
   budget_amount: z.coerce.number().min(1, 'El presupuesto debe ser mayor a 0.'),
-  delivery_date: z.date({
-    required_error: 'Se requiere una fecha de entrega.',
-  }),
+  delivery_date: z.date().optional(),
 });
 
 type FormData = z.infer<typeof formSchema>;
@@ -80,7 +78,7 @@ function EditProjectForm() {
                 const projectData = projectSnap.data();
                 form.reset({
                     ...projectData,
-                    delivery_date: (projectData.delivery_date as Timestamp).toDate(),
+                    delivery_date: projectData.delivery_date ? (projectData.delivery_date as Timestamp).toDate() : undefined,
                 });
             } else {
                  toast({ title: "Error", description: "Proyecto no encontrado.", variant: "destructive" });
@@ -325,6 +323,15 @@ function EditProjectForm() {
                               <span>Selecciona una fecha</span>
                             )}
                             <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
+                             {field.value && (
+                              <X
+                                className="ml-2 h-4 w-4 opacity-50 hover:opacity-100"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  field.onChange(undefined);
+                                }}
+                              />
+                            )}
                           </Button>
                         </FormControl>
                       </PopoverTrigger>
@@ -342,7 +349,7 @@ function EditProjectForm() {
                       </PopoverContent>
                     </Popover>
                     <FormDescription>
-                      Fecha máxima para la finalización del proyecto.
+                      Opcional. Fecha máxima para la finalización del proyecto.
                     </FormDescription>
                     <FormMessage />
                   </FormItem>
