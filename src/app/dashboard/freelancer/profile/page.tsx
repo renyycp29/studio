@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useEffect, useState } from 'react';
@@ -18,11 +17,29 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { useToast } from '@/hooks/use-toast';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+
+const categories = [
+  { id: 'tech', name: 'Programación y Tecnología' },
+  { id: 'design', name: 'Diseño y Multimedia' },
+  { id: 'writing', name: 'Redacción y Traducción' },
+  { id: 'marketing', name: 'Marketing Digital y Ventas' },
+  { id: 'admin', name: 'Soporte Administrativo' },
+  { id: 'legal', name: 'Legal' },
+  { id: 'finance', name: 'Finanzas y Negocios' },
+  { id: 'engineering', name: 'Ingeniería y Arquitectura' },
+];
 
 const profileSchema = z.object({
   fullName: z.string().min(1, 'El nombre es requerido.'),
   email: z.string().email(),
-  role: z.string().optional(),
+  category: z.string().optional(),
   tagline: z.string().optional(),
   experienceInIT: z.string().optional(),
   skills: z.array(z.string()).optional(),
@@ -55,7 +72,7 @@ export default function FreelancerProfilePage() {
     defaultValues: {
       fullName: '',
       email: '',
-      role: '',
+      category: '',
       tagline: '',
       experienceInIT: '',
       skills: [],
@@ -229,25 +246,34 @@ export default function FreelancerProfilePage() {
           <CardContent className="space-y-6">
               <FormField
                 control={form.control}
-                name="experienceInIT"
+                name="category"
                 render={({ field }) => (
                   <FormItem className="flex justify-between items-center">
-                    <FormLabel>Experiencia en IT</FormLabel>
-                    <FormControl>
-                      <Input placeholder="Ej: 5 años" {...field} value={field.value ?? ''} className="max-w-xs"/>
-                    </FormControl>
+                    <FormLabel>Categoría Principal</FormLabel>
+                     <Select onValueChange={field.onChange} defaultValue={field.value} value={field.value ?? ''}>
+                      <FormControl>
+                        <SelectTrigger className="max-w-xs">
+                          <SelectValue placeholder="Selecciona tu categoría" />
+                        </SelectTrigger>
+                      </FormControl>
+                      <SelectContent>
+                        {categories.map((cat) => (
+                          <SelectItem key={cat.id} value={cat.id}>{cat.name}</SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
                     <FormMessage />
                   </FormItem>
                 )}
               />
               <FormField
                 control={form.control}
-                name="role"
+                name="experienceInIT"
                 render={({ field }) => (
                   <FormItem className="flex justify-between items-center">
-                    <FormLabel>Rol Principal</FormLabel>
+                    <FormLabel>Experiencia en IT</FormLabel>
                     <FormControl>
-                      <Input placeholder="Ej: Engineering Manager" {...field} value={field.value ?? ''} className="max-w-xs"/>
+                      <Input placeholder="Ej: 5 años" {...field} value={field.value ?? ''} className="max-w-xs"/>
                     </FormControl>
                     <FormMessage />
                   </FormItem>

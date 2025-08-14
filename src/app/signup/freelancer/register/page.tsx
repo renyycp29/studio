@@ -1,8 +1,7 @@
-
 'use client';
 
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
 import * as z from 'zod';
@@ -52,7 +51,9 @@ export default function FreelancerRegisterPage() {
   const [showPassword, setShowPassword] = useState(false);
   const { toast } = useToast();
   const router = useRouter();
-
+  const searchParams = useSearchParams();
+  const category = searchParams.get('category');
+  
   const form = useForm<FormData>({
     resolver: zodResolver(formSchema),
     defaultValues: {
@@ -65,28 +66,27 @@ export default function FreelancerRegisterPage() {
   });
   
   const handleSuccessfulRegistration = async (user: User, data: Partial<FormData>) => {
-    // Check if user document already exists
     const userDocRef = doc(db, 'users', user.uid);
     const userDoc = await getDoc(userDocRef);
 
     if (!userDoc.exists()) {
         await updateProfile(user, {
-            displayName: data.fullName,
+            displayName: data.fullName || user.displayName,
         });
 
         await setDoc(doc(db, 'users', user.uid), {
             uid: user.uid,
-            fullName: data.fullName,
+            fullName: data.fullName || user.displayName,
             email: user.email,
-            country: data.country,
-            role: 'freelancer',
+            country: data.country || '',
+            role: 'freelancer', // Explicitly set role
         });
 
          toast({
             title: "¡Registro exitoso!",
             description: "Tu cuenta de freelancer ha sido creada. Ahora completa tu perfil.",
         });
-        router.push('/signup/freelancer/profile');
+        router.push(`/signup/freelancer/profile?category=${category || ''}`);
 
     } else {
         const userData = userDoc.data();
@@ -128,43 +128,7 @@ export default function FreelancerRegisterPage() {
     const provider = new GoogleAuthProvider();
     try {
       const result = await signInWithPopup(auth, provider);
-      const user = result.user;
-
-      const userDocRef = doc(db, 'users', user.uid);
-      const userDoc = await getDoc(userDocRef);
-
-      if (!userDoc.exists()) {
-         // This is a new user, create their document.
-         await setDoc(userDocRef, {
-            uid: user.uid,
-            email: user.email,
-            fullName: user.displayName,
-            role: 'freelancer', // Explicitly set role
-            country: '' // Will be filled in later steps
-        });
-        toast({
-            title: "¡Registro exitoso!",
-            description: "Tu cuenta ha sido creada. Ahora completa tu perfil.",
-        });
-        router.push('/signup/freelancer/profile');
-      } else {
-        // User already exists
-        const userData = userDoc.data();
-        if (userData && userData.role === 'freelancer') {
-            // User is already a freelancer, log them in.
-            toast({ title: "¡Inicio de sesión exitoso!" });
-            router.push('/dashboard/freelancer');
-        } else if (userData && userData.role === 'client') {
-            // User is a client, show error.
-            toast({ title: "Error", description: "Ya existe una cuenta de cliente con este email.", variant: "destructive" });
-        } else {
-            // User exists but has no role, update them.
-            await setDoc(userDocRef, { role: 'freelancer' }, { merge: true });
-            toast({ title: "Cuenta actualizada a Freelancer", description: "Por favor completa tu perfil." });
-            router.push('/signup/freelancer/profile');
-        }
-      }
-
+      await handleSuccessfulRegistration(result.user, { fullName: result.user.displayName, country: ''});
     } catch (error) {
       console.error("Error during Google Sign-In", error);
       toast({

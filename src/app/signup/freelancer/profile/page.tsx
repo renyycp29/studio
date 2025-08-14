@@ -1,9 +1,8 @@
-
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
 import * as z from 'zod';
@@ -25,9 +24,28 @@ import { Badge } from '@/components/ui/badge';
 import { useToast } from '@/hooks/use-toast';
 import { auth, db } from '@/lib/firebase';
 import { doc, setDoc } from 'firebase/firestore';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+
+const categories = [
+  { id: 'tech', name: 'Programación y Tecnología' },
+  { id: 'design', name: 'Diseño y Multimedia' },
+  { id: 'writing', name: 'Redacción y Traducción' },
+  { id: 'marketing', name: 'Marketing Digital y Ventas' },
+  { id: 'admin', name: 'Soporte Administrativo' },
+  { id: 'legal', name: 'Legal' },
+  { id: 'finance', name: 'Finanzas y Negocios' },
+  { id: 'engineering', name: 'Ingeniería y Arquitectura' },
+];
 
 const formSchema = z.object({
-  role: z.string().min(2, 'El rol debe tener al menos 2 caracteres.'),
+  tagline: z.string().min(2, 'El titular debe tener al menos 2 caracteres.'),
+  category: z.string().min(1, 'Debes seleccionar una categoría.'),
   skills: z.array(z.string()).min(1, 'Debes agregar al menos una habilidad.'),
   experience: z.string().min(30, 'La descripción de tu experiencia debe tener al menos 30 caracteres.'),
 });
@@ -38,10 +56,14 @@ export default function FreelancerProfilePage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const { toast } = useToast();
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const initialCategory = searchParams.get('category');
+  
   const form = useForm<FormData>({
     resolver: zodResolver(formSchema),
     defaultValues: {
-      role: '',
+      tagline: '',
+      category: initialCategory || '',
       skills: [],
       experience: '',
     },
@@ -99,10 +121,10 @@ export default function FreelancerProfilePage() {
   };
 
   return (
-    <div className="container mx-auto max-w-4xl">
+    <div className="container mx-auto max-w-4xl py-12">
       <div className="mb-8">
         <Link
-          href="/signup/freelancer/register"
+          href="/signup/freelancer/category"
           className="inline-flex items-center text-sm font-medium text-primary hover:underline"
         >
           <ArrowLeft className="mr-2 h-4 w-4" />
@@ -115,7 +137,7 @@ export default function FreelancerProfilePage() {
           Área y Habilidades
         </h1>
         <p className="mt-2 text-lg text-muted-foreground">
-          Define tu rol, habilidades y experiencia para que los clientes puedan encontrarte.
+          Define tu profesión, habilidades y experiencia para que los clientes puedan encontrarte.
         </p>
       </div>
       
@@ -125,14 +147,38 @@ export default function FreelancerProfilePage() {
         <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
           <FormField
             control={form.control}
-            name="role"
+            name="tagline"
             render={({ field }) => (
               <FormItem>
-                <FormLabel className="text-xl font-bold">Rol</FormLabel>
-                <FormDescription>¿Qué rol desempeñas en tu área?</FormDescription>
+                <FormLabel className="text-xl font-bold">Titular Profesional</FormLabel>
+                <FormDescription>¿Cuál es tu título o especialidad principal?</FormDescription>
                 <FormControl>
-                  <Input placeholder="Ej: Full Stack Developer" {...field} />
+                  <Input placeholder="Ej: Full Stack Developer, Diseñador Gráfico" {...field} />
                 </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+
+          <FormField
+            control={form.control}
+            name="category"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel className="text-xl font-bold">Categoría Principal</FormLabel>
+                <FormDescription>Esta es la categoría que seleccionaste. Puedes cambiarla si es necesario.</FormDescription>
+                 <Select onValueChange={field.onChange} defaultValue={field.value} value={field.value}>
+                  <FormControl>
+                    <SelectTrigger>
+                      <SelectValue placeholder="Selecciona tu categoría principal" />
+                    </SelectTrigger>
+                  </FormControl>
+                  <SelectContent>
+                    {categories.map((cat) => (
+                      <SelectItem key={cat.id} value={cat.id}>{cat.name}</SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
                 <FormMessage />
               </FormItem>
             )}
