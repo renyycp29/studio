@@ -3,7 +3,7 @@
 
 import { useEffect, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
-import { collection, query, where, getDocs, doc, updateDoc, getDoc, serverTimestamp, writeBatch } from 'firebase/firestore';
+import { collection, query, where, getDocs, doc, updateDoc, getDoc, serverTimestamp, writeBatch, Timestamp } from 'firebase/firestore';
 import { db, auth } from '@/lib/firebase';
 import { Loader2, ArrowLeft, Check, X as XIcon, User } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
@@ -79,6 +79,14 @@ export default function ViewProposalsPage() {
         const batch = writeBatch(db);
 
         try {
+            const projectRef = doc(db, 'projects', projectId);
+            const projectSnap = await getDoc(projectRef);
+            if (!projectSnap.exists()) {
+                toast({ title: "Error", description: "El proyecto ya no existe.", variant: "destructive" });
+                return;
+            }
+            const projectData = projectSnap.data();
+
             // 1. Create a contract
             const contractRef = doc(collection(db, 'contracts'));
             batch.set(contractRef, {
@@ -91,6 +99,7 @@ export default function ViewProposalsPage() {
                 agreedAmount: proposal.proposedAmount,
                 status: 'active',
                 createdAt: serverTimestamp(),
+                deliveryDate: projectData.delivery_date || null,
             });
 
             // 2. Create an invoice
@@ -113,7 +122,6 @@ export default function ViewProposalsPage() {
             batch.update(proposalRef, { status: 'aceptada' });
             
             // 4. Update the project status to indicate it has an accepted proposal
-            const projectRef = doc(db, 'projects', projectId);
             batch.update(projectRef, { status: 'in-progress' });
 
             // 5. Create notification for the freelancer

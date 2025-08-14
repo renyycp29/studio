@@ -22,6 +22,7 @@ interface Contract {
   freelancerId: string;
   projectId: string;
   createdAt: Timestamp;
+  deliveryDate?: Timestamp;
 }
 
 const statusVariant: { [key: string]: "default" | "secondary" | "destructive" | "outline" } = {
@@ -172,6 +173,11 @@ export default function ClientContractsPage() {
                    <p className="text-sm text-muted-foreground mt-1">
                     Fecha de inicio: {format(contract.createdAt.toDate(), 'dd MMM, yyyy')}
                   </p>
+                   {contract.deliveryDate && (
+                    <p className="text-sm text-muted-foreground mt-1">
+                      Fecha de fin: {format(contract.deliveryDate.toDate(), 'dd MMM, yyyy')}
+                    </p>
+                   )}
                 </div>
                 <div className="flex flex-col md:flex-row items-stretch md:items-center gap-4 w-full md:w-auto">
                     <Badge variant={statusVariant[contract.status]} className="capitalize justify-center h-9">{statusText[contract.status]}</Badge>

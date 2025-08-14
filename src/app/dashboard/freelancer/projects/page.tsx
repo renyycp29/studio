@@ -4,7 +4,7 @@
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { onAuthStateChanged, type User } from 'firebase/auth';
-import { collection, query, where, getDocs, Timestamp, doc, updateDoc, writeBatch, serverTimestamp } from 'firebase/firestore';
+import { collection, query, where, getDocs, Timestamp, doc, updateDoc, writeBatch, serverTimestamp, setDoc } from 'firebase/firestore';
 import { auth, db } from '@/lib/firebase';
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -23,6 +23,7 @@ interface Contract {
   clientId: string;
   projectId: string;
   createdAt: Timestamp;
+  deliveryDate?: Timestamp;
 }
 
 const statusVariant: { [key: string]: "default" | "secondary" | "destructive" | "outline" } = {
@@ -58,7 +59,6 @@ export default function FreelancerProjectsPage() {
             userContracts.push({ 
                 id: doc.id,
                 ...data,
-                clientName: data.clientName || 'Cliente Anónimo' // Fallback
             } as Contract);
         });
         userContracts.sort((a, b) => b.createdAt.toDate().getTime() - a.createdAt.toDate().getTime());
@@ -101,7 +101,7 @@ export default function FreelancerProjectsPage() {
 
         await batch.commit();
 
-        setContracts(contracts.map(c => c.id === contract.id ? { ...c, status: newStatus } : c));
+        fetchContracts(auth.currentUser!);
         toast({ title: "Estado del proyecto actualizado", description: "El cliente ha sido notificado." });
 
     } catch(error) {
@@ -112,7 +112,6 @@ export default function FreelancerProjectsPage() {
 
   const handleNotifyDelay = async (contract: Contract) => {
      const notificationRef = doc(collection(db, 'notifications'));
-     await serverTimestamp();
      await setDoc(notificationRef, {
         userId: contract.clientId,
         title: 'Posible retraso en el proyecto',
@@ -165,6 +164,12 @@ export default function FreelancerProjectsPage() {
                         <h4 className="font-semibold">Fecha de Inicio</h4>
                         <p className="text-muted-foreground">{format(contract.createdAt.toDate(), 'dd MMM, yyyy')}</p>
                     </div>
+                    {contract.deliveryDate && (
+                      <div>
+                          <h4 className="font-semibold">Fecha de Fin</h4>
+                          <p className="text-muted-foreground">{format(contract.deliveryDate.toDate(), 'dd MMM, yyyy')}</p>
+                      </div>
+                    )}
                  </div>
                  {contract.status === 'active' && (
                     <div className="flex flex-wrap gap-2 justify-end">
