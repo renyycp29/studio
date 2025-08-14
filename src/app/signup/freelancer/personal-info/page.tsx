@@ -32,11 +32,12 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { Badge } from '@/components/ui/badge';
+import { updateProfile } from 'firebase/auth';
 
 
 const formSchema = z.object({
   whatsapp: z.string().min(5, 'El número de WhatsApp no es válido.'),
-  countryCode: z.string(),
+  countryCode: z.string().min(1, 'Debes seleccionar un código de país.'),
   nativeLanguage: z.string().min(2, 'Por favor, ingresa tu idioma nativo.'),
   otherLanguages: z.array(z.string()).optional(),
   photoURL: z.string().url('URL de foto no válida').optional(),
@@ -128,15 +129,22 @@ export default function FreelancerPersonalInfoPage() {
     }
 
     try {
+      
+      const photoURL = data.photoURL || user.photoURL;
+
       const profileData = {
         whatsapp: `${data.countryCode}${data.whatsapp}`,
         nativeLanguage: data.nativeLanguage,
         otherLanguages: data.otherLanguages,
-        photoURL: user.photoURL || previewImage,
+        photoURL: photoURL,
       };
 
       await setDoc(doc(db, 'users', user.uid), profileData, { merge: true });
       
+      if(photoURL && user.photoURL !== photoURL) {
+        await updateProfile(user, { photoURL });
+      }
+
       toast({
         title: "¡Perfil completado!",
         description: "Tu perfil está listo. ¡Bienvenido a EasyWork!",
