@@ -25,12 +25,12 @@ interface Proposal {
     projectId: string;
 }
 
-const statusVariant: { [key: string]: "default" | "secondary" | "destructive" | "outline" | "success" } = {
+const statusVariant: { [key: string]: "default" | "secondary" | "destructive" | "outline" | "success" | "warning" } = {
     enviada: "outline",
     revisada: "default",
     aceptada: "success",
     declinada: "destructive",
-    retirada: "destructive"
+    retirada: "warning"
 }
 
 export default function FreelancerProposalsPage() {
