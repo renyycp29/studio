@@ -25,10 +25,10 @@ interface Proposal {
     projectId: string;
 }
 
-const statusVariant: { [key: string]: "default" | "secondary" | "destructive" | "outline" } = {
+const statusVariant: { [key: string]: "default" | "secondary" | "destructive" | "outline" | "success" } = {
     enviada: "outline",
     revisada: "default",
-    aceptada: "secondary",
+    aceptada: "success",
     declinada: "destructive",
     retirada: "destructive"
 }
