@@ -26,9 +26,9 @@ interface Contract {
   deliveryDate?: Timestamp;
 }
 
-const statusVariant: { [key: string]: "default" | "secondary" | "destructive" | "outline" | "warning" } = {
+const statusVariant: { [key: string]: "default" | "secondary" | "destructive" | "outline" | "warning" | "success" } = {
     active: "default",
-    completed: "secondary",
+    completed: "success",
     cancelled: "warning",
     'pending-client-approval': 'outline',
     'in-dispute': 'destructive'
