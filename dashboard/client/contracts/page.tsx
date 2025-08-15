@@ -26,9 +26,9 @@ interface Contract {
   deliveryDate?: Timestamp;
 }
 
-const statusVariant: { [key: string]: "default" | "secondary" | "destructive" | "outline" | "warning" } = {
+const statusVariant: { [key: string]: "default" | "secondary" | "destructive" | "outline" | "warning" | "success" } = {
     active: "default",
-    completed: "secondary",
+    completed: "success",
     cancelled: "warning",
     'pending-client-approval': 'outline',
     'in-dispute': 'destructive',
@@ -113,7 +113,7 @@ export default function ClientContractsPage() {
           
           await batch.commit();
           fetchContracts(auth.currentUser!); // Refetch contracts
-          toast({ title: "Proyecto Aprobado", description: "El pago ha sido liberado al freelancer." });
+          toast({ title: "Proyecto Aprobado", description: "El pago ha sido liberado al freelancer.", variant: 'success' });
 
       } catch (error) {
           console.error("Error approving project", error);
@@ -201,6 +201,14 @@ export default function ClientContractsPage() {
                         <Button onClick={() => handleDispute(contract)} variant="destructive" size="lg">
                             <X className="mr-2 h-4 w-4"/>
                             Reportar Problema
+                        </Button>
+                    </div>
+                 )}
+                 {contract.status === 'in-dispute' && (
+                     <div className="flex flex-wrap gap-2 justify-end pt-4">
+                         <Button onClick={() => handleApprove(contract)} size="lg" variant="default">
+                            <Check className="mr-2 h-4 w-4"/>
+                            Resolver y Liberar Pago
                         </Button>
                     </div>
                  )}
