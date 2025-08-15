@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useEffect } from 'react';
@@ -124,7 +125,7 @@ export default function FreelancerProfilePage() {
     <div className="container mx-auto max-w-4xl py-12">
       <div className="mb-8">
         <Link
-          href="/signup/freelancer/category"
+          href="/signup/freelancer/register"
           className="inline-flex items-center text-sm font-medium text-primary hover:underline"
         >
           <ArrowLeft className="mr-2 h-4 w-4" />
@@ -262,3 +263,5 @@ export default function FreelancerProfilePage() {
     </div>
   );
 }
+
+    

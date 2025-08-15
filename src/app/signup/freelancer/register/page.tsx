@@ -1,3 +1,4 @@
+
 'use client';
 
 import Link from 'next/link';
@@ -87,7 +88,8 @@ export default function FreelancerRegisterPage() {
             fullName: data.fullName || user.displayName,
             email: user.email,
             country: data.country || '',
-            role: 'freelancer', // Explicitly set role
+            role: 'freelancer',
+            category: category,
         });
 
          toast({
@@ -283,3 +285,5 @@ export default function FreelancerRegisterPage() {
     </div>
   );
 }
+
+    

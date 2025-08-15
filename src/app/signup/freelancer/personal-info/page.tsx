@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useEffect, useRef } from 'react';
@@ -148,11 +149,12 @@ export default function FreelancerPersonalInfoPage() {
       toast({
         title: "¡Perfil completado!",
         description: "Tu perfil está listo. ¡Bienvenido a EasyWork!",
+        variant: 'success',
       });
       
       router.push('/dashboard/freelancer');
-      // Force a reload to ensure auth state is up-to-date for the layout
-      setTimeout(() => window.location.reload(), 500);
+      // Force a reload to ensure auth state and layout are up-to-date
+      setTimeout(() => window.location.reload(), 300);
 
     } catch (error) {
       console.error("Error updating profile: ", error);
@@ -338,3 +340,5 @@ export default function FreelancerPersonalInfoPage() {
     </div>
   );
 }
+
+    
