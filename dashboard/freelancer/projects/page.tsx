@@ -26,9 +26,9 @@ interface Contract {
   deliveryDate?: Timestamp;
 }
 
-const statusVariant: { [key: string]: "default" | "secondary" | "destructive" | "outline" | "warning" } = {
+const statusVariant: { [key: string]: "default" | "secondary" | "destructive" | "outline" | "warning" | "success" } = {
     active: "default",
-    completed: "secondary",
+    completed: "success",
     cancelled: "warning",
     'pending-client-approval': 'outline',
     'in-dispute': 'destructive'
@@ -85,6 +85,12 @@ export default function FreelancerProjectsPage() {
     try {
         const contractRef = doc(db, 'contracts', contract.id);
         batch.update(contractRef, { status: newStatus });
+
+        // If cancelled, revert project status to 'open'
+        if (newStatus === 'cancelled') {
+            const projectRef = doc(db, 'projects', contract.projectId);
+            batch.update(projectRef, { status: 'open' });
+        }
 
         const notificationRef = doc(collection(db, 'notifications'));
         batch.set(notificationRef, {
@@ -209,3 +215,4 @@ export default function FreelancerProjectsPage() {
     </div>
   );
 }
+
