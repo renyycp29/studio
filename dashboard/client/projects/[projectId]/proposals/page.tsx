@@ -22,7 +22,7 @@ interface Proposal {
     proposedAmount: number;
     estimatedTimeline: number;
     timelineUnit: 'days' | 'weeks' | 'months';
-    status: 'enviada' | 'revisada' | 'aceptada' | 'declinada';
+    status: 'enviada' | 'revisada' | 'aceptada' | 'declinada' | 'retirada';
     projectTitle: string;
     clientId: string;
 }
@@ -32,6 +32,13 @@ const timelineUnitMap = {
     weeks: "Semanas",
     months: "Meses",
 }
+
+const statusVariant: { [key: string]: "default" | "secondary" | "destructive" | "outline" | "success" | "warning" } = {
+    aceptada: "success",
+    declinada: "destructive",
+    retirada: "warning"
+};
+
 
 export default function ViewProposalsPage() {
     const [proposals, setProposals] = useState<Proposal[]>([]);
@@ -250,7 +257,7 @@ export default function ViewProposalsPage() {
                                         </Button>
                                     </div>
                                 ) : (
-                                    <Badge variant={proposal.status === 'aceptada' ? 'success' : 'destructive'} className="w-full justify-center text-sm py-2 capitalize">
+                                    <Badge variant={statusVariant[proposal.status] || 'destructive'} className="w-full justify-center text-sm py-2 capitalize">
                                         {proposal.status}
                                     </Badge>
                                 )}
