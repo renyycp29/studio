@@ -35,6 +35,7 @@ interface FreelancerProfile {
   photoURL?: string;
   country?: string;
   category?: string;
+  tagline?: string;
 }
 
 const categories = [
@@ -275,7 +276,7 @@ export default function FindFreelancersPage() {
                       </Avatar>
                       <div className="flex-1">
                         <h2 className="font-bold text-xl">{freelancer.fullName}</h2>
-                        <p className="text-primary font-medium">{freelancer.role}</p>
+                        <p className="text-primary font-medium">{freelancer.tagline || freelancer.role}</p>
                         <p className="text-sm text-muted-foreground mt-1">{freelancer.country}</p>
                         <div className="mt-4 flex flex-wrap gap-2">
                           {freelancer.skills?.slice(0, 5).map(skill => (
