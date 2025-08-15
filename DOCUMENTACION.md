@@ -6,42 +6,46 @@ Este documento contiene los requisitos funcionales, no funcionales y las histori
 
 ### **Requisitos Funcionales (RF)**
 
-Basados en las acciones que los usuarios pueden realizar en la plataforma:
+A continuación, se detallan los requisitos funcionales que describen las capacidades y acciones que los usuarios pueden realizar dentro de la plataforma EasyWork.
 
-| ID   | Nombre del Requisito        | Descripción                                                                                                                                |
-| :--- | :-------------------------- | :----------------------------------------------------------------------------------------------------------------------------------------- |
-| RF01 | Registro de Usuarios        | El sistema debe permitir el registro de nuevos usuarios, diferenciando entre roles de "Cliente" y "Freelancer".                             |
-| RF02 | Autenticación de Usuarios   | El sistema debe permitir a los usuarios iniciar sesión con su correo y contraseña, y redirigirlos al panel correspondiente a su rol.         |
-| RF03 | Publicación de Proyectos    | Los clientes deben poder crear y publicar nuevos proyectos, especificando título, descripción, categoría, habilidades y presupuesto.         |
-| RF04 | Búsqueda de Proyectos       | Los freelancers deben poder buscar y filtrar proyectos disponibles en el mercado según su categoría o habilidades.                         |
-| RF05 | Envío de Propuestas         | Los freelancers deben poder enviar propuestas a los proyectos publicados, incluyendo una carta de presentación y una oferta económica.       |
-| RF06 | Gestión de Propuestas       | Los clientes deben poder aceptar o rechazar las propuestas recibidas para sus proyectos, lo que actualiza el estado del proyecto.          |
-| RF07 | Creación de Contratos       | El sistema debe generar un contrato automáticamente cuando un cliente acepta la propuesta de un freelancer.                                |
-| RF08 | Gestión de Contratos        | Los usuarios deben poder ver y gestionar sus contratos, actualizando su estado (ej. "Completado", "En disputa", "Cancelado").                |
-| RF09 | Sistema de Facturación      | El sistema debe generar una factura automáticamente al crear un contrato, y permitir a los clientes ver su estado (Pendiente, Pagada).      |
-| RF10 | Sistema de Notificaciones   | El sistema debe enviar notificaciones a los usuarios sobre eventos importantes (ej. nueva propuesta, pago liberado, proyecto cancelado).      |
-| RF11 | Mensajería Interna          | El sistema debe proveer una funcionalidad de chat para que clientes y freelancers puedan comunicarse directamente.                         |
-| RF12 | Perfiles de Usuario         | Los usuarios deben poder ver y editar la información de su perfil, incluyendo datos personales, habilidades y experiencia.                 |
+| Módulo | NR | Descripción del Requisito | Responsable | Prioridad |
+| :--- | :--- | :--- | :--- | :--- |
+| **Gestión de Usuarios** | RF-01 | **Registro de nuevos usuarios:** El sistema debe permitir que una persona se registre como "Cliente" o "Freelancer", capturando información básica como nombre, email, contraseña y país. | Desarrollador | Alta |
+| | RF-02 | **Inicio de sesión seguro:** Los usuarios registrados deben poder iniciar sesión utilizando su correo electrónico y contraseña. El sistema debe redirigirlos al panel correspondiente a su rol. | Desarrollador | Alta |
+| | RF-03 | **Gestión de perfiles de usuario:** Tanto clientes como freelancers deben poder ver y actualizar la información de su perfil, incluyendo datos de contacto, habilidades y experiencia profesional. | Desarrollador | Alta |
+| | RF-04 | **Cierre de sesión:** Los usuarios deben tener la opción de cerrar su sesión de forma segura desde cualquier parte del panel de control para proteger su cuenta. | Desarrollador | Media |
+| **Gestión de Proyectos (Cliente)** | RF-05 | **Publicación de nuevos proyectos:** Los clientes deben poder crear y publicar proyectos, especificando título, descripción, categoría, habilidades requeridas, tipo de presupuesto y monto. | Desarrollador | Alta |
+| | RF-06 | **Visualización y gestión de proyectos:** Los clientes deben poder ver una lista de sus proyectos publicados, con su estado actual (Abierto, En Progreso, Completado, Cancelado). | Desarrollador | Alta |
+| | RF-07 | **Visualización de propuestas:** Los clientes deben poder ver todas las propuestas enviadas por los freelancers para un proyecto específico, incluyendo la carta de presentación y el monto. | Desarrollador | Alta |
+| | RF-08 | **Aceptación y rechazo de propuestas:** Un cliente debe poder aceptar una propuesta, lo que automáticamente genera un contrato, o rechazarla, notificando al freelancer. | Desarrollador | Alta |
+| **Gestión de Proyectos (Freelancer)** | RF-09 | **Búsqueda y filtro de proyectos:** Los freelancers deben poder buscar proyectos disponibles en el mercado y filtrarlos por categoría, habilidades o ubicación para encontrar oportunidades relevantes. | Desarrollador | Alta |
+| | RF-10 | **Envío de propuestas detalladas:** Los freelancers deben poder enviar propuestas a los proyectos de su interés, incluyendo una carta de presentación, una oferta económica y un tiempo estimado de entrega. | Desarrollador | Alta |
+| | RF-11 | **Gestión de propuestas enviadas:** Los freelancers deben poder ver un historial de las propuestas que han enviado y el estado de cada una (Enviada, Aceptada, Declinada, Retirada). | Desarrollador | Media |
+| **Gestión de Contratos y Pagos** | RF-12 | **Generación automática de contratos:** Al aceptar una propuesta, el sistema debe crear un contrato vinculando al cliente y al freelancer, con los términos acordados. | Desarrollador | Alta |
+| | RF-13 | **Gestión del ciclo de vida del contrato:** Los usuarios deben poder gestionar sus contratos, marcándolos como "Completados", "En disputa" si hay problemas, o "Cancelados". | Desarrollador | Alta |
+| | RF-14 | **Generación de facturas:** El sistema debe generar una factura automáticamente al crear un contrato. Las facturas tendrán estados como "Pendiente", "Pagada" o "Cancelada". | Desarrollador | Alta |
+| | RF-15 | **Notificaciones del sistema:** El sistema debe enviar notificaciones automáticas a los usuarios sobre eventos clave, como nuevas propuestas, aceptación de contratos, pagos liberados o mensajes recibidos. | Desarrollador | Alta |
+| **Comunicación** | RF-16 | **Mensajería interna directa:** La plataforma debe incluir un sistema de chat para que clientes y freelancers puedan comunicarse de manera privada y segura para discutir detalles de los proyectos. | Desarrollador | Alta |
 
 ---
 
 ### **Requisitos No Funcionales (RNF)**
 
-Basados en las características de calidad y operación de la plataforma:
+Estos requisitos definen las características de calidad, rendimiento y operación que garantizan una experiencia de usuario robusta y confiable.
 
-| ID   | Nombre del Requisito | Descripción                                                                                                                                  |
-| :--- | :------------------- | :------------------------------------------------------------------------------------------------------------------------------------------- |
-| RNF01| Usabilidad           | La interfaz de usuario debe ser intuitiva, clara y fácil de usar tanto para clientes como para freelancers, con flujos de trabajo lógicos.      |
-| RNF02| Rendimiento          | Las páginas y consultas a la base de datos deben cargar en menos de 3 segundos en una conexión de internet estándar.                          |
-| RNF03| Seguridad            | La autenticación de usuarios debe ser segura, y los datos sensibles (como contraseñas) deben ser manejados siguiendo las mejores prácticas.   |
-| RNF04| Escalabilidad        | La arquitectura (Firebase Firestore) debe ser capaz de soportar un aumento en el número de usuarios y transacciones sin degradar el rendimiento. |
-| RNF05| Disponibilidad       | El sistema debe tener una disponibilidad del 99.9%, minimizando el tiempo de inactividad no planificado.                                      |
-| RNF06| Compatibilidad       | La aplicación web debe ser compatible y funcionar correctamente en las últimas versiones de los navegadores Chrome, Firefox y Safari.         |
-| RNF07| Mantenibilidad       | El código debe estar bien estructurado, ser legible y seguir las convenciones de React y Next.js para facilitar futuras modificaciones.        |
-| RNF08| Consistencia de Datos| Las operaciones que involucran múltiples pasos (ej. aceptar propuesta) deben ser atómicas para garantizar la integridad de los datos.          |
-| RNF09| Accesibilidad        | La plataforma debe cumplir con las pautas básicas de accesibilidad web (WCAG) para ser utilizable por personas con discapacidades.             |
-| RNF10| Portabilidad         | Al estar basada en Next.js y Firebase, la aplicación debe ser portable a diferentes entornos de alojamiento que soporten estas tecnologías.      |
-| RNF11| Internacionalización | La plataforma está diseñada en español, pero el uso de `date-fns/locale` permite una futura adaptación a otros idiomas y formatos regionales. |
+| Módulo | NR | Descripción del Requisito | Responsable | Prioridad |
+| :--- | :--- | :--- | :--- | :--- |
+| **Usabilidad y UX** | RNF-01 | **Interfaz intuitiva:** La interfaz de usuario debe ser clara, consistente y fácil de navegar tanto para clientes como para freelancers, minimizando la curva de aprendizaje. | Desarrollador | Alta |
+| | RNF-02 | **Diseño Responsivo:** La aplicación web debe ser completamente funcional y visualmente atractiva en diferentes tamaños de pantalla, incluyendo computadoras de escritorio, tabletas y móviles. | Desarrollador | Alta |
+| | RNF-03 | **Accesibilidad:** La plataforma debe cumplir con las pautas básicas de accesibilidad web (WCAG) para ser utilizable por personas con discapacidades visuales o motoras. | Desarrollador | Media |
+| **Rendimiento**| RNF-04 | **Tiempos de carga rápidos:** Las páginas, especialmente los listados de proyectos y perfiles, deben cargar en menos de 3 segundos bajo una conexión de internet estándar para no frustrar al usuario. | Desarrollador | Alta |
+| | RNF-05 | **Escalabilidad de la base de datos:** La arquitectura de Firebase Firestore debe ser capaz de soportar un crecimiento en el número de usuarios, proyectos y transacciones sin una degradación significativa del rendimiento. | Desarrollador | Alta |
+| **Seguridad**| RNF-06 | **Autenticación segura:** El proceso de autenticación debe ser seguro, y los datos sensibles como las contraseñas deben ser encriptados y manejados siguiendo las mejores prácticas de la industria. | Desarrollador | Alta |
+| | RNF-07 | **Protección de datos:** Los datos personales y de los proyectos deben estar protegidos contra accesos no autorizados, garantizando la privacidad de los usuarios. | Desarrollador | Alta |
+| **Mantenibilidad**| RNF-08 | **Código limpio y estructurado:** El código fuente debe estar bien organizado, ser legible y seguir las convenciones de React y Next.js para facilitar futuras actualizaciones y la corrección de errores. | Desarrollador | Media |
+| **Fiabilidad**| RNF-09 | **Disponibilidad del sistema:** El sistema debe tener una alta disponibilidad (ej. 99.9%), minimizando el tiempo de inactividad no planificado para no afectar las operaciones de los usuarios. | Desarrollador | Alta |
+| | RNF-10 | **Consistencia de datos (Atomicidad):** Las operaciones críticas que involucran múltiples pasos (como aceptar una propuesta, que crea un contrato y una factura) deben ser atómicas para garantizar la integridad de los datos. | Desarrollador | Alta |
+| **Compatibilidad**| RNF-11 | **Compatibilidad con navegadores:** La aplicación web debe ser compatible y funcionar correctamente en las últimas versiones de los navegadores web más populares (Chrome, Firefox, Safari, Edge). | Desarrollador | Media |
 
 ---
 
