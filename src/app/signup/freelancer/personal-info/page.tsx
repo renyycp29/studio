@@ -153,8 +153,6 @@ export default function FreelancerPersonalInfoPage() {
       });
       
       router.push('/dashboard/freelancer');
-      // Force a reload to ensure auth state and layout are up-to-date
-      setTimeout(() => window.location.reload(), 300);
 
     } catch (error) {
       console.error("Error updating profile: ", error);
@@ -340,5 +338,3 @@ export default function FreelancerPersonalInfoPage() {
     </div>
   );
 }
-
-    
