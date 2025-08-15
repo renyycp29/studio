@@ -9,7 +9,7 @@ import { auth, db } from '@/lib/firebase';
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { Eye, Loader2 } from "lucide-react";
+import { Eye, Download, Loader2 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { format } from 'date-fns';
 import Link from 'next/link';
@@ -20,13 +20,14 @@ interface Invoice {
   clientName: string;
   projectTitle: string;
   amount: number;
-  status: 'pagada' | 'pendiente';
+  status: 'pagada' | 'pendiente' | 'cancelada';
   createdAt: Timestamp;
 }
 
-const statusVariant: { [key: string]: "default" | "secondary" | "destructive" | "outline" } = {
-    pagada: "secondary",
+const statusVariant: { [key: string]: "default" | "secondary" | "destructive" | "outline" | "warning" | "success" } = {
+    pagada: "success",
     pendiente: "destructive",
+    cancelada: "warning"
 }
 
 export default function FreelancerInvoicesPage() {
@@ -59,7 +60,6 @@ export default function FreelancerInvoicesPage() {
 
     return () => unsubscribe();
   }, [router, toast]);
-  
 
   if (loading) {
     return (
@@ -109,7 +109,7 @@ export default function FreelancerInvoicesPage() {
                                 <TableCell className="text-right">
                                      <Button asChild variant="outline" size="sm">
                                         <Link href={`/dashboard/freelancer/invoices/${invoice.id}`}>
-                                            <Eye className="mr-2 h-4 w-4" /> Ver Detalle
+                                            <Eye className="mr-2 h-4 w-4" /> Ver
                                         </Link>
                                     </Button>
                                 </TableCell>

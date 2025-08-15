@@ -19,13 +19,14 @@ interface Invoice {
   freelancerName: string;
   projectTitle: string;
   amount: number;
-  status: 'pagada' | 'pendiente';
+  status: 'pagada' | 'pendiente' | 'cancelada';
   createdAt: Timestamp;
 }
 
-const statusVariant: { [key: string]: "default" | "secondary" | "destructive" | "outline" } = {
-    pagada: "secondary",
+const statusVariant: { [key: string]: "default" | "secondary" | "destructive" | "outline" | "warning" | "success" } = {
+    pagada: "success",
     pendiente: "destructive",
+    cancelada: "warning",
 }
 
 export default function ClientInvoicesPage() {

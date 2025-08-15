@@ -86,6 +86,18 @@ export default function FreelancerProjectsPage() {
         const contractRef = doc(db, 'contracts', contract.id);
         batch.update(contractRef, { status: newStatus });
 
+        if (newStatus === 'cancelled') {
+            const invoicesQuery = query(
+                collection(db, 'invoices'), 
+                where('projectId', '==', contract.projectId),
+                where('status', '==', 'pendiente')
+            );
+            const invoicesSnapshot = await getDocs(invoicesQuery);
+            invoicesSnapshot.forEach(invoiceDoc => {
+                batch.update(invoiceDoc.ref, { status: 'cancelada' });
+            });
+        }
+
         const notificationRef = doc(collection(db, 'notifications'));
         batch.set(notificationRef, {
             userId: contract.clientId,
