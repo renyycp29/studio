@@ -147,6 +147,42 @@ export default function ViewProposalsPage() {
              toast({ title: "Error", description: "No se pudo aceptar la propuesta.", variant: "destructive" });
         }
     };
+    
+    const handleDeclineProposal = async (proposal: Proposal) => {
+        if (!user) {
+            toast({ title: "Error", description: "Debes iniciar sesión para rechazar una propuesta.", variant: "destructive" });
+            return;
+        }
+
+        const batch = writeBatch(db);
+        try {
+            // 1. Update proposal status
+            const proposalRef = doc(db, 'proposals', proposal.id);
+            batch.update(proposalRef, { status: 'declinada' });
+
+            // 2. Create notification for the freelancer
+            const notificationRef = doc(collection(db, 'notifications'));
+            batch.set(notificationRef, {
+                userId: proposal.freelancerId,
+                title: 'Propuesta Rechazada',
+                description: `Tu propuesta para el proyecto "${proposal.projectTitle}" no ha sido aceptada en esta ocasión.`,
+                read: false,
+                createdAt: serverTimestamp()
+            });
+
+            // 3. Commit batch
+            await batch.commit();
+
+            // 4. Update UI
+            setProposals(proposals.map(p => p.id === proposal.id ? { ...p, status: 'declinada' } : p));
+            toast({ title: "Propuesta Rechazada", description: `Has rechazado la propuesta de ${proposal.freelancerName}.` });
+
+        } catch(error) {
+            console.error("Error declining proposal:", error);
+            toast({ title: "Error", description: "No se pudo rechazar la propuesta.", variant: "destructive" });
+        }
+    };
+
 
 
     if (loading) {
@@ -209,12 +245,12 @@ export default function ViewProposalsPage() {
                                         <Button className="w-full" onClick={() => handleAcceptProposal(proposal)}>
                                             <Check className="mr-2 h-4 w-4"/> Aceptar
                                         </Button>
-                                        <Button className="w-full" variant="outline">
+                                        <Button className="w-full" variant="outline" onClick={() => handleDeclineProposal(proposal)}>
                                             <XIcon className="mr-2 h-4 w-4"/> Rechazar
                                         </Button>
                                     </div>
                                 ) : (
-                                    <Badge variant={proposal.status === 'aceptada' ? 'secondary' : 'destructive'} className="w-full justify-center text-sm py-2 capitalize">
+                                    <Badge variant={proposal.status === 'aceptada' ? 'success' : 'destructive'} className="w-full justify-center text-sm py-2 capitalize">
                                         {proposal.status}
                                     </Badge>
                                 )}
