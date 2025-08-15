@@ -204,6 +204,14 @@ export default function ClientContractsPage() {
                         </Button>
                     </div>
                  )}
+                 {contract.status === 'in-dispute' && (
+                     <div className="flex flex-wrap gap-2 justify-end pt-4">
+                         <Button onClick={() => handleApprove(contract)} size="lg" variant="default">
+                            <Check className="mr-2 h-4 w-4"/>
+                            Resolver y Liberar Pago
+                        </Button>
+                    </div>
+                 )}
               </CardContent>
             </Card>
           ))
