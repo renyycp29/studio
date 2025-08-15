@@ -44,19 +44,143 @@ Estos requisitos definen las características de calidad, rendimiento y operaci�
 
 ### **Historias de Usuario (HU)**
 
-Desde la perspectiva de los roles principales:
+#### **Historias de Usuario - Requisitos Funcionales**
 
-| ID   | Como... [Rol]         | Quiero... [Acción]                                               | Para... [Beneficio]                                                      |
-| :--- | :-------------------- | :--------------------------------------------------------------- | :----------------------------------------------------------------------- |
-| HU01 | Cliente               | registrarme y publicar un proyecto detallando mis necesidades    | poder recibir propuestas de freelancers calificados.                     |
-| HU02 | Freelancer            | registrarme y completar mi perfil con mis habilidades y experiencia | que los clientes puedan encontrarme y evaluar mi idoneidad para un trabajo. |
-| HU03 | Freelancer            | buscar proyectos filtrando por categorías o habilidades          | encontrar oportunidades de trabajo que se ajusten a mi perfil.           |
-| HU04 | Cliente               | ver y comparar las propuestas de diferentes freelancers          | poder elegir al candidato más adecuado para mi proyecto.                 |
-| HU05 | Cliente               | aceptar una propuesta y que se genere un contrato automáticamente | formalizar el acuerdo y empezar a trabajar con el freelancer.            |
-| HU06 | Freelancer            | marcar un proyecto como completado                               | notificar al cliente que el trabajo está listo para su revisión y aprobación. |
-| HU07 | Cliente               | aprobar un trabajo completado y liberar el pago al freelancer    | finalizar el proyecto y asegurar que el freelancer reciba su pago.      |
-| HU08 | Cliente               | reportar un problema si no estoy satisfecho con el trabajo       | iniciar una disputa y pausar el contrato hasta que se resuelva.          |
-| HU09 | Freelancer            | ver un historial de mis ingresos y facturas pagadas              | llevar un control de mis finanzas y mi rendimiento en la plataforma.     |
-| HU10 | Cliente o Freelancer | comunicarme a través de un chat directo                           | aclarar dudas y discutir detalles del proyecto de forma rápida y segura. |
+| Título: **Registro de Nuevos Usuarios** | |
+| :--- | :--- |
+| **Nro Spring:** HU-01 | **Responsable:** Desarrollador |
+| **Quiero:** | Registrarme en la plataforma y poder elegir si soy "Cliente" o "Freelancer". |
+| **Como:** | Rellenando un formulario de registro que solicita mi nombre, email, contraseña y país, y me permite seleccionar mi rol. |
+| **Cuando:** | Al hacer clic en la opción "Regístrate" desde la página de inicio o desde la página de login. |
+| **Prioridad:** | Alta |
+| **Criterios de Aceptación:** | - El sistema debe mostrar un formulario de registro claro. <br> - El usuario debe poder elegir entre el rol "Cliente" o "Freelancer". <br> - El sistema debe validar que los campos requeridos (nombre, email, contraseña, país, rol) no estén vacíos. <br> - El email debe tener un formato válido. <br> - La contraseña debe tener al menos 8 caracteres. |
+
+| Título: **Inicio de Sesión Seguro** | |
+| :--- | :--- |
+| **Nro Spring:** HU-02 | **Responsable:** Desarrollador |
+| **Quiero:** | Iniciar sesión de forma segura para acceder a mi panel personalizado. |
+| **Como:** | Proporcionando mi correo electrónico y contraseña en la página de login. |
+| **Cuando:** | Al acceder a la página de "Ingresa" desde cualquier parte del sitio. |
+| **Prioridad:** | Alta |
+| **Criterios de Aceptación:** | - El sistema debe autenticar las credenciales del usuario contra la base de datos. <br> - En caso de éxito, el sistema debe redirigir al usuario al dashboard correspondiente a su rol (cliente o freelancer). <br> - En caso de fallo, el sistema debe mostrar un mensaje de error claro ("Credenciales incorrectas"). <br> - La sesión del usuario debe mantenerse activa hasta que se cierre explícitamente. |
+
+| Título: **Publicación de Nuevos Proyectos** | |
+| :--- | :--- |
+| **Nro Spring:** HU-03 | **Responsable:** Desarrollador |
+| **Quiero:** | Como cliente, poder publicar una oferta de trabajo detallada. |
+| **Como:** | Completando un formulario que me permita especificar el título, la descripción, la categoría del proyecto, las habilidades necesarias y el tipo y monto del presupuesto. |
+| **Cuando:** | Desde mi panel de cliente, al hacer clic en la opción "Publicar un proyecto". |
+| **Prioridad:** | Alta |
+| **Criterios de Aceptación:** | - El formulario debe contener todos los campos necesarios para detallar el proyecto. <br> - El cliente debe poder agregar múltiples habilidades requeridas. <br> - El sistema debe validar que los campos principales (título, descripción, presupuesto) estén completos antes de permitir la publicación. <br> - Una vez publicado, el proyecto debe aparecer en el listado de oportunidades para los freelancers. |
+
+| Título: **Visualización y Aceptación de Propuestas** | |
+| :--- | :--- |
+| **Nro Spring:** HU-04 | **Responsable:** Desarrollador |
+| **Quiero:** | Como cliente, poder revisar y comparar todas las propuestas que los freelancers han enviado a mi proyecto. |
+| **Como:** | Accediendo a la vista de "Ver Propuestas" de un proyecto específico, donde se listan todos los candidatos con su oferta y carta de presentación. |
+| **Cuando:** | Desde mi panel de proyectos, al hacer clic en un proyecto que tenga propuestas recibidas. |
+| **Prioridad:** | Alta |
+| **Criterios de Aceptación:** | - Se debe mostrar una tarjeta por cada propuesta con la información del freelancer, su monto propuesto y un extracto de su carta. <br> - Debo tener un botón para "Aceptar" y otro para "Rechazar" en cada propuesta. <br> - Al aceptar una propuesta, el estado del proyecto debe cambiar a "in-progress" y las demás propuestas deben quedar inactivas. <br> - Al rechazar, solo se actualiza el estado de esa propuesta específica. |
+
+| Título: **Búsqueda y Filtro de Proyectos** | |
+| :--- | :--- |
+| **Nro Spring:** HU-05 | **Responsable:** Desarrollador |
+| **Quiero:** | Como freelancer, encontrar oportunidades de trabajo que se ajusten a mis habilidades. |
+| **Como:** | Usando una barra de búsqueda y filtros por categoría profesional en el panel de oportunidades laborales. |
+| **Cuando:** | Al navegar por la sección "Oportunidades" de mi panel de freelancer. |
+| **Prioridad:** | Alta |
+| **Criterios de Aceptación:** | - El panel debe mostrar por defecto todos los proyectos con estado "abierto". <br> - Debo poder escribir palabras clave en la búsqueda para filtrar por título o descripción. <br> - Debo poder seleccionar una categoría para ver únicamente los proyectos de ese sector. <br> - Los resultados deben actualizarse automáticamente al aplicar un filtro. |
+
+| Título: **Envío de Propuestas Detalladas** | |
+| :--- | :--- |
+| **Nro Spring:** HU-06 | **Responsable:** Desarrollador |
+| **Quiero:** | Como freelancer, poder aplicar a un proyecto que me interese. |
+| **Como:** | Rellenando un formulario de propuesta donde pueda escribir una carta de presentación, especificar mi oferta económica y el tiempo de entrega estimado. |
+| **Cuando:** | Al hacer clic en el botón "Aplicar ahora" en la vista de un proyecto. |
+| **Prioridad:** | Alta |
+| **Criterios de Aceptación:** | - El formulario debe mostrar los detalles clave del proyecto al que estoy aplicando. <br> - El sistema debe validar que la carta de presentación y el monto propuesto estén completos. <br> - Al enviar, la propuesta debe ser visible para el cliente y aparecer en mi historial de propuestas enviadas. <br> - El sistema debe enviarme una notificación confirmando que mi propuesta fue enviada. |
+
+| Título: **Generación Automática de Contratos** | |
+| :--- | :--- |
+| **Nro Spring:** HU-07 | **Responsable:** Desarrollador |
+| **Quiero:** | Que se formalice el acuerdo de trabajo automáticamente cuando acepto una propuesta. |
+| **Como:** | Aceptando la propuesta de un freelancer. |
+| **Cuando:** | Como cliente, al presionar el botón "Aceptar" en una propuesta. |
+| **Prioridad:** | Alta |
+| **Criterios de Aceptación:** | - Al aceptar una propuesta, el sistema debe crear un nuevo documento de "contrato" en la base de datos. <br> - El contrato debe heredar los datos del proyecto y la propuesta (título, monto acordado, IDs de cliente y freelancer). <br> - El estado inicial del contrato debe ser "activo". <br> - Tanto el cliente como el freelancer deben poder ver este nuevo contrato en sus respectivos paneles. |
+
+| Título: **Gestión del Ciclo de Vida del Contrato** | |
+| :--- | :--- |
+| **Nro Spring:** HU-08 | **Responsable:** Desarrollador |
+| **Quiero:** | Poder actualizar el estado de un contrato según el progreso del trabajo. |
+| **Como:** | Usando los botones de acción disponibles en la vista de contratos de mi panel. |
+| **Cuando:** | Durante la vigencia de un contrato. |
+| **Prioridad:** | Alta |
+| **Criterios de Aceptación:** | - El freelancer debe poder marcar un contrato como "Completado". <br> - El cliente debe poder "Reportar un problema", cambiando el estado a "En disputa". <br> - El freelancer debe poder "Cancelar" un contrato activo, notificando al cliente. <br> - El cliente debe poder "Aprobar" un trabajo completado o en disputa. <br> - El cliente debe poder "Liberar" un proyecto cuyo contrato fue cancelado. |
+
+| Título: **Generación y Pago de Facturas** | |
+| :--- | :--- |
+| **Nro Spring:** HU-09 | **Responsable:** Desarrollador |
+| **Quiero:** | Que el sistema gestione la facturación de forma automática y transparente. |
+| **Como:** | El sistema debe crear una factura al iniciar un contrato y actualizarla cuando el cliente libera el pago. |
+| **Cuando:** | Durante el ciclo de vida del contrato. |
+| **Prioridad:** | Alta |
+| **Criterios de Aceptación:** | - Al crearse un contrato, se debe generar una factura con estado "pendiente". <br> - Cuando el cliente aprueba un trabajo y libera el pago, la factura asociada debe cambiar su estado a "pagada". <br> - Cuando un freelancer cancela un contrato, la factura pendiente debe cambiar a "cancelada". <br> - Los usuarios deben poder ver el detalle de cada factura. |
+
+| Título: **Notificaciones del Sistema** | |
+| :--- | :--- |
+| **Nro Spring:** HU-10 | **Responsable:** Desarrollador |
+| **Quiero:** | Estar informado en tiempo real sobre los eventos importantes relacionados con mis proyectos y contratos. |
+| **Como:** | Recibiendo alertas automáticas en el panel de notificaciones. |
+| **Cuando:** | Ocurren eventos clave como recibir una propuesta, la aceptación de un contrato, la liberación de un pago o la cancelación de un proyecto. |
+| **Prioridad:** | Alta |
+| **Criterios de Aceptación:** | - Las notificaciones deben generarse para el usuario correcto (cliente o freelancer) según el evento. <br> - Deben contener un título claro y una descripción del evento. <br> - El sistema debe indicar si una notificación ha sido leída o no. <br> - Debe haber un panel donde se listen todas las notificaciones del usuario. |
+
+#### **Historias de Usuario - Requisitos No Funcionales**
+
+| Título: **Interfaz Intuitiva y Fácil de Navegar** | |
+| :--- | :--- |
+| **Nro Spring:** HU-11 | **Responsable:** Desarrollador |
+| **Quiero:** | Entender cómo usar la plataforma rápidamente sin necesidad de un manual. |
+| **Como:** | A través de una interfaz de usuario con un diseño claro, menús de navegación lógicos y botones de acción bien identificados. |
+| **Cuando:** | En todo momento mientras uso la aplicación. |
+| **Prioridad:** | Alta |
+| **Criterios de Aceptación:** | - Un nuevo usuario debe poder registrarse y publicar o aplicar a un proyecto en menos de 5 minutos. <br> - Los elementos de navegación principales (paneles, perfiles, etc.) deben ser accesibles desde cualquier página del dashboard. <br> - Los iconos y textos deben ser consistentes y representativos de la acción que realizan. |
+
+| Título: **Diseño Responsivo y Adaptable** | |
+| :--- | :--- |
+| **Nro Spring:** HU-12 | **Responsable:** Desarrollador |
+| **Quiero:** | Usar la plataforma cómodamente desde mi computadora, tableta o teléfono móvil. |
+| **Como:** | La interfaz se debe ajustar automáticamente al tamaño de mi pantalla, reorganizando los elementos para garantizar la legibilidad y funcionalidad. |
+| **Cuando:** | Al acceder a la aplicación desde cualquier dispositivo. |
+| **Prioridad:** | Alta |
+| **Criterios de Aceptación:** | - Todos los botones y campos de formulario deben ser fácilmente utilizables en pantallas táctiles. <br> - El texto debe ser legible sin necesidad de hacer zoom. <br> - Las tablas de datos deben ser navegables horizontalmente en pantallas pequeñas si es necesario. <br> - Las imágenes no deben desbordar sus contenedores. |
+
+| Título: **Tiempos de Carga Rápidos** | |
+| :--- | :--- |
+| **Nro Spring:** HU-13 | **Responsable:** Desarrollador |
+| **Quiero:** | Que la aplicación se sienta rápida y no tener que esperar mucho para que carguen las páginas. |
+| **Como:** | Optimizando las consultas a la base de datos y el tamaño de los recursos (imágenes, scripts) para que la carga sea eficiente. |
+| **Cuando:** | Al navegar entre las diferentes secciones de la aplicación, como el listado de proyectos o el panel de contratos. |
+| **Prioridad:** | Alta |
+| **Criterios de Aceptación:** | - El tiempo de carga inicial de las páginas principales (First Contentful Paint) debe ser inferior a 2.5 segundos. <br> - Las consultas a Firestore deben utilizar índices para ser eficientes. <br> - Las imágenes deben ser servidas en formatos modernos y con el tamaño adecuado. |
+
+| Título: **Consistencia de Datos en Operaciones Críticas** | |
+| :--- | :--- |
+| **Nro Spring:** HU-14 | **Responsable:** Desarrollador |
+| **Quiero:** | Estar seguro de que cuando realizo una acción importante, como aceptar una propuesta, todos los cambios se apliquen correctamente o ninguno. |
+| **Como:** | El sistema debe usar transacciones o lotes de escritura (write batches) para agrupar operaciones relacionadas. |
+| **Cuando:** | Al realizar acciones críticas como aceptar una propuesta, cancelar un contrato o liberar un pago. |
+| **Prioridad:** | Alta |
+| **Criterios de Aceptación:** | - Si la aceptación de una propuesta falla al crear el contrato, tampoco debe crearse la factura ni actualizarse el estado del proyecto. <br> - Todas las operaciones dentro de un lote (ej. actualizar contrato, proyecto y factura) deben completarse con éxito. Si una falla, todas deben revertirse. |
+
+| Título: **Autenticación Segura** | |
+| :--- | :--- |
+| **Nro Spring:** HU-15 | **Responsable:** Desarrollador |
+| **Quiero:** | Que mi cuenta y mis datos estén protegidos contra accesos no autorizados. |
+| **Como:** | El sistema debe usar un servicio de autenticación robusto (Firebase Authentication) y seguir las mejores prácticas de seguridad. |
+| **Cuando:** | Durante el proceso de inicio de sesión y al realizar acciones sensibles como cambiar la contraseña. |
+| **Prioridad:** | Alta |
+| **Criterios de Aceptación:** | - Las contraseñas no deben almacenarse en texto plano. <br> - El sistema debe proteger contra ataques de fuerza bruta (limitando intentos de login). <br> - Para cambiar la contraseña, el sistema debe requerir que el usuario ingrese su contraseña actual para re-autenticarse. |
 
 ---
