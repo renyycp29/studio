@@ -86,12 +86,6 @@ export default function FreelancerProjectsPage() {
         const contractRef = doc(db, 'contracts', contract.id);
         batch.update(contractRef, { status: newStatus });
 
-        // If cancelled, revert project status to 'open'
-        if (newStatus === 'cancelled') {
-            const projectRef = doc(db, 'projects', contract.projectId);
-            batch.update(projectRef, { status: 'open' });
-        }
-
         const notificationRef = doc(collection(db, 'notifications'));
         batch.set(notificationRef, {
             userId: contract.clientId,
@@ -215,4 +209,3 @@ export default function FreelancerProjectsPage() {
     </div>
   );
 }
-

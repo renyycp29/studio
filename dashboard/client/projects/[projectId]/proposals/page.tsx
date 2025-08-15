@@ -36,7 +36,9 @@ const timelineUnitMap = {
 const statusVariant: { [key: string]: "default" | "secondary" | "destructive" | "outline" | "success" | "warning" } = {
     aceptada: "success",
     declinada: "destructive",
-    retirada: "warning"
+    retirada: "warning",
+    enviada: "outline",
+    revisada: "default"
 };
 
 
