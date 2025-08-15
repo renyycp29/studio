@@ -7,7 +7,7 @@ import { auth, db } from '@/lib/firebase';
 import { collection, query, where, getDocs, Timestamp, doc, deleteDoc, writeBatch, updateDoc } from 'firebase/firestore';
 import { onAuthStateChanged, type User } from 'firebase/auth';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent } from '@/components/ui/card';
+import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { MoreVertical, Briefcase, Loader2, FileText, Trash2, Edit } from 'lucide-react';
 import { formatDistanceToNow } from 'date-fns';
 import { es } from 'date-fns/locale';
@@ -30,6 +30,7 @@ import {
   AlertDialogTrigger,
 } from '@/components/ui/alert-dialog';
 import { useToast } from '@/hooks/use-toast';
+import { Badge } from '@/components/ui/badge';
 
 interface Project {
   id: string;
@@ -50,6 +51,20 @@ const categoryMap: { [key: string]: string } = {
   legal: 'Legal',
   finance: 'Finanzas y Negocios',
   engineering: 'Ingeniería y Arquitectura',
+};
+
+const statusVariant: { [key: string]: "default" | "secondary" | "destructive" | "outline" | "warning" | "success" } = {
+    open: "default",
+    'in-progress': "warning",
+    completed: "success",
+    deleted: 'destructive'
+};
+
+const statusText: { [key: string]: string } = {
+    open: "Abierto",
+    'in-progress': "En progreso",
+    completed: "Completado",
+    deleted: "Eliminado"
 };
 
 export default function ClientProjectsPage() {
@@ -84,7 +99,7 @@ export default function ClientProjectsPage() {
         querySnapshot.forEach((doc) => {
           userProjects.push({ id: doc.id, ...doc.data() } as Project);
         });
-        setProjects(userProjects);
+        setProjects(userProjects.sort((a, b) => b.createdAt.toDate().getTime() - a.createdAt.toDate().getTime()));
     } catch (error) {
         console.error("Error fetching projects:", error);
     } finally {
@@ -133,65 +148,72 @@ export default function ClientProjectsPage() {
             {projects.length > 0 ? (
               projects.map((project) => (
                 <Card key={project.id}>
-                  <CardContent className="p-6 flex justify-between items-start">
-                    <div className="flex-1">
-                      <p className="text-sm font-semibold text-primary">{categoryMap[project.category] || 'Sin categoría'}</p>
-                      <h2 className="font-bold text-lg">{project.title}</h2>
-                      <p className="text-sm text-muted-foreground mt-1">
-                        0 mensajes (0 nuevos) - Tipo: {budgetTypeMap[project.budget_type as keyof typeof budgetTypeMap]}
-                      </p>
-                      <p className="text-sm text-muted-foreground mt-1">
-                        Publicado: {formatDistanceToNow(project.createdAt.toDate(), { addSuffix: true, locale: es })}
-                      </p>
-                       <div className="flex items-center gap-4 mt-4">
-                         <Button asChild variant="link" className="px-0 h-auto">
-                            <Link href={`/dashboard/client/projects/${project.id}/proposals`}>
-                                <FileText className="mr-2 h-4 w-4" />
-                                Ver Propuestas
-                            </Link>
-                         </Button>
-                         <Button asChild variant="link" className="px-0 h-auto text-muted-foreground">
-                            <Link href={`/dashboard/client/projects/${project.id}/proposals`}>
-                                Ver todos los freelancers interesados
-                            </Link>
-                         </Button>
-                       </div>
+                    <CardHeader className="flex flex-row justify-between items-start p-6">
+                        <div>
+                             <p className="text-sm font-semibold text-primary">{categoryMap[project.category] || 'Sin categoría'}</p>
+                             <h2 className="font-bold text-lg">{project.title}</h2>
+                        </div>
+                         <Badge variant={statusVariant[project.status]} className="capitalize">{statusText[project.status]}</Badge>
+                    </CardHeader>
+                  <CardContent className="p-6 pt-0">
+                     <div className="border-t pt-4">
+                        <p className="text-sm text-muted-foreground mt-1">
+                            0 mensajes (0 nuevos) - Tipo: {budgetTypeMap[project.budget_type as keyof typeof budgetTypeMap]}
+                        </p>
+                        <p className="text-sm text-muted-foreground mt-1">
+                            Publicado: {formatDistanceToNow(project.createdAt.toDate(), { addSuffix: true, locale: es })}
+                        </p>
+                        <div className="flex items-center justify-between mt-4">
+                             <div className="flex items-center gap-4">
+                                <Button asChild variant="link" className="px-0 h-auto">
+                                    <Link href={`/dashboard/client/projects/${project.id}/proposals`}>
+                                        <FileText className="mr-2 h-4 w-4" />
+                                        Ver Propuestas
+                                    </Link>
+                                </Button>
+                                <Button asChild variant="link" className="px-0 h-auto text-muted-foreground">
+                                    <Link href={`/dashboard/client/projects/${project.id}/proposals`}>
+                                        Ver todos los freelancers interesados
+                                    </Link>
+                                </Button>
+                            </div>
+                            <AlertDialog>
+                            <DropdownMenu>
+                                <DropdownMenuTrigger asChild>
+                                    <Button variant="ghost" size="icon" className="h-8 w-8 flex-shrink-0">
+                                        <MoreVertical className="h-5 w-5" />
+                                    </Button>
+                                </DropdownMenuTrigger>
+                                <DropdownMenuContent align="end">
+                                    <DropdownMenuItem onClick={() => router.push(`/dashboard/client/projects/${project.id}/edit`)}>
+                                        <Edit className="mr-2 h-4 w-4" />
+                                        Editar
+                                    </DropdownMenuItem>
+                                    <AlertDialogTrigger asChild>
+                                        <DropdownMenuItem className="text-destructive">
+                                            <Trash2 className="mr-2 h-4 w-4" />
+                                            Eliminar
+                                        </DropdownMenuItem>
+                                    </AlertDialogTrigger>
+                                </DropdownMenuContent>
+                            </DropdownMenu>
+                            <AlertDialogContent>
+                                <AlertDialogHeader>
+                                <AlertDialogTitle>¿Estás seguro de que quieres eliminar este proyecto?</AlertDialogTitle>
+                                <AlertDialogDescription>
+                                    Esta acción moverá el proyecto a la papelera.
+                                </AlertDialogDescription>
+                                </AlertDialogHeader>
+                                <AlertDialogFooter>
+                                <AlertDialogCancel>Cancelar</AlertDialogCancel>
+                                <AlertDialogAction onClick={() => handleDeleteProject(project.id)} className="bg-destructive hover:bg-destructive/90">
+                                    Eliminar
+                                </AlertDialogAction>
+                                </AlertDialogFooter>
+                            </AlertDialogContent>
+                            </AlertDialog>
+                        </div>
                     </div>
-                    <AlertDialog>
-                      <DropdownMenu>
-                          <DropdownMenuTrigger asChild>
-                              <Button variant="ghost" size="icon" className="h-8 w-8 flex-shrink-0">
-                                  <MoreVertical className="h-5 w-5" />
-                              </Button>
-                          </DropdownMenuTrigger>
-                          <DropdownMenuContent align="end">
-                              <DropdownMenuItem onClick={() => router.push(`/dashboard/client/projects/${project.id}/edit`)}>
-                                <Edit className="mr-2 h-4 w-4" />
-                                Editar
-                              </DropdownMenuItem>
-                              <AlertDialogTrigger asChild>
-                                  <DropdownMenuItem className="text-destructive">
-                                      <Trash2 className="mr-2 h-4 w-4" />
-                                      Eliminar
-                                  </DropdownMenuItem>
-                              </AlertDialogTrigger>
-                          </DropdownMenuContent>
-                      </DropdownMenu>
-                      <AlertDialogContent>
-                          <AlertDialogHeader>
-                          <AlertDialogTitle>¿Estás seguro de que quieres eliminar este proyecto?</AlertDialogTitle>
-                          <AlertDialogDescription>
-                              Esta acción moverá el proyecto a la papelera.
-                          </AlertDialogDescription>
-                          </AlertDialogHeader>
-                          <AlertDialogFooter>
-                          <AlertDialogCancel>Cancelar</AlertDialogCancel>
-                          <AlertDialogAction onClick={() => handleDeleteProject(project.id)} className="bg-destructive hover:bg-destructive/90">
-                            Eliminar
-                          </AlertDialogAction>
-                          </AlertDialogFooter>
-                      </AlertDialogContent>
-                    </AlertDialog>
                   </CardContent>
                 </Card>
               ))
