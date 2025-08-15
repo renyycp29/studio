@@ -110,7 +110,7 @@ export default function ClientInvoicesPage() {
                                         </Link>
                                     </Button>
                                     {invoice.status === 'pendiente' && (
-                                        <Button size="sm" disabled>
+                                        <Button size="sm">
                                             <DollarSign className="mr-2 h-4 w-4" /> Realizar Pago
                                         </Button>
                                     )}
