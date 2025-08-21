@@ -106,32 +106,31 @@ export default function FreelancerDashboardPage() {
     try {
         const projectsQuery = query(
             collection(db, 'projects'), 
+            where('status', '==', 'open'),
             orderBy('createdAt', 'desc')
         );
         const querySnapshot = await getDocs(projectsQuery);
-        const projectsList = await Promise.all(querySnapshot.docs
-            .filter(doc => doc.data().status === 'open') // Client-side filter
-            .map(async (projectDoc) => {
-                const projectData = projectDoc.data() as Omit<Project, 'id' | 'clientName'>;
-                let clientName = 'Cliente Anónimo';
-                let clientPhotoURL = '';
+        const projectsList = await Promise.all(querySnapshot.docs.map(async (projectDoc) => {
+            const projectData = projectDoc.data() as Omit<Project, 'id' | 'clientName'>;
+            let clientName = 'Cliente Anónimo';
+            let clientPhotoURL = '';
 
-                if (projectData.clientId) {
-                    const clientDocRef = doc(db, 'users', projectData.clientId);
-                    const clientDocSnap = await getDoc(clientDocRef);
-                    if (clientDocSnap.exists()) {
-                        const clientData = clientDocSnap.data();
-                        clientName = clientData.fullName || 'Cliente Anónimo';
-                        clientPhotoURL = clientData.photoURL || '';
-                    }
+            if (projectData.clientId) {
+                const clientDocRef = doc(db, 'users', projectData.clientId);
+                const clientDocSnap = await getDoc(clientDocRef);
+                if (clientDocSnap.exists()) {
+                    const clientData = clientDocSnap.data();
+                    clientName = clientData.fullName || 'Cliente Anónimo';
+                    clientPhotoURL = clientData.photoURL || '';
                 }
-                return {
-                    id: projectDoc.id,
-                    ...projectData,
-                    clientName,
-                    clientPhotoURL,
-                } as Project;
-            }));
+            }
+            return {
+                id: projectDoc.id,
+                ...projectData,
+                clientName,
+                clientPhotoURL,
+            } as Project;
+        }));
         setProjects(projectsList);
     } catch (error) {
         console.error("Error fetching projects:", error);
