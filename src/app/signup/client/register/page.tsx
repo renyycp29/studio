@@ -25,7 +25,7 @@ import {
 } from '@/components/ui/select';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Progress } from '@/components/ui/progress';
-import { useState } from 'react';
+import { useState, Suspense } from 'react';
 import { useToast } from '@/hooks/use-toast';
 import { Card } from '@/components/ui/card';
 import Image from 'next/image';
@@ -47,7 +47,7 @@ type FormData = z.infer<typeof formSchema>;
 
 const countries = ["Colombia", "Argentina", "México", "Chile", "Perú", "España", "Otro"];
 
-export default function ClientRegisterPage() {
+function RegisterForm() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const { toast } = useToast();
@@ -110,17 +110,7 @@ export default function ClientRegisterPage() {
   };
 
   return (
-    <div className="container mx-auto max-w-6xl">
-       <div className="mb-8">
-        <Link href="/signup/client/category" className="inline-flex items-center text-sm font-medium text-primary hover:underline">
-          <ArrowLeft className="mr-2 h-4 w-4" />
-          Volver
-        </Link>
-      </div>
-      
-      <Progress value={66} className="w-full max-w-lg mx-auto mb-12" />
-
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-12">
+    <div className="grid grid-cols-1 md:grid-cols-3 gap-12">
         <div className="md:col-span-2">
             <h1 className="font-headline text-4xl font-bold tracking-tight text-foreground mb-8">
             Crea tu perfil
@@ -254,6 +244,25 @@ export default function ClientRegisterPage() {
           </Card>
         </div>
       </div>
+  )
+}
+
+
+export default function ClientRegisterPage() {
+  return (
+    <div className="container mx-auto max-w-6xl py-12">
+       <div className="mb-8">
+        <Link href="/signup/client/category" className="inline-flex items-center text-sm font-medium text-primary hover:underline">
+          <ArrowLeft className="mr-2 h-4 w-4" />
+          Volver
+        </Link>
+      </div>
+      
+      <Progress value={66} className="w-full max-w-lg mx-auto mb-12" />
+      <Suspense fallback={<div className="flex justify-center"><Loader2 className="h-8 w-8 animate-spin" /></div>}>
+        <RegisterForm />
+      </Suspense>
+      
     </div>
   );
 }
