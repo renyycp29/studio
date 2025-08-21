@@ -181,10 +181,6 @@ export default function ClientDashboardLayout({
 
                      </div>
                 </div>
-                 <div className="flex items-center gap-8 text-sm pt-2 pb-4">
-                    <Link href="#" className="text-primary font-semibold">Como Cliente</Link>
-                    <Button variant="default" size="sm" onClick={() => router.push('/signup/client/category')}>Publica un proyecto</Button>
-                </div>
             </div>
         </header>
 
