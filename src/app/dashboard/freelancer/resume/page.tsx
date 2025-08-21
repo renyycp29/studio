@@ -11,7 +11,7 @@ import { Button } from '@/components/ui/button';
 import { Loader2, Linkedin, Github, ExternalLink, Mail, Phone, MapPin, Download, ArrowLeft, Briefcase, User as UserIcon } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
-import html2pdf from 'html2pdf.js';
+
 
 interface UserProfile {
   fullName: string;
@@ -66,8 +66,9 @@ export default function ResumePage() {
     return name.split(' ').map((n) => n[0]).join('').toUpperCase();
   };
 
-  const handleDownloadPdf = () => {
+  const handleDownloadPdf = async () => {
     if (!profile) return;
+    const html2pdf = (await import('html2pdf.js')).default;
     const element = document.getElementById('resume-content');
     const opt = {
       margin:       0.5,
