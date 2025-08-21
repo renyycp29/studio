@@ -228,7 +228,7 @@ function MessagesContent() {
                     onClick={() => handleSelectConversation(convo)}
                     className={cn(
                         'flex items-center gap-3 p-3 rounded-lg w-full text-left transition-colors',
-                        selectedConversation?.id === convo.id ? 'bg-accent' : 'hover:bg-accent/50'
+                        selectedConversation?.id === convo.id ? 'bg-accent text-accent-foreground' : 'hover:bg-accent/50'
                     )}
                     >
                     <Avatar className="h-10 w-10">
