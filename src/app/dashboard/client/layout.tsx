@@ -9,7 +9,7 @@ import { doc, getDoc } from 'firebase/firestore';
 import { useToast } from "@/hooks/use-toast";
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
-import { Bell, MessageSquare, UserCircle, LogOut, ChevronDown, FileText, BarChart2, Trash2, Briefcase } from 'lucide-react';
+import { Bell, MessageSquare, UserCircle, LogOut, ChevronDown, FileText, BarChart2, Trash2, Briefcase, User } from 'lucide-react';
 import { Logo } from '@/components/icons';
 import {
   DropdownMenu,
@@ -161,6 +161,7 @@ export default function ClientDashboardLayout({
                             </DropdownMenuTrigger>
                             <DropdownMenuContent align="end" className="w-56">
                                 <DropdownMenuItem onClick={() => router.push('/dashboard/client/profile')}>
+                                    <User className="mr-2 h-4 w-4" />
                                     Mi Perfil
                                 </DropdownMenuItem>
                                 <DropdownMenuItem onClick={() => router.push('/dashboard/messages')}>
