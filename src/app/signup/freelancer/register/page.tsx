@@ -1,3 +1,4 @@
+
 'use client';
 
 import Link from 'next/link';
@@ -256,17 +257,6 @@ export default function FreelancerRegisterPage() {
                 Crea una cuenta
             </h1>
             
-            <div className="relative my-8">
-                <div className="absolute inset-0 flex items-center">
-                    <span className="w-full border-t" />
-                </div>
-                <div className="relative flex justify-center text-xs uppercase">
-                    <span className="bg-background px-2 text-muted-foreground">
-                    O regístrate con tu email
-                    </span>
-                </div>
-            </div>
-
             <Suspense fallback={<div className="flex justify-center"><Loader2 className="h-8 w-8 animate-spin" /></div>}>
               <RegisterForm />
             </Suspense>
@@ -291,5 +281,3 @@ export default function FreelancerRegisterPage() {
     </div>
   );
 }
-
-    
