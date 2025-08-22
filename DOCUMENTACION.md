@@ -233,3 +233,4 @@ A continuación se indican los términos clave utilizados en el proyecto EasyWor
 | **Notificación** | Alerta automática que el sistema envía a los usuarios para informarles sobre eventos importantes, como nuevas propuestas, aceptación de contratos o pagos. |
 | **Disputa** | Estado que se activa cuando un cliente reporta un problema con el trabajo entregado. Requiere comunicación entre las partes para resolver el inconveniente. |
 
+
