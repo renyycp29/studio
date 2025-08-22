@@ -182,7 +182,7 @@ export default function FreelancerProjectsPage() {
                  {contract.status === 'active' && (
                     <div className="flex flex-wrap gap-2 justify-end pt-4">
                         <Button 
-                            variant="outline" 
+                            variant="warning" 
                             size="lg"
                             onClick={() => handleNotifyDelay(contract)}
                         >
