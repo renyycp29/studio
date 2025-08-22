@@ -106,8 +106,7 @@ export default function FreelancerDashboardPage() {
     try {
         const projectsQuery = query(
             collection(db, 'projects'), 
-            where('status', '==', 'open'),
-            orderBy('createdAt', 'desc')
+            where('status', '==', 'open')
         );
         const querySnapshot = await getDocs(projectsQuery);
         const projectsList = await Promise.all(querySnapshot.docs.map(async (projectDoc) => {
@@ -131,7 +130,10 @@ export default function FreelancerDashboardPage() {
                 clientPhotoURL,
             } as Project;
         }));
-        setProjects(projectsList);
+        // Sort projects by creation date client-side
+        const sortedProjects = projectsList.sort((a, b) => b.createdAt.toDate().getTime() - a.createdAt.toDate().getTime());
+        setProjects(sortedProjects);
+
     } catch (error) {
         console.error("Error fetching projects:", error);
         toast({ title: "Error", description: "No se pudieron cargar los proyectos.", variant: "destructive" });
