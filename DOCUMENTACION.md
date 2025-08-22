@@ -4,6 +4,37 @@ Este documento contiene los requisitos funcionales, no funcionales y las histori
 
 ---
 
+### **Índice General**
+
+A continuación, se presenta un índice de los puntos clave documentados sobre el funcionamiento de la plataforma.
+
+**1.0 Página de Inicio (Landing Page)**
+
+**2.0 Flujo del Cliente**
+*   2.1. Revisión y Aprobación de Entregas
+*   2.2. Gestión de Contratos en Disputa
+*   2.3. Finalización Exitosa de un Contrato
+
+**3.0 Flujo del Freelancer**
+*   3.1. Panel de Mis Proyectos
+*   3.2. Notificar Retraso en un Proyecto
+*   3.3. Cancelación de un Proyecto
+*   3.4. Proyecto Pendiente de Aprobación
+*   3.5. Panel de Facturación
+*   3.6. Detalle de Factura
+*   3.7. Reportes de Ingresos
+*   3.8. Edición del Perfil de Freelancer
+*   3.9. Visualización de la Hoja de Vida (Currículum)
+
+**4.0 Requisitos y Casos de Uso**
+*   4.1. Requisitos Funcionales (RF)
+*   4.2. Requisitos No Funcionales (RNF)
+*   4.3. Historias de Usuario (HU)
+
+**5.0 Glosario de Términos**
+
+---
+
 ### **Requisitos Funcionales (RF)**
 
 A continuación, se detallan los requisitos funcionales que describen las capacidades y acciones que los usuarios pueden realizar dentro de la plataforma EasyWork.
@@ -201,3 +232,4 @@ A continuación se indican los términos clave utilizados en el proyecto EasyWor
 | **Estado del Contrato** | Indicador que muestra la situación actual de un trabajo: Activo, Pendiente de Aprobación, Completado, En Disputa o Cancelado. |
 | **Notificación** | Alerta automática que el sistema envía a los usuarios para informarles sobre eventos importantes, como nuevas propuestas, aceptación de contratos o pagos. |
 | **Disputa** | Estado que se activa cuando un cliente reporta un problema con el trabajo entregado. Requiere comunicación entre las partes para resolver el inconveniente. |
+
