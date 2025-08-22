@@ -63,6 +63,7 @@ export default function ClientDashboardLayout({
       toast({
         title: "¡Sesión cerrada!",
         description: "Has cerrado sesión exitosamente.",
+        variant: "success",
       });
       router.push('/');
     } catch (error) {
