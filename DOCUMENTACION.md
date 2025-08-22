@@ -234,9 +234,3 @@ A continuación se indican los términos clave utilizados en el proyecto EasyWor
 | **Disputa** | Estado que se activa cuando un cliente reporta un problema con el trabajo entregado. Requiere comunicación entre las partes para resolver el inconveniente. |
 
 ---
-
-### **Índice Específico**
-
-*   6.13. Edición del Perfil de Freelancer
-*   6.12. Reportes de Ingresos
-*   6.11. Detalle de Factura
