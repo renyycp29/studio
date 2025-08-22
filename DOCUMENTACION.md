@@ -187,9 +187,17 @@ Estos requisitos definen las características de calidad, rendimiento y operaci�
 
 ### **Glosario**
 
-A continuación se indican los términos utilizados, en el presente documento.
+A continuación se indican los términos clave utilizados en el proyecto EasyWork.
 
 | Término | Descripción |
 | :--- | :--- |
-| FNMT | Fabrica Nacional de Moneda y Timbre |
-| OPAC | Online Public Access Catalog |
+| **Freelancer** | Profesional independiente que ofrece sus servicios a clientes por proyecto o por tiempo determinado, utilizando la plataforma para encontrar oportunidades de trabajo. |
+| **Cliente** | Persona o empresa que publica un proyecto en la plataforma con el objetivo de contratar a un freelancer para que realice un trabajo específico. |
+| **Proyecto** | Tarea o trabajo específico que un cliente publica en la plataforma. Incluye detalles como título, descripción, habilidades requeridas y presupuesto. |
+| **Propuesta** | Oferta que un freelancer envía a un cliente para un proyecto publicado. Incluye una carta de presentación, el monto que cobrará y el tiempo de entrega estimado. |
+| **Contrato** | Acuerdo formal y automático que se crea en la plataforma cuando un cliente acepta la propuesta de un freelancer. Contiene los términos acordados del trabajo. |
+| **Factura** | Documento financiero generado automáticamente al crearse un contrato. Sirve como registro del pago pendiente y se actualiza a "pagada" una vez que el cliente libera los fondos. |
+| **Dashboard / Panel** | Interfaz principal y personalizada para cada usuario (cliente o freelancer) donde pueden gestionar sus proyectos, contratos, mensajes y notificaciones. |
+| **Estado del Contrato** | Indicador que muestra la situación actual de un trabajo: Activo, Pendiente de Aprobación, Completado, En Disputa o Cancelado. |
+| **Notificación** | Alerta automática que el sistema envía a los usuarios para informarles sobre eventos importantes, como nuevas propuestas, aceptación de contratos o pagos. |
+| **Disputa** | Estado que se activa cuando un cliente reporta un problema con el trabajo entregado. Requiere comunicación entre las partes para resolver el inconveniente. |
