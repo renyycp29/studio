@@ -184,3 +184,12 @@ Estos requisitos definen las características de calidad, rendimiento y operaci�
 | **Criterios de Aceptación:** | - Las contraseñas no deben almacenarse en texto plano. <br> - El sistema debe proteger contra ataques de fuerza bruta (limitando intentos de login). <br> - Para cambiar la contraseña, el sistema debe requerir que el usuario ingrese su contraseña actual para re-autenticarse. |
 
 ---
+
+### **Glosario**
+
+A continuación se indican los términos utilizados, en el presente documento.
+
+| Término | Descripción |
+| :--- | :--- |
+| FNMT | Fabrica Nacional de Moneda y Timbre |
+| OPAC | Online Public Access Catalog |
