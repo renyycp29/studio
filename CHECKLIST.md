@@ -90,3 +90,30 @@
 ### 4. Revisión y Actualización
 - **Revisión Periódica:** Establecer un proceso para revisar y actualizar la documentación regularmente. (Gris)
 - **Historial de Cambios:** Mantener un registro de las versiones de los manuales y las actualizaciones realizadas. (Rojo)
+
+## Checklist para Historias de Usuario de la Aplicación
+### 1. Formato de la Historia de Usuario
+- **Estructura Clara:** Cada historia debe seguir la estructura: "Como [tipo de usuario], quiero [acción] para [objetivo]". (Verde)
+- **Identificación Única:** Cada historia debe tener un identificador único para facilitar su seguimiento. (No tiene como tal un identificador único, pero si conlleva un título) (Verde)
+### 2. Contenido de la Historia de Usuario
+- **Descripción Detallada:** La historia debe incluir una descripción clara de la funcionalidad deseada. (Verde)
+- **Criterios de Aceptación:** Deben estar definidos criterios específicos que indiquen cuándo la historia se considera completa. (Verde)
+- **Prioridad:** Cada historia debe tener asignada una prioridad (alta, media, baja) para guiar el desarrollo. (Verde)
+### 3. Contexto y Relevancia
+- **Contexto del Usuario:** Incluir información sobre quién es el usuario y por qué necesita esta funcionalidad. (Verde)
+- **Valor de Negocio:** Explicar el valor que aporta la historia al negocio o al usuario final. (Verde)
+### 4. Dependencias
+- **Identificación de Dependencias:** Listar otras historias o tareas de las que dependa esta historia. (Rojo)
+- **Impacto en Otras Historias:** Evaluar cómo esta historia afecta a otras funcionalidades del sistema. (Rojo)
+### 5. Tamaño y Complejidad
+- **Tamaño Apropiado:** Asegurarse de que la historia sea lo suficientemente pequeña para completarse en un sprint o ciclo de desarrollo. (Verde)
+- **Complejidad Evaluada:** Considerar la complejidad técnica y de diseño al definir la historia. (Verde)
+### 6. Validación y Revisión
+- **Revisión por Parte de Stakeholders:** Asegurarse de que las historias sean revisadas y validadas por los interesados relevantes. (Morado)
+- **Feedback de Usuarios:** Incluir comentarios o feedback de usuarios finales para mejorar la historia. (Gris)
+### 7. Documentación y Seguimiento
+- **Registro en Herramienta de Gestión:** Asegurarse de que todas las historias estén registradas en una herramienta de gestión de proyectos (como Jira, Trello, etc.). (Rojo)
+- **Actualización Continua:** Mantener las historias actualizadas a medida que avanza el desarrollo y se reciben nuevos requisitos. (Morado)
+### 8. Pruebas y Validación
+- **Pruebas Definidas:** Incluir pruebas que se realizarán para verificar que la historia se ha implementado correctamente. (Verde)
+- **Criterios de Éxito:** Definir qué significa el éxito para esta historia en términos de métricas o resultados. (Verde)
