@@ -302,9 +302,6 @@ export default function FreelancerPersonalInfoPage() {
                     <Plus className="mr-2 h-4 w-4" /> Agregar
                   </Button>
                 </div>
-                 <FormDescription>
-                  Presiona Enter o haz clic en Agregar para añadir una habilidad.
-                </FormDescription>
                 <div className="mt-2 flex flex-wrap gap-2">
                   {field.value?.map((lang) => (
                     <Badge key={lang} variant="secondary" className="text-base">
