@@ -90,7 +90,7 @@ export default function CategorySelectionPage() {
   }
 
   return (
-    <div className="container mx-auto max-w-6xl py-12">
+    <div className="container mx-auto max-w-5xl py-12">
        <div className="mb-8">
         <Link href={getBackLink()} className="inline-flex items-center text-sm font-medium text-primary hover:underline">
           <ArrowLeft className="mr-2 h-4 w-4" />
