@@ -20,7 +20,7 @@ Adicionalmente, el equipo de desarrollo y soporte de EasyWork actúa como admini
 Los objetivos principales de la plataforma EasyWork son:
 
 1.  **Conectar Talento con Oportunidades:** Crear un mercado digital eficiente y seguro donde los clientes puedan encontrar fácilmente a los profesionales que necesitan y los freelancers puedan acceder a una amplia gama de proyectos.
-2.  **Facilitar la Gestión de Proyectos:** Ofrecer herramientas intuitivas para gestionar todo el ciclo de vida de un proyecto, desde la publicación de la oferta hasta la entrega final y el pago.
+2.  **Facilitar la Gestión de Proyectos:** Ofrecer herramientas интуиivas para gestionar todo el ciclo de vida de un proyecto, desde la publicación de la oferta hasta la entrega final y el pago.
 3.  **Garantizar Transacciones Seguras:** Proporcionar un sistema de pagos protegidos y un mecanismo de disputas para asegurar que tanto clientes como freelancers puedan trabajar con confianza y tranquilidad.
 4.  **Promover la Comunicación Transparente:** Fomentar una comunicación clara y directa entre las partes a través de herramientas de mensajería integradas, asegurando que los requisitos y expectativas estén alineados.
 
