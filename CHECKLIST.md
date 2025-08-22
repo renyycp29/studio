@@ -117,3 +117,32 @@
 ### 8. Pruebas y Validación
 - **Pruebas Definidas:** Incluir pruebas que se realizarán para verificar que la historia se ha implementado correctamente. (Verde)
 - **Criterios de Éxito:** Definir qué significa el éxito para esta historia en términos de métricas o resultados. (Verde)
+
+## Checklist para el Plan de Pruebas de la Aplicación
+### 1. Introducción
+- **Objetivo del Plan de Pruebas:** Definir claramente el propósito del plan de pruebas. (Incumplido (Rojo))
+- **Alcance de las Pruebas:** Especificar qué funcionalidades y módulos de la aplicación serán probados. (Incompleto (Amarillo))
+### 2. Estrategia de Pruebas
+- **Tipos de Pruebas:** Incluir los tipos de pruebas que se realizarán (unitarias, integración, sistema, aceptación, etc.). (Incumplido (Rojo))
+- **Enfoque de Pruebas:** Describir el enfoque general para las pruebas, incluyendo pruebas manuales y automatizadas. (Incumplido (Rojo))
+### 3. Criterios de Éxito y Aceptación
+- **Criterios de Éxito:** Definir qué se considera un resultado exitoso para cada tipo de prueba. (Incompleto (Amarillo))
+- **Criterios de Aceptación:** Especificar los criterios que deben cumplirse para que la funcionalidad sea aceptada. (Cumplido (Verde))
+### 4. Recursos y Herramientas
+- **Equipo de Pruebas:** Listar los miembros del equipo responsables de las pruebas. (Incumplido (Rojo))
+- **Herramientas de Pruebas:** Identificar las herramientas que se utilizarán para gestionar y ejecutar las pruebas. (Incumplido (Rojo))
+### 5. Planificación de Pruebas
+- **Cronograma de Pruebas:** Incluir un cronograma detallado con las fechas de inicio y finalización de cada fase de pruebas. (Incumplido (Rojo))
+- **Asignación de Tareas:** Especificar quién será responsable de cada tarea relacionada con las pruebas. (Incumplido (Rojo))
+### 6. Diseño de Casos de Prueba
+- **Casos de Prueba Documentados:** Asegurarse de que todos los casos de prueba estén documentados y sean accesibles. (Incompleto (Amarillo))
+- **Criterios de Ejecución:** Definir cómo se ejecutarán los casos de prueba y cómo se registrarán los resultados. (Incumplido (Rojo))
+### 7. Ejecución de Pruebas
+- **Registro de Resultados:** Establecer un sistema para registrar los resultados de las pruebas (éxitos, fallos, incidencias). (Incumplido (Rojo))
+- **Manejo de Incidencias:** Definir el proceso para reportar y gestionar defectos encontrados durante las pruebas. (Incumplido (Rojo))
+### 8. Revisión y Evaluación
+- **Revisión de Resultados de Pruebas:** Planificar revisiones periódicas de los resultados de las pruebas con el equipo. (Gris)
+- **Evaluación de Calidad:** Definir cómo se evaluará la calidad del software a partir de los resultados de las pruebas. (Gris)
+### G. Cierre del Plan de Pruebas
+- **Informe Final de Pruebas:** Preparar un informe final que resuma los hallazgos y resultados de las pruebas. (Gris)
+- **Lecciones Aprendidas:** Incluir un apartado sobre lecciones aprendidas y recomendaciones para futuras pruebas. (Gris)
